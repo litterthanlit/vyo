@@ -1,6 +1,6 @@
 // Jobs: Vercel / Netlify crons, Inngest, Trigger.dev, node-cron, BullMQ, Celery / Dramatiq / Huey / APScheduler.
 // A cron target is a job, never also an endpoint.
-import { readSmall } from "./files.mjs";
+import { readSmall, excludeReason, packageRoots } from "./files.mjs";
 import { callArgs, parseArgs, pyString } from "./pyutil.mjs";
 import { jobName } from "./names.mjs";
 import { normRoutePath } from "./routes.mjs";
@@ -13,9 +13,10 @@ export function detectJobs(ctx) {
     facts.add("job", `job:${id}`, { name: name || jobName(id), file, meta: { schedule: schedule || undefined, package: pkg } });
   };
 
+  const roots = packageRoots(allPaths);
   // vercel.json crons
   for (const p of allPaths) {
-    if (basename(p) !== "vercel.json" || /(^|\/)(node_modules|\.[^/]+)\//.test(p)) continue;
+    if (basename(p) !== "vercel.json" || excludeReason(p, roots)) continue;
     const text = readSmall(dir, p);
     let json = null;
     try {
@@ -26,20 +27,15 @@ export function detectJobs(ctx) {
     for (const c of (json && Array.isArray(json.crons) ? json.crons : [])) {
       if (!c || typeof c.path !== "string") continue;
       const path = normRoutePath(c.path);
-      const ep = facts.get(`endpoint:${path}`);
-      if (ep) {
-        facts.delete(ep.id);
-        facts.add("job", `job:${path}`, { name: jobName(path), files: ep.files, meta: { schedule: c.schedule, package: ep.meta.package } });
-      } else {
-        const pk = pkgIndex.pkgOfDir(p.includes("/") ? p.slice(0, p.lastIndexOf("/")) : "");
-        facts.add("job", `job:${path}`, { name: jobName(path), meta: { schedule: c.schedule, package: pub(pk) } });
-      }
+      const pkg = pkgIndex.pkgOf(p);
+      const files = facts.takeEndpointFiles(path, pkg, pkgIndex.pkgOf);
+      facts.add("job", `job:${path}`, { name: jobName(path), files, meta: { schedule: c.schedule, package: pub(pkg) } });
     }
   }
 
   // netlify.toml scheduled functions
   for (const p of allPaths) {
-    if (basename(p) !== "netlify.toml") continue;
+    if (basename(p) !== "netlify.toml" || excludeReason(p, roots)) continue;
     const text = readSmall(dir, p) || "";
     for (const m of text.matchAll(/\[functions\.(?:"([^"]+)"|([\w-]+))\]([^[]*)/g)) {
       const sm = /schedule\s*=\s*"([^"]+)"/.exec(m[3]);

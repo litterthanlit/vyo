@@ -1,3 +1,4 @@
+import { factsHash } from "../lib/hash.mjs";
 // The cover frame: its solid, its turn, its strata, its grounds and ready silhouettes, its validation, its
 // findings, its scaffold and its sketch. Everything here runs in Node with the module the page inlines.
 import { test } from "node:test";
@@ -246,7 +247,8 @@ test("every check a cover can hit is scoped: the poster-only checks never run on
   const coverIds = CHECKS.filter((c) => c.id.startsWith("cover-")).map((c) => c.id);
   assert.deepEqual(coverIds.sort(), ["cover-accent", "cover-names", "cover-seam", "cover-share", "cover-shell"]);
   for (const c of CHECKS.filter((x) => x.id.startsWith("cover-"))) assert.deepEqual(c.frames, ["cover"], c.id);
-  for (const id of ["fits", "field-parts", "notes", "blocks-apart", "blocks-inside"]) assert.ok(!CHECKS.find((c) => c.id === id).frames.includes("cover"), id);
+  for (const id of ["fits", "field-parts", "notes"]) assert.ok(!CHECKS.find((c) => c.id === id).frames.includes("cover"), id);
+  for (const id of ["blocks-apart", "blocks-inside"]) assert.equal(CHECKS.find((c) => c.id === id).frames, undefined, id);
   assert.deepEqual(runChecks("spec", { spec: preset(), facts: recipe, presets: {} }), [], "the cover preset passes every spec-stage check");
 });
 
@@ -360,6 +362,7 @@ test("compose --frame cover skips an unsplittable oversized root and still split
   };
   const factsFile = path.join(dir, "demo-facts.json");
   const out = path.join(dir, "demo-poster.json");
+  facts.hash = factsHash(facts);
   fs.writeFileSync(factsFile, JSON.stringify(facts));
   const r = spawnSync(process.execPath, [VYO, "compose", factsFile, "--frame", "cover", "--out", out], { encoding: "utf8" });
   assert.equal(r.status, 0, r.stderr);
@@ -434,6 +437,7 @@ test("compose --frame cover splits an oversized part even when already at the 14
   };
   const factsFile = path.join(dir, "capped-facts.json");
   const out = path.join(dir, "capped-poster.json");
+  facts.hash = factsHash(facts);
   fs.writeFileSync(factsFile, JSON.stringify(facts));
   const r = spawnSync(process.execPath, [VYO, "compose", factsFile, "--frame", "cover", "--out", out], { encoding: "utf8" });
   assert.equal(r.status, 0, r.stderr);

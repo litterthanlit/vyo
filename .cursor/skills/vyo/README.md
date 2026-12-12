@@ -8,17 +8,15 @@ vyo has two halves. The skill tells your coding agent (Cursor, Claude Code or Co
 
 ## Install
 
-Run these three commands in the repository you want to explain:
+Run these commands in the repository you want to explain:
 
 ```bash
 npm install --save-dev @litterthanlit/vyo
 npx vyo init
-npx playwright install chromium
 ```
 
 1. The first command adds the tools. The fonts are bundled.
 2. `npx vyo init` copies the skill into `.cursor/skills/vyo/` and `.claude/skills/vyo/`. When the repository already has one of those folders, it writes only that one. Pass `--cursor` or `--claude` to choose, `--codex` to also add a short block to `AGENTS.md` that points Codex at the skill, and `--dir <repo>` to install into another folder. Running it again overwrites the same files.
-3. The last command downloads the Chromium that renders the poster. If you already have Chromium or Chrome, set `VYO_CHROMIUM` to its path instead.
 
 To try vyo without adding it to the project, use `npx -y @litterthanlit/vyo init` and let the agent run `npx -y @litterthanlit/vyo`.
 
@@ -34,7 +32,7 @@ JavaScript, TypeScript and Python get full detection: screens, requests and save
 
 ## Requirements
 
-Node.js 20 or later (Playwright needs it), and Chromium for `render` and `check`. The other commands need no browser.
+Use Node.js 20 or later. For `render` and `check`, Vyo tries Playwright’s Chromium, then Google Chrome. If neither launches, run the exact install command Vyo prints. Set `VYO_CHROMIUM` to choose a browser executable. Animated exports need `ffmpeg` on your PATH.
 
 ## Licence
 

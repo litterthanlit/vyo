@@ -329,7 +329,11 @@ describe("output rules", () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "scan-copy-"));
     try {
       fs.cpSync(path.join(FIX, "recipe"), path.join(tmp, "recipe"), { recursive: true });
-      const snap = () => execFileSync("find", [path.join(tmp, "recipe"), "-type", "f", "-printf", "%p %s %T@\\n"], { encoding: "utf8" });
+      const dir = path.join(tmp, "recipe");
+      const snap = () => fs.readdirSync(dir, { recursive: true }).sort().flatMap((rel) => {
+        const stat = fs.statSync(path.join(dir, rel));
+        return stat.isFile() ? [[rel, stat.size, stat.mtimeMs]] : [];
+      });
       const before = snap();
       const bad = spawnSync("node", [CLI, "scan", path.join(tmp, "recipe"), "--out", path.join(tmp, "recipe", "facts.json")], { encoding: "utf8" });
       assert.equal(bad.status, 1);
@@ -337,7 +341,7 @@ describe("output rules", () => {
       assert.ok(!fs.existsSync(path.join(tmp, "recipe", "facts.json")));
       const ok = spawnSync("node", [CLI, "scan", path.join(tmp, "recipe"), "--out", path.join(tmp, "facts.json")], { encoding: "utf8" });
       assert.equal(ok.status, 0, ok.stderr);
-      assert.equal(snap(), before, "nothing in the scanned repo changed");
+      assert.deepEqual(snap(), before, "nothing in the scanned repo changed");
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
@@ -384,7 +388,7 @@ describe("show and draft", () => {
     assert.match(text, /components\/ui\/button\.tsx/);
     assert.match(text, /TOP CROSS-AREA IMPORTS/);
     assert.match(text, /area:app\/api -> area:lib\/recipes/);
-    assert.match(showFacts(empty), /too small or too unusual/);
+    assert.match(showFacts(empty), /No code to draw/);
   });
 
   test("CLI show reads a facts file", () => {
@@ -1119,6 +1123,25 @@ describe("real-world edges", () => {
     fs.writeFileSync(path.join(root, rel), text);
   };
 
+  test("schedules ignore excluded configs and only replace the owning package's endpoint", (t) => {
+    const root = mk();
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    for (const [app, method] of [["a", "GET"], ["b", "POST"]]) {
+      write(root, `${app}/package.json`, JSON.stringify({ name: app, dependencies: { next: "14" } }));
+      write(root, `${app}/app/api/feed/route.ts`, `export function ${method}() {}`);
+    }
+    write(root, "a/vercel.json", '{"crons":[{"path":"/api/feed"}]}');
+    write(root, "test/fixture/vercel.json", '{"crons":[{"path":"/fake"}]}');
+    write(root, ".history/netlify.toml", '[functions.hidden]\nschedule = "@daily"');
+    const f = scanRepo(root);
+    assert.deepEqual(ids(f, "job"), ["job:/api/feed"]);
+    assert.deepEqual(fact(f, "job:/api/feed").files, ["a/app/api/feed/route.ts"]);
+    const ep = fact(f, "endpoint:/api/feed");
+    assert.deepEqual(ep.files, ["b/app/api/feed/route.ts"]);
+    assert.deepEqual(ep.meta.methods, ["POST"]);
+    assert.equal(ep.meta.package, "b");
+  });
+
   test("huge, binary and garbage files never throw", async () => {
     const root = mk();
     try {
@@ -1157,7 +1180,9 @@ describe("real-world edges", () => {
       write(root, "app/page.tsx", "export default function P(){ return null }\n");
       write(root, "app/ignored-page/page.tsx", "export default function Q(){ return null }\n");
       write(root, "ignored/app/page.tsx", "export default function R(){ return null }\n");
+      write(root, "app/ignored/cache.ts", "const cache = true;");
       execFileSync("git", ["init", "-q"], { cwd: root });
+      assert.deepEqual(Object.keys(scanRepo(path.join(root, "app")).files), ["ignored-page/page.tsx", "page.tsx"]);
       const facts = await scanRepo(root);
       assert.ok(!Object.keys(facts.files).some((f) => f.startsWith("ignored/")), "ignored/ is left out");
       assert.ok(facts.files["app/page.tsx"]);

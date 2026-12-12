@@ -18,29 +18,26 @@ Run commands from the target repo. `<repo>` is the app's directory, `<name>` its
 
 ## Set up once
 
-The tools are the npm package `@litterthanlit/vyo`, with the fonts bundled. Add it to the target repo so `npx vyo` finds it:
+Use `npx vyo` when the project has `@litterthanlit/vyo` installed. Otherwise use `npx -y @litterthanlit/vyo` wherever this file says `npx vyo`. No project dependency is required.
 
-```bash
-npm install --save-dev @litterthanlit/vyo
-```
+Render tries Playwright’s Chromium and then Google Chrome. If both fail, follow the install command it prints. A GIF also needs `ffmpeg` on the path.
 
-Without installing it, write `npx -y @litterthanlit/vyo` wherever this file says `npx vyo`. Render needs Chromium: run `npx playwright install chromium` or set `VYO_CHROMIUM` to a Chromium binary. When none starts, render prints the exact command. A GIF also needs `ffmpeg` on the path.
-
-**Findings.** Sketch and render print findings. A `✗` line fails the poster and a `!` line weakens it; each names the one change to make, so make it, then run the same command again.
+**Findings.** Use `sketch --strict` to return a failing exit code for every ✗ finding while keeping the preview. A `✗` line fails the poster and a `!` line weakens it; each names the one change to make, so make it, then run the same command again.
 
 ## Make a cover
 
-A cover is the quickest strong poster: one ready object, turning slowly, the part the product is about as its orange ring or band. Follow these steps in order; you need nothing else in this file except "Reply in chat".
+A cover shows a single object turning slowly, with the most relevant part highlighted in orange. Start with the suggested object or draw a custom silhouette.
 
 1. `npx vyo scan <repo> --out <facts>`
-2. `npx vyo compose <facts> --frame cover --repo <repo> --out <repo>/vyo/<name>-poster.json`. Compose sets the cover up: it splits any part over 40% of the code into its folders or files, picks the object and the strata, and writes the legend's pattern. It prints every part with its share of the code. `*` marks a part that makes a good orange accent on this object, and `-` marks code around the product (samples, tests, docs, scripts, setup).
-3. Read the repo's README. Open the spec compose wrote and edit it in place: replace each value that starts with `…`, and change nothing else. Never write the spec again from scratch; it holds the commit, the date and the splits.
+2. `npx vyo compose <facts> --frame cover --repo <repo> --out <repo>/vyo/<name>-poster.json`. Compose sets the cover up: it tries to split parts over 40% into folders or files, picks the object and the strata, and writes the legend's pattern. It prints every part with its share of the code. `*` marks a part that makes a good orange accent on this object, and `-` marks code around the product (samples, tests, docs, scripts, setup).
+   If no part fits the accent limit, explain why and offer a fill poster instead.
+3. Read the repo's README. Open the spec compose wrote and edit it in place: replace each value that starts with `…`. Keep the commit, date and splits intact. Never write the spec again from scratch; it holds the commit, the date and the splits.
    - `product.name`: the name customers see, as the README writes it.
    - `headline`: one plain sentence, at most 72 characters, on what the product does for a person.
    - `accent`: the id of the part the product is about, the code that does the product's main job. Never a part marked `-`. A `*` only says the part will look good; if the part the product is about has none, choose it anyway, and the sketch says how to make it show.
    - `names`: every part, lowercase, at most 24 characters, saying what it does for a person ("sign-in", "the plan"). Never a folder, file or company name.
    - The legend's `text`: delete the leading `…`, and put the product's name for `<product>` and the accent's plain name for `<the accent's plain name>`.
-   - `shape`: compose picked the object and said why. Keep it, or pick one from `npx vyo shapes` whose "for ..." fits the product better; then also change the object's name in the legend.
+   - `shape`: compose picked the object and said why. Choose an object specific to the product. If the suggested object is generic, draw your own with `ops` as described in “Draw the shape” and omit `fit` on covers. Update the object name in the legend.
 4. Set `ground` to `navy`, `forest`, `charcoal` or `paper`. Leave out `series` for a single cover, so the top right shows only the mark; set it, like `"02/04"`, only for one of a numbered set.
 5. `npx vyo sketch <repo>/vyo/<name>-poster.json`. Act on every finding, then sketch again until none is left. Open the sketch PNG: say in one word what the object is; if the word is wrong, pick another object.
 6. `npx vyo render <repo>/vyo/<name>-poster.json --gif`. It writes the PNG, the PDF and a looping GIF. Act on any finding and render again.
@@ -52,7 +49,7 @@ A cover is the quickest strong poster: one ready object, turning slowly, the par
 2. Summarise: `npx vyo show <facts>`.
 3. List the parts: `npx vyo parts <facts>`. Each line has an id like `area:lib/plan`, its share of the lines, its files and its scanned name. A name followed by `!` needs a plain name.
 4. Read `README*`, `docs/` and `project-context.md` beside this file if the owner wrote one. Write the product's name and its story in one sentence: what it does for a person. Every claim must point at the scan, the docs or the code.
-5. Choose the look (see "Choose the look"): a drawn shape or a generated field, the frame and the theme. Choose the accent part: the part the story is about. Run `parts <facts> --field <field>` again for the field you chose: a river splits the code into finer parts, a shape into at most 12 (a relief 14).
+5. Choose the look (see "Choose the look"): a drawn shape or a generated field, the frame and the theme. Choose the accent part: the part the story is about. Run `parts <facts> --field <field>` again with the same `--style` and `--split` options you plan to use for compose. Rings and symbols allow 12 parts and relief allows 14.
 6. Write the scaffold:
    ```bash
    npx vyo compose <facts> --field shape --style relief --accent area:lib/plan --repo <repo> --out <repo>/vyo/<name>-poster.json
@@ -102,7 +99,7 @@ Every field from scatter to contour takes `symbols: true`: the form drawn in spa
 2. If an object in `npx vyo shapes` fits, write `"shape": { "like": "<name>" }` and skip to step 6. Otherwise name the one feature that makes it that object, like the jar's lid and shoulders. Draw it in 3 to 6 ops in a 100-unit box, y down, with that feature large, about as tall as it is wide or taller. Leave out small repeated details such as wheels or windows: they merge at thumbnail size. Keep a post or stem short: a long thin limb takes the object's height and reads as a pole with a small head. `compose --field shape` prints the format.
 3. To trace an image instead, write `"shape": { "mask": "wings" }` (a bundled mask, `wings` or `trace`) or a path to a PNG, absolute or relative to where you run vyo. Its pixels darker than mid grey are the silhouette, and every style and check works on it as on ops. A traced shape takes `fit` but no `ops` or `rotate`.
 4. Leave `fit` out: the engine fits the shape inside the sheet and centres it in the room the words leave. Set `fit` only to bleed it off an edge on purpose. Leave `x` and `y` out of the text blocks too: the engine places them in the room the shape leaves. Pin a block with `x` and `y` only for a reason, like a hole cut for the legend or a `mark` laid over it.
-5. If `shape-dominant` says to split a part, add the `"split"` it gives to the region and run `parts --field shape --split <its id>`. Its folders become parts, or its files when it has no folders; if it was the accent, put the accent on the one the story is about.
+5. If `shape-dominant` says to split a part, add the `"split"` it gives to the region and run `parts <facts> --field shape --style <style> --split <its id>`. Its folders become parts, or its files when it has no folders; if it was the accent, put the accent on the one the story is about.
 6. Set the `style` (see "Choose the look"). Rings want a fat, round object with a hole cut where the legend should sit, and `"echo": 6` adds faded outlines; a thin or spiky shape starves them, so take relief, or fatten it until `shape-rings` is quiet.
 7. Sketch, then open `<name>-sketch.png`; it shows the shading of the form. Say in one word what you see. If that word is not the object, redraw it simpler. Act on every finding.
 8. Render and look at the thumbnail again.
@@ -173,7 +170,7 @@ Render writes `<name>-poster.html`, `.png` and `.pdf` beside the spec or into `-
 1. One sentence on what the app does.
 2. The field (and style) and the accent part, quoting the `fits` sentence.
 3. The legend, quoted.
-4. The absolute paths of the PNG and the PDF (and the GIF).
+4. The absolute paths of the PNG and the PDF, plus the GIF and MP4 for animated exports.
 5. Gaps: what the code has but a user cannot use yet, any part name you could not make plain, and a request for the real name if no doc gave one.
 
 ## Edge cases

@@ -27,3 +27,30 @@ jobs:
           sudo apt-get update && sudo apt-get install -y ffmpeg
           echo "VYO_CHROMIUM=$(node -p "require('playwright').chromium.executablePath()")" >> "$GITHUB_ENV"
       - run: npm test
+
+  macos-smoke:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node --test tools/test/scan.test.mjs
+      - name: Check radial and cover layouts
+        run: |
+          npx playwright install chromium --only-shell
+          node tools/vyo.mjs scan tools/test/fixtures/recipe --out "$RUNNER_TEMP/recipe-facts.json"
+          node --input-type=module <<'JS'
+          import fs from "node:fs";
+          const dir = process.env.RUNNER_TEMP;
+          const { hash } = JSON.parse(fs.readFileSync(dir + "/recipe-facts.json"));
+          for (const id of ["radial", "cover"]) {
+            const spec = JSON.parse(fs.readFileSync("tools/presets/" + id + ".json"));
+            spec.facts = hash;
+            if (id === "cover") spec.product.name = "Community Kitchen Guide";
+            fs.writeFileSync(dir + "/" + id + ".json", JSON.stringify(spec));
+          }
+          JS
+          node tools/vyo.mjs check "$RUNNER_TEMP/radial.json"
+          node tools/vyo.mjs check "$RUNNER_TEMP/cover.json"

@@ -64,7 +64,9 @@ export function showFacts(facts) {
   out.push(`Uses found: ${via.http} http, ${via.orm} orm, ${via.package} package`);
   const hidden = hiddenCodeHint(facts);
   if (hidden) out.push("", hidden);
-  if (facts.empty) out.push("", "No screens, endpoints, tables, services, AI or jobs were found: this repo is too small or too unusual to draw.");
+  if (facts.empty) out.push("", totalLoc
+    ? "No application features detected. You can still draw the project by code size."
+    : "No code to draw. Use a fill preset with vyo compose --from <preset>.");
 
   const grouped = (list, kind, render) => {
     const groups = new Map();

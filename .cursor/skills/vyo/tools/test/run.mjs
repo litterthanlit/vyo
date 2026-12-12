@@ -211,6 +211,16 @@ for (const id of PRESETS.filter((p) => preset(p).frame !== "cover" && preset(p).
   result(stroked !== html && !now.length && /^\d+ px of the (legend|paragraph)'s letters are painted over near \d+,\d+;/.test(then[0]?.message ?? ""), "text-clear passes the halo and catches a stroke that covers the line above", `now ${JSON.stringify(now)}\nthen ${JSON.stringify(then)}`);
 }
 
+{
+  const spec = preset("cover");
+  spec.product.name = "Community Kitchen Guide";
+  const page = await renderPage({ html: buildPage(spec, facts), base: path.join(OUT, "long-cover"), png: false, pdf: false });
+  const box = (name) => page.blocks.find((b) => b.name === name).rect;
+  result(box("headline").left >= box("record").right + 8, "long cover records clear the headline", JSON.stringify(page.blocks));
+  box("headline").left = box("record").left;
+  result(runChecks("page", { spec, facts, presets: {}, page }).some((f) => f.id === "blocks-apart"), "covers reject colliding text", JSON.stringify(page.blocks));
+}
+
 const emptyFacts = path.join(OUT, "empty-facts.json");
 vyo("scan", path.join(HERE, "fixtures", "empty"), "--out", emptyFacts);
 {
@@ -251,7 +261,7 @@ vyo("scan", path.join(HERE, "fixtures", "empty"), "--out", emptyFacts);
   const file = path.join(OUT, "render-spec-fails.json");
   fs.writeFileSync(file, JSON.stringify(spec, null, 2));
   const r = spawnSync(process.execPath, [VYO, "render", file, "--facts", factsFile], { encoding: "utf8", env: { ...process.env, VYO_CHROMIUM: path.join(OUT, "no-such-chromium") } });
-  result(r.status === 1 && /^POSTER NOT FINISHED: fix the 1 ✗ line above/.test(r.stderr.trimEnd().split("\n").at(-1)), "a failing spec exits 1 with a nonexistent VYO_CHROMIUM and ends on the not-finished line", `exit ${r.status}\n${r.stderr}`);
+  result(r.status === 1 && !r.stdout.includes("Wrote") && /^POSTER NOT FINISHED: fix the 1 ✗ line above/.test(r.stderr.trimEnd().split("\n").at(-1)), "a failing spec exits 1 with a nonexistent VYO_CHROMIUM and ends on the not-finished line", `exit ${r.status}\n${r.stderr}`);
 }
 
 {

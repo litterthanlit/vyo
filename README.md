@@ -1,6 +1,6 @@
 # vyo
 
-vyo draws a codebase as one poster or cover that someone who does not code can read. Your coding agent picks an object for the product, and vyo sizes every part of the code to fit it.
+Turn a codebase into a poster or an animated cover. Your coding agent reads the project and draws an object that explains it, like a pear for a recipe planner. Vyo fills the object with the names of the parts, sized by their share of the code.
 
 <table align="center">
   <tr>
@@ -42,15 +42,15 @@ Any of them sits in the default frame shown here or in the high-contrast `signal
 
 ## Install and make a poster
 
-Run these in the project you want to explain:
+From the project you want to explain, run this once with Node.js 20 or later.
 
 ```bash
-npm install --save-dev @litterthanlit/vyo
-npx vyo init
-npx playwright install chromium
+npx -y @litterthanlit/vyo init
 ```
 
-`npx vyo init` copies the skill into `.cursor/skills/vyo/` and `.claude/skills/vyo/`. If you already have a Chromium or Chrome, set `VYO_CHROMIUM` to its path and skip the last command. Node.js 20 or later is required.
+This installs the instructions for Cursor or Claude Code. Add `--codex` to point Codex at them through `AGENTS.md`. To keep Vyo as a project dependency, install it with `npm install --save-dev @litterthanlit/vyo` and run `npx vyo init`.
+
+Vyo tries Playwright’s Chromium, then Google Chrome. If neither launches, follow the install command Vyo prints. You can also set `VYO_CHROMIUM` to a browser executable. Animated exports require `ffmpeg` on your PATH.
 
 Then say this to your agent:
 
@@ -60,9 +60,7 @@ or, for a cover with its loop:
 
 > Make a cover for this app.
 
-The agent follows the skill and replies with the paths of a PNG and a PDF, and for a cover a GIF, in `vyo/` at the project root.
-
-To try vyo without installing it, run `npx -y @litterthanlit/vyo init` and have the agent run `npx -y @litterthanlit/vyo` wherever the skill says `npx vyo`.
+The agent follows the skill and replies with the paths of a PNG and a PDF, and for a cover a GIF and MP4, in `vyo/` at the project root.
 
 ## How it works
 
@@ -75,8 +73,8 @@ To try vyo without installing it, run `npx -y @litterthanlit/vyo init` and have 
 ## What it reads
 
 - Nothing leaves your machine. The scan makes no network calls and calls no model.
-- Your code is never executed. The scan reads source files as text. The only program it runs is `git`, to read the latest commit, with hooks switched off.
-- Dotfiles such as `.env`, hidden folders, tests, `node_modules`, and build output at a project root are skipped.
+- Your code is never executed. The scan reads source files as text. The scanner uses `git` with hooks switched off to list tracked and unignored files. Compose reads the latest commit for the poster.
+- The poster excludes dotfiles, hidden folders, tests, installed packages and build output at a project root. The scanner counts excluded source lines for its summary.
 
 ## Languages
 

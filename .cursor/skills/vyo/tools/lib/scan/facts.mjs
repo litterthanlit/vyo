@@ -48,6 +48,24 @@ export class FactSet {
     return [...this.map.values()].filter((f) => f.kind === kind);
   }
 
+  // Vercel schedules apply only to the app that owns the config.
+  takeEndpointFiles(path, pkg, pkgOf) {
+    const ep = this.get(`endpoint:${path}`);
+    if (!ep) return [];
+    const files = [...ep.files].filter((file) => pkgOf(file) === pkg);
+    if (!files.length) return [];
+    for (const file of files) {
+      ep.files.delete(file);
+      ep.methodsByFile.delete(file);
+    }
+    if (!ep.files.size) this.delete(ep.id);
+    else {
+      ep.meta.package = pub(pkgOf(ep.files.values().next().value));
+      ep.methods = new Set([...ep.methodsByFile.values()].flatMap((methods) => [...methods]));
+    }
+    return files;
+  }
+
   // Give colliding screen / endpoint ids from different packages a `#<package>` suffix.
   splitPackageCollisions(pkgOf) {
     for (const f of [...this.map.values()]) {

@@ -72,14 +72,13 @@ function gitOutput(dir, args) {
   );
 }
 
-// List every file in the repo (unfiltered), sorted. Uses git when `dir` is a work-tree root, else walks.
+// List every file in the repo (unfiltered), sorted. Uses git within a work tree, else walks.
 export function listFiles(dir, { useGit = true } = {}) {
   if (useGit) {
     try {
-      const prefix = gitOutput(dir, ["rev-parse", "--show-prefix"]).trim();
       const inside = gitOutput(dir, ["rev-parse", "--is-inside-work-tree"]).trim() === "true";
-      if (inside && prefix === "") {
-        const raw = gitOutput(dir, ["ls-files", "-co", "--exclude-standard", "-z"]);
+      if (inside) {
+        const raw = gitOutput(dir, ["ls-files", "-co", "--exclude-standard", "-z", "--", "."]);
         const paths = raw.split("\0").filter(Boolean);
         return { paths: [...new Set(paths)].sort(cmp), git: true };
       }

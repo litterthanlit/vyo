@@ -308,7 +308,7 @@ export const CHECKS = [
     },
   },
   {
-    id: "blocks-apart", level: "fail", stage: "page", frames: POSTERS, about: "no two text blocks overlap, rows and dots keep clear of them (in the swiss frame a wave's rows may pass behind the figure's texts), and blocks side by side keep 8px apart",
+    id: "blocks-apart", level: "fail", stage: "page", about: "no two text blocks overlap, rows and dots keep clear of them (in the swiss frame a wave's rows may pass behind the figure's texts), and blocks side by side keep 8px apart",
     run: ({ spec, page }) => {
       const blocks = page.blocks.map((b) => ({ ...b, kind: "block" }));
       // Swiss and signal let a field's rows pass behind type; a mark may sit under type.
@@ -339,7 +339,7 @@ export const CHECKS = [
         .map((c) => `${c.covered} px of the ${c.block}'s letters are painted over near ${c.x},${c.y}; something is drawn on top of the text, so move the block clear of it`),
   },
   {
-    id: "blocks-inside", level: "fail", stage: "page", frames: POSTERS, about: "every text block is inside the sheet",
+    id: "blocks-inside", level: "fail", stage: "page", about: "every text block is inside the sheet",
     run: ({ page }) =>
       page.blocks
         .filter((b) => !inside(b.rect, page.sheet))

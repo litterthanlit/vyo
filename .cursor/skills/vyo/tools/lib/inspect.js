@@ -46,6 +46,17 @@
   const blocks = [...sheet.querySelectorAll("[data-block]")].map((el) => {
     const cs = getComputedStyle(el);
     const rect = el.dataset.role === "mark" ? box(el.getBoundingClientRect()) : textRect(el);
+    // A cover's display name has very large line padding. Check the visible ink
+    // above and below its baseline, retaining the browser's actual horizontal layout.
+    if (el.dataset.baseline !== undefined) {
+      const probe = document.createElement("canvas").getContext("2d");
+      probe.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const ink = probe.measureText(el.textContent);
+      const baseline = sr.top + Number(el.dataset.baseline);
+      rect.top = baseline - ink.actualBoundingBoxAscent;
+      rect.bottom = baseline + ink.actualBoundingBoxDescent;
+      rect.height = rect.bottom - rect.top;
+    }
     const lh = parseFloat(cs.lineHeight) || rect.height || 1;
     return { name: el.dataset.block, role: el.dataset.role, text: el.innerText.replace(/\s+/g, " ").trim(), rect, lines: Math.round(rect.height / lh), owner: el.dataset.owner || "figure" };
   });
