@@ -80,15 +80,13 @@ All five styles pair with **5 curated palettes (`--palette`)**: `crimson`, `pine
 
 ## Install and make a poster
 
-Run these in the project you want to explain:
+From the project you want to explain, run this once with Node.js 20 or later.
 
 ```bash
-npm install --save-dev @litterthanlit/vyo
-npx vyo init
-npx playwright install chromium
+npx -y @litterthanlit/vyo init
 ```
 
-`npx vyo init` copies the skill into `.cursor/skills/vyo/` and `.claude/skills/vyo/` (pass `--cursor`, `--claude`, or `--codex` to choose). If you already have Chromium or Chrome, set `VYO_CHROMIUM` to its path and skip the last command. Node.js 20 or later is required.
+The command installs the skill for Cursor and Claude. For Codex, run `npx -y @litterthanlit/vyo init --codex`. To use an existing Chrome or Chromium installation, set `VYO_CHROMIUM` to its executable path.
 
 Then say this to your agent:
 
@@ -99,8 +97,6 @@ Or ask for a specific print style:
 > "Make a riso or contour poster for this codebase."
 
 The agent follows the skill and writes a 2× PNG (`1680×2380`), a thumbnail, and a print-ready PDF into `vyo/` at the project root.
-
-To try vyo without installing it, run `npx -y @litterthanlit/vyo init` and have the agent run `npx -y @litterthanlit/vyo` wherever the skill says `npx vyo`.
 
 ## How it works
 
@@ -113,8 +109,8 @@ To try vyo without installing it, run `npx -y @litterthanlit/vyo init` and have 
 ## What it reads
 
 - Nothing leaves your machine. The scan makes no network calls and calls no model.
-- Your code is never executed. The scan reads source files as text. The only program it runs is `git`, to read the latest commit, with hooks switched off.
-- Dotfiles such as `.env`, hidden folders, tests, `node_modules`, and build output at a project root are skipped.
+- Your code is never executed. The scan reads source files as text. The scanner uses `git` with hooks switched off to list tracked and unignored files. Compose reads the latest commit for the poster.
+- The poster excludes dotfiles, hidden folders, tests, installed packages and build output at a project root. The scanner counts excluded source lines for its summary.
 
 ## Languages
 

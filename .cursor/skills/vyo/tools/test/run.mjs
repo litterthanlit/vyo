@@ -190,8 +190,8 @@ for (const [name, id, mutate, expect] of PLANTED) {
   result(/^! thin-region: region post reads as a column; widen it or make it part of the main silhouette/m.test(r.stderr), "a 90px-wide column warns thin-region", `exit ${r.status}\n${r.stderr}`);
 }
 
-// The sketch lays a field out in Node with Commit Mono's fixed advance; the page measures the font. Given the
-// page's own text blocks, both must place every row within 2px.
+// Given the same text blocks, the sketch and the browser must fit the same letters
+// on every field row and place them within 2px of each other.
 const facts = JSON.parse(fs.readFileSync(factsFile, "utf8"));
 for (const id of PRESETS.filter((p) => preset(p).frame !== "cover" && preset(p).figure.regions.some((r) => r.kind === "field"))) {
   const spec = preset(id);
@@ -199,10 +199,11 @@ for (const id of PRESETS.filter((p) => preset(p).frame !== "cover" && preset(p).
   const blocks = page.blocks.filter((b) => b.role).map((b) => b.rect);
   const node = spec.figure.regions.flatMap((r) => fieldItems(spec, r, facts, blocks));
   const far = node.filter((n, i) => {
-    const r = page.rows[i]?.rect;
-    return !r || Math.abs(r.left - n.x) > 2 || Math.abs(r.top - n.y) > 2 || Math.abs(r.right - (n.x + n.width)) > 2;
+    if (page.rows[i]?.text !== n.text) return true;
+    const r = page.rows[i].rect;
+    return Math.abs(r.left - n.x) > 2 || Math.abs(r.top - n.y) > 2 || Math.abs(r.right - (n.x + n.width)) > 2;
   });
-  result(node.length === page.rows.length && !far.length, `${id}: the sketch and the page place the same ${node.length} rows within 2px`, `node ${node.length} rows, page ${page.rows.length}; first apart: ${JSON.stringify(far[0])} vs ${JSON.stringify(page.rows[node.indexOf(far[0])]?.rect)}`);
+  result(node.length === page.rows.length && !far.length, `${id}: the sketch and the page place the same ${node.length} rows within 2px`, `node ${node.length} rows, page ${page.rows.length}; first apart: ${JSON.stringify(far[0])} vs ${JSON.stringify(page.rows[node.indexOf(far[0])])}`);
 }
 
 // A halo drawn line by line covered the y of "type" with the stroke of "The" below it; text-clear must see that.
@@ -213,6 +214,16 @@ for (const id of PRESETS.filter((p) => preset(p).frame !== "cover" && preset(p).
   const covered = async (h) => runChecks("page", { spec, facts, presets: {}, page: await renderPage({ html: h, base: path.join(OUT, "halo"), png: false, pdf: false }) }).filter((f) => f.id === "text-clear");
   const [now, then] = [await covered(html), await covered(stroked)];
   result(stroked !== html && !now.length && /^\d+ px of the (legend|paragraph)'s letters are painted over near \d+,\d+;/.test(then[0]?.message ?? ""), "text-clear passes the halo and catches a stroke that covers the line above", `now ${JSON.stringify(now)}\nthen ${JSON.stringify(then)}`);
+}
+
+{
+  const spec = preset("cover");
+  spec.product.name = "Community Kitchen Guide";
+  const page = await renderPage({ html: buildPage(spec, facts), base: path.join(OUT, "long-cover"), png: false, pdf: false });
+  const box = (name) => page.blocks.find((b) => b.name === name).rect;
+  result(box("headline").left >= box("record").right + 8, "long cover records clear the headline", JSON.stringify(page.blocks));
+  box("headline").left = box("record").left;
+  result(runChecks("page", { spec, facts, presets: {}, page }).some((f) => f.id === "blocks-apart"), "covers reject colliding text", JSON.stringify(page.blocks));
 }
 
 const emptyFacts = path.join(OUT, "empty-facts.json");
@@ -255,7 +266,7 @@ vyo("scan", path.join(HERE, "fixtures", "empty"), "--out", emptyFacts);
   const file = path.join(OUT, "render-spec-fails.json");
   fs.writeFileSync(file, JSON.stringify(spec, null, 2));
   const r = spawnSync(process.execPath, [VYO, "render", file, "--facts", factsFile], { encoding: "utf8", env: { ...process.env, VYO_CHROMIUM: path.join(OUT, "no-such-chromium") } });
-  result(r.status === 1 && /^POSTER NOT FINISHED: fix the 1 ✗ line above/.test(r.stderr.trimEnd().split("\n").at(-1)), "a failing spec exits 1 with a nonexistent VYO_CHROMIUM and ends on the not-finished line", `exit ${r.status}\n${r.stderr}`);
+  result(r.status === 1 && !r.stdout.includes("Wrote") && /^POSTER NOT FINISHED: fix the 1 ✗ line above/.test(r.stderr.trimEnd().split("\n").at(-1)), "a failing spec exits 1 with a nonexistent VYO_CHROMIUM and ends on the not-finished line", `exit ${r.status}\n${r.stderr}`);
 }
 
 {
@@ -281,6 +292,26 @@ for (const kind of ["resolve", "wipe"]) {
   fs.writeFileSync(file, JSON.stringify({ ...preset("signal-paper"), motion: { kind, frames: 8, fps: 8 } }, null, 2));
   const r = vyo("render", file, "--facts", factsFile, "--no-pdf");
   result(r.status === 0 && /^PASS$/m.test(r.stdout), `a spec with ${kind} motion renders its still as the finished poster`, `exit ${r.status}\n${r.stdout}${r.stderr}`);
+}
+{
+  const spec = { ...preset("terrain"), motion: { kind: "resolve", frames: 8, fps: 8 } };
+  const html = buildPage(spec, facts);
+  const browser = await launchChromium();
+  try {
+    const page = await browser.newPage({ viewport: { width: 840, height: 1188 } });
+    await page.setContent(html, { waitUntil: "load" });
+    await page.waitForFunction(() => window.drawn === true, null, { timeout: 60000 });
+    const opacities = () => page.evaluate(() => [...document.querySelectorAll(".row")].map((el) => Number(getComputedStyle(el).opacity)));
+    const initial = await opacities();
+    await page.evaluate(() => window.applyMotion(0.5));
+    await page.evaluate(() => window.applyMotion(1));
+    const final = await opacities();
+    const shaded = initial.some((a) => a > 0 && a < 0.95);
+    const preserved = initial.length > 0 && initial.length === final.length && initial.every((a, i) => Math.abs(a - final[i]) < 1e-4);
+    result(shaded && preserved, "resolve motion preserves terrain per-row shading opacity on the final frame", `shaded=${shaded}, initial=${JSON.stringify(initial.slice(0, 8))}, final=${JSON.stringify(final.slice(0, 8))}`);
+  } finally {
+    await browser.close();
+  }
 }
 
 // The cover: its loop through render --gif, the page's still against the sketch's, and planted flaws.

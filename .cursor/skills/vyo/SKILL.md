@@ -17,15 +17,11 @@ Run commands from the target repo. `<repo>` is the app's directory, `<name>` its
 
 ## Set up once
 
-The tools are the npm package `@litterthanlit/vyo`, with the fonts bundled. Add it to the target repo so `npx vyo` finds it:
+Use `npx vyo` when the project has `@litterthanlit/vyo` installed. Otherwise use `npx -y @litterthanlit/vyo` wherever this file says `npx vyo`. No project dependency is required.
 
-```bash
-npm install --save-dev @litterthanlit/vyo
-```
+Render tries Playwright’s Chromium and then Google Chrome. If both fail, follow the install command it prints. A GIF also needs `ffmpeg` on the path.
 
-Without installing it, write `npx -y @litterthanlit/vyo` wherever this file says `npx vyo`. Render needs Chromium: run `npx playwright install chromium` or set `VYO_CHROMIUM` to a Chromium binary. When none starts, render prints the exact command. A GIF also needs `ffmpeg` on the path.
-
-**Findings.** Sketch and render print findings. A `✗` line fails the poster and a `!` line weakens it; each names the one change to make, so make it, then run the same command again.
+**Findings.** Use `sketch --strict` to return a failing exit code for every ✗ finding while keeping the preview. A `✗` line fails the poster and a `!` line weakens it; each names the one change to make, so make it, then run the same command again.
 
 ## Pick an art direction
 
@@ -207,7 +203,7 @@ Or pick/draw a silhouette:
 2. If one of the 22 objects in `npx vyo shapes` fits (classic: `stopwatch`, `flask`, `plane`, `pear`, `key`, `bell`, `cup`, `bolt`, `lighthouse`, `kite`, `bulb`, `lantern`; industrial/graphic: `prism`, `plug`, `anvil`, `turbine`, `radar`, `disc`, `monolith`, `tuning-fork`, `fast-forward`, `compass`), write `"shape": { "like": "<name>" }` and skip to step 6. Otherwise name the one feature that makes it that object, like the jar's lid and shoulders. Draw it in 3 to 6 ops in a 100-unit box, y down, with that feature large, about as tall as it is wide or taller. Leave out small repeated details such as wheels or windows: they merge at thumbnail size. Keep a post or stem short: a long thin limb takes the object's height and reads as a pole with a small head. `compose --field shape` prints the format.
 3. A traced PNG shape takes `fit` (except on a cover) and no `ops` or `rotate`.
 4. Leave `fit` out: the engine fits the shape inside the sheet and centres it in the room the words leave. Set `fit` only to bleed it off an edge on purpose. Leave `x` and `y` out of the text blocks too: the engine places them in the room the shape leaves. Pin a block with `x` and `y` only for a reason, like a hole cut for the legend or a `mark` laid over it.
-5. If `shape-dominant` says to split a part, add the `"split"` it gives to the region and run `parts --field shape --split <its id>`. Its folders become parts, or its files when it has no folders; if it was the accent, put the accent on the one the story is about.
+5. If `shape-dominant` says to split a part, add the `"split"` it gives to the region and run `parts <facts> --field shape --style <style> --split <its id>`. Its folders become parts, or its files when it has no folders; if it was the accent, put the accent on the one the story is about.
 6. Set the `style` (see "Choose the look"). Rings want a fat, round object with a hole cut where the legend should sit, and `"echo": 6` adds faded outlines; a thin or spiky shape starves them, so take relief, or fatten it until `shape-rings` is quiet.
 7. Sketch, then open `<name>-sketch.png`; it shows the shading of the form. Say in one word what you see. If that word is not the object, redraw it simpler. Act on every finding.
 8. Render and look at the thumbnail again.
@@ -292,7 +288,7 @@ Render writes `<name>-poster.html`, `.png`, `-thumb.png` and `.pdf` beside the s
 1. One sentence on what the app does.
 2. The art direction (plate kind / cover finish & look / field & style, layout, and ground) and the accent part, quoting the `fits` sentence (if present).
 3. The legend, quoted.
-4. The absolute paths of the PNG and the PDF (and the GIF).
+4. The absolute paths of the PNG and the PDF, plus the GIF and MP4 for animated exports.
 5. Gaps: what the code has but a user cannot use yet, any part name you could not make plain, and a request for the real name if no doc gave one.
 
 ## Edge cases

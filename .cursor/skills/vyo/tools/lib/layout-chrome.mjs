@@ -82,6 +82,7 @@ export function buildLayoutChrome({ spec, parts = [], record, template, ground, 
 
   // Layout 1: classic — exact v1 layout for living, xerox, spin, and classic plates.
   if (layout === "classic" || !layout) {
+    const recordWidth = Math.max(0, ...recordLines.map((line) => FACES[smallType.face].width(line, smallType.size)));
     const vyo = coverSmallWidth("Vyo");
     const name = T.nameSize;
     const isOg = T.format === "og";
@@ -91,7 +92,7 @@ export function buildLayoutChrome({ spec, parts = [], record, template, ground, 
       record: { left: M, top: top(M + 10), lines: recordLines },
       headline: isOg
         ? { left: M, top: top(M + 10 + (recordLines.length + 1) * lead), lines: T.headline }
-        : { left: M + headlineX, top: top(M + 10), lines: T.headline },
+        : { left: M + Math.max(headlineX, Math.ceil(recordWidth) + 16), top: top(M + 10), lines: T.headline },
       series: { right: W - M, top: top(M + 10), number: seriesNum, rule: W - M - vyo - 10 },
       legend: { left: M, top: top(T.legendY + 10), lines: T.legend },
       name: { left: M - name * 0.05, top: T.base - baselineIn(name, name), size: name, track: T.track },
@@ -109,7 +110,7 @@ ${blocks.series.number ? `<div class="t" data-block="number" data-owner="render"
 <div class="t" data-block="headline" data-role="headline" data-owner="figure" style="left:${blocks.headline.left}px;top:${blocks.headline.top}px${look === "spin" ? ";transform:rotate(0.8deg)" : ""}">${joinLines(blocks.headline.lines)}</div>
 ${seriesHtml}
 <div class="t" data-block="legend" data-role="legend" data-owner="figure" style="left:${blocks.legend.left}px;top:${blocks.legend.top}px">${joinLines(blocks.legend.lines)}</div>
-<div class="t" data-block="name" data-owner="render" style="left:${blocks.name.left}px;top:${blocks.name.top}px;font-family:'Inter Display',sans-serif;font-weight:${nameWeight};font-size:${blocks.name.size}px;line-height:${blocks.name.size}px;letter-spacing:${(blocks.name.track * blocks.name.size).toFixed(2)}px">${esc(spec.product.name)}</div>`;
+<div class="t" data-block="name" data-baseline="${T.base}" data-owner="render" style="left:${blocks.name.left}px;top:${blocks.name.top}px;font-family:'Inter Display',sans-serif;font-weight:${nameWeight};font-size:${blocks.name.size}px;line-height:${blocks.name.size}px;letter-spacing:${(blocks.name.track * blocks.name.size).toFixed(2)}px">${esc(spec.product.name)}</div>`;
     return { html, blocks, canvasChrome: null };
   }
 

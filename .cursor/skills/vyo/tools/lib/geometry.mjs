@@ -21,7 +21,7 @@ export const GRID = {
 };
 // Commit Mono advances 0.6em, so a row's text width is its length times this.
 export const ADVANCE = 0.6;
-/** Commit Mono's fixed advance, standing in for the page's measured text in Node. */
+/** Commit Mono's fixed advance for field layout in both the sketch and the page. */
 export const fixedMeasure = (text, size) => text.length * ADVANCE * size;
 const MIN_RUN = 24;
 const TEXT_PAD = 12;

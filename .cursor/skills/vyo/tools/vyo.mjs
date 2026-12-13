@@ -30,7 +30,7 @@ import { NoBrowser } from "./lib/browser.mjs";
 import { MaskFailure, BUNDLED_MASKS } from "./lib/png-mask.mjs";
 import { init, chooseEditors, EDITORS } from "./lib/init.mjs";
 import { FIELDS } from "./lib/fields/index.mjs";
-import { partsFromFacts, partOptions, regionParts, accentIds, unplainName, sameNames, dominance, aroundProduct, PART_DEFAULTS } from "./lib/parts.mjs";
+import { partsFromFacts, partOptions, regionParts, accentIds, unplainName, sameNames, dominance, aroundProduct, splitPieces, PART_DEFAULTS } from "./lib/parts.mjs";
 import { pickField, pickSilhouette, readRecent, recordShape, usedAgo } from "./lib/recent.mjs";
 
 const USAGE = `Usage:
@@ -38,10 +38,10 @@ const USAGE = `Usage:
   vyo scan    <repo-dir> --out <dir>/<repo>-facts.json
   vyo show    <facts.json>
   vyo presets [<id>]
-  vyo parts   <facts.json> [--field ${Object.keys(FIELDS).join("|")}] [--split <part id>]...
+  vyo parts   <facts.json> [--style rings|relief|symbols] [--field ${Object.keys(FIELDS).join("|")}] [--split <part id>]...
   vyo shapes  [--log <file>]
   vyo compose <facts.json> [--frame ${FRAMES.join("|")}] [--plate ${PLATE_NAMES.join("|")}] [--field ${Object.keys(FIELDS).join("|")}] [--style ${Object.keys(SHAPE_STYLES).join("|")}|${LUMINOUS_STYLES.join("|")}] [--palette ${LUMINOUS_PALETTES.join("|")}] [--look ${COVER_LOOKS.join("|")}] [--finish ${COVER_FINISHES.join("|")}] [--layout ${COVER_LAYOUTS.join("|")}] [--ground ${Object.keys(COVER_GROUNDS).join("|")}] [--format ${FORMAT_NAMES.join("|")}] [--crop ${COVER_CROPS.join("|")}] [--split <part id>]... [--seed <n>] [--accent <part id>] [--from <preset>] [--theme light|dark|obsidian|alabaster] [--repo <repo-dir>] [--out <spec.json>] [--shapes-log <file>] [--force]
-  vyo sketch  <spec.json> [--facts <facts.json>]
+  vyo sketch  <spec.json> [--strict] [--facts <facts.json>]
   vyo render  <spec.json> [--facts <facts.json>] [--out <dir>] [--no-png] [--no-pdf] [--gif] [--paper ${PAPERS.join("|")}]
   vyo series  <spec1.json> <spec2.json> [...] --out <base> [--gif]
   vyo check   <spec.json> [--facts <facts.json>]
@@ -85,7 +85,7 @@ function readFacts(file) {
   if (!facts || facts.version !== 1 || !Array.isArray(facts.facts) || typeof facts.files !== "object") {
     throw new Failure(`${file} is not a facts.json (expected version 1 with facts and files); run vyo scan`);
   }
-  if (facts.hash !== factsHash(facts)) warn(`${file}: hash does not match its content; was it edited by hand?`);
+  if (facts.hash !== factsHash(facts)) throw new Failure(`${file}: hash does not match its content. Run vyo scan again before using this file.`);
   return facts;
 }
 
@@ -131,7 +131,7 @@ function cmdScan(argv) {
     `${pl("service", "service", "services")}, ${n("ai")} AI, ${pl("job", "job", "jobs")}, ${pl("area", "area", "areas")}, ` +
     `${Object.keys(facts.files).length} files, ${loc} lines${out === "-" ? "" : ` → ${out}`} (hash ${facts.hash})`;
   (out === "-" ? process.stderr : process.stdout).write(summary + "\n");
-  if (facts.empty) warn("No screens, endpoints, tables, services, AI or jobs found: nothing to count.");
+  if (facts.empty) warn(loc ? "No application features detected. You can still draw the project by code size." : "No code to draw. Use a fill preset with vyo compose --from <preset>.");
   const hidden = hiddenCodeHint(facts);
   if (hidden) warn(hidden);
   const x = facts.excluded;
@@ -148,12 +148,22 @@ function cmdScan(argv) {
 
 const pct = (n) => `${n > 0 && n < 0.01 ? Math.round(n * 1000) / 10 : Math.round(n * 100)}%`;
 
-function cmdParts(argv) {
-  const { pos, opt } = args(argv, { field: { type: "string" }, split: { type: "string", multiple: true } }, 1);
-  if (opt.field !== undefined && !FIELDS[opt.field]) throw new Usage(`--field ${opt.field} is not a field; use ${Object.keys(FIELDS).join(" or ")}`);
+function shapeOptions(opt) {
+  if (opt.style !== undefined) {
+    if (!Object.hasOwn(SHAPE_STYLES, opt.style)) throw new Usage(`--style ${opt.style} is not a style; use ${Object.keys(SHAPE_STYLES).join(", ")}`);
+    opt.field ??= "shape";
+    if (opt.field !== "shape") throw new Usage("--style picks a shape field's look; pass --field shape");
+  }
   if (opt.split && opt.field !== "shape") throw new Usage("--split cuts a part of a shape field; pass --field shape");
+  if (opt.split?.length > 4) throw new Usage("Use at most four --split options");
+}
+
+function cmdParts(argv) {
+  const { pos, opt } = args(argv, { field: { type: "string" }, style: { type: "string" }, split: { type: "string", multiple: true } }, 1);
+  if (opt.field !== undefined && !FIELDS[opt.field]) throw new Usage(`--field ${opt.field} is not a field; use ${Object.keys(FIELDS).join(" or ")}`);
+  shapeOptions(opt);
   const facts = readFacts(pos[0]);
-  const options = partOptions({ field: opt.field, ...(opt.split ? { split: opt.split } : {}) });
+  const options = partOptions(opt);
   const parts = partsFromFacts(facts, options);
   const lines = parts.reduce((s, p) => s + p.loc, 0);
   const files = parts.reduce((s, p) => s + p.files, 0);
@@ -180,7 +190,7 @@ function dominantLines(facts, options, file, field) {
   const what = `! "${d.part.name}" (${d.part.id}) holds ${pct(d.share)} of the lines among ${d.count} parts; as a shape's accent it draws one slab of orange`;
   if (!d.split) return [`${what}, and it has no folders inside it to split: put the accent on a smaller part.`];
   const flags = [...(options.split ?? []), d.split.id].map((id) => `--split ${id}`).join(" ");
-  return [`${what}. Split it into the ${d.split.into} inside it: vyo parts ${file} --field shape ${flags} gives ${d.split.count} parts, the largest ${pct(d.split.largest)}${field === "shape" ? "" : " (a shape field only)"}; then write "split": [${[...(options.split ?? []), d.split.id].map((id) => `"${id}"`).join(", ")}] in the region and put the accent on one of them.`];
+  return [`${what}. Split it into the ${d.split.into} inside it: vyo parts ${file} --field shape${options.style ? ` --style ${options.style}` : ""} ${flags} gives ${d.split.count} parts, the largest ${pct(d.split.largest)}${field === "shape" ? "" : " (a shape field only)"}; then write "split": [${[...(options.split ?? []), d.split.id].map((id) => `"${id}"`).join(", ")}] in the region and put the accent on one of them.`];
 }
 
 function cmdShow(argv) {
@@ -358,14 +368,20 @@ function composeCover(factsFile, opt) {
   const cut = [];
   const partsOf = (s) => partsFromFacts(facts, partOptions({ field: "shape", ...(s.length ? { split: s } : {}) }));
   let parts = partsOf(split);
-  if (!parts.length) throw new Failure(`no parts to draw; the scan found no code, so a cover has nothing to show. Compose a fill poster instead: vyo compose ${factsFile} --from <preset>`);
+  if (!parts.some((p) => p.loc > 0)) throw new Failure(`no parts to draw; the scan found no code, so a cover has nothing to show. Compose a fill poster instead: vyo compose ${factsFile} --from <preset>`);
   const linesIn = (list) => list.reduce((s, p) => s + p.loc, 0) || 1;
-  for (let big; split.length < 4 && (big = parts.find((p) => p.loc / linesIn(parts) > L.share && !split.includes(p.id))); ) {
+  const tried = new Set(split);
+  for (let big; split.length < 4 && (big = parts.find((p) => p.loc / linesIn(parts) > L.share && !tried.has(p.id))); ) {
+    tried.add(big.id);
     const finer = partsOf([...split, big.id]);
-    if (finer.length <= parts.length) break;
-    cut.push(`${big.id} (${pct(big.loc / linesIn(parts))}) into ${finer.length - parts.length + 1} parts`);
+    const pieces = splitPieces(parts, finer, big.id);
+    if (pieces.length < 2) continue;
+    cut.push(`${big.id} (${pct(big.loc / linesIn(parts))}) into ${pieces.length} parts`);
     split.push(big.id);
     parts = finer;
+  }
+  if (!parts.some((p) => !aroundProduct(p.id) && p.loc > 0 && p.loc / linesIn(parts) <= L.share)) {
+    throw new Failure(`no product part fits the cover's 40% accent limit. Try a fill poster: vyo compose ${factsFile} --from hourglass`);
   }
   if (opt.accent !== undefined && !accentIds(parts, opt.accent).size) throw new Usage(`--accent ${opt.accent} names no part; vyo parts ${factsFile} --field shape${split.map((s) => ` --split ${s}`).join("")} lists the part ids`);
   const out = opt.out ?? path.join(path.dirname(factsFile), `${facts.repo.name}-poster.json`);
@@ -402,7 +418,7 @@ function composeCover(factsFile, opt) {
   const accentLabel = outline ? `${color} outer ring on the ${S.noun}` : `${color} band across the ${S.noun}`;
   const lines = [
     `Wrote ${out}. Edit that file: replace each value that starts with "…" and change nothing else.`,
-    ...(cut.length ? [`Split ${cut.join(", and ")}, so no part is most of the object.`] : []),
+    ...(cut.length ? [`Split ${cut.join(", and ")}.`] : []),
     `parts (id, share of the code, scanned name). * marks a part that makes a good ${accentLabel}: ${pct(window[0])} to ${pct(window[1])} of the code. - marks code around the product, never the accent.`,
     ...parts.map((p) => `  ${around(p) ? "-" : fits(p, window) ? "*" : " "} ${p.id.padEnd(width)} ${pct(share(p)).padStart(4)}  ${p.name}${around(p) ? `  ${around(p)}, never the accent` : ""}${unplainName(p.name) ? "  ! needs a plain name" : ""}`),
     `accent: the id of the part the product is about. If it has no *, write it anyway: the sketch says how to make it show.`,
@@ -609,17 +625,15 @@ function cmdCompose(argv) {
     if (!/^\d+$/.test(opt.seed) || Number(opt.seed) > 2147483647) throw new Usage(`--seed ${opt.seed} is not a whole number from 0 to 2147483647`);
     seed = Number(opt.seed);
   }
+  if (preset && opt.style !== undefined) throw new Usage("--style requires a shape field, so leave out --from");
   const frame = opt.frame ?? (opt.plate !== undefined ? "plate" : preset?.frame ?? "loose");
   if (!FRAMES.includes(frame)) throw new Usage(`--frame ${frame} is not a frame; use ${FRAMES.join(" or ")}`);
   if (frame === "luminous") return composeLuminous(pos[0], opt, seed);
   if (opt.palette !== undefined) throw new Usage("--palette is for --frame luminous; pass --frame luminous or leave out --palette");
-  if (opt.style !== undefined && !SHAPE_STYLES[opt.style]) throw new Usage(`--style ${opt.style} is not a style; use ${Object.keys(SHAPE_STYLES).join(", ")}`);
-  // A style is a shape's look, so --style alone asks for a shape.
-  if (opt.style !== undefined && opt.field === undefined && !preset) opt.field = "shape";
-  if (frame === "cover") return composeCover(pos[0], opt);
   if (frame === "plate") return composePlate(pos[0], opt, seed);
-  if (opt.split && opt.field !== "shape") throw new Usage("--split cuts a part of a shape field; pass --field shape");
-  if (opt.style !== undefined && opt.field !== "shape") throw new Usage("--style picks a shape field's look; pass --field shape");
+  if (frame === "cover") opt.field ??= "shape";
+  shapeOptions(opt);
+  if (frame === "cover") return composeCover(pos[0], opt);
   for (const k of ["look", "ground", "format", "crop", "layout", "finish", "plate"]) if (opt[k] !== undefined) throw new Usage(`--${k} is for --frame cover or --frame plate; pass --frame cover, --frame plate, or leave out --${k}`);
   if (opt.field && FIELDS[opt.field].frames && !FIELDS[opt.field].frames.includes(frame)) throw new Usage(`--field ${opt.field} draws only in the ${FIELDS[opt.field].frames.join(" or ")} frame; leave out --frame`);
   if (preset && frame !== preset.frame) throw new Usage(`--from ${opt.from} is a ${preset.frame} preset; the loose frame draws a field, so use --field`);
@@ -648,8 +662,9 @@ function cmdCompose(argv) {
   const letter = field === "glyph" ? glyphLetter(facts.repo.name) : undefined;
   // Parts as the style compose writes will draw them: rings and symbols hold fewer than a relief.
   const parts = partsFromFacts(facts, partOptions({ field, ...(field === "shape" ? { style: opt.style ?? DEFAULT_STYLE } : {}), ...(opt.split ? { split: opt.split } : {}) }));
-  if (opt.accent !== undefined && !accentIds(parts, opt.accent).size) throw new Usage(`--accent ${opt.accent} names no part; vyo parts ${pos[0]} lists the part ids`);
-  if (field && !parts.length) throw new Failure(`no parts to draw; the scan found no code. Compose a fill poster instead: vyo compose ${pos[0]} --from <preset> (vyo presets lists them)`);
+  const partsCommand = [`vyo parts ${pos[0]}`, field && `--field ${field}`, opt.style && `--style ${opt.style}`, ...(opt.split ?? []).map((id) => `--split ${id}`)].filter(Boolean).join(" ");
+  if (opt.accent !== undefined && !accentIds(parts, opt.accent).size) throw new Usage(`--accent ${opt.accent} names no part; ${partsCommand} lists the part ids`);
+  if (field && !parts.some((p) => p.loc > 0)) throw new Failure(`no parts to draw; the scan found no code. Compose a fill poster instead: vyo compose ${pos[0]} --from <preset> (vyo presets lists them)`);
   const twins = new Set(sameNames(parts).flat());
   const unplain = parts.filter((p) => unplainName(p.name) || twins.has(p));
   const notes = preset ? preset.notes.length : 3;
@@ -674,7 +689,7 @@ function cmdCompose(argv) {
   const lines = [
     ...(avoided ? [`picked ${field} (avoided recent: ${avoided.length ? avoided.join(", ") : "none"})`] : []),
     `Wrote ${out}: a scaffold with ${from}. Replace every "…" value, then run vyo sketch ${out}, adjust, sketch again, then vyo render ${out}`,
-    ...(field ? [`vyo parts ${pos[0]}${field === "wave" ? "" : ` --field ${field}`} lists the parts: pick the accent by its id and give every part a plain name in names${unplain.length ? ` (${unplain.length} flagged by vyo parts must not keep their scanned name)` : ""}.`] : []),
+    ...(field ? [`${partsCommand} lists the parts: pick the accent by its id and give every part a plain name in names${unplain.length ? ` (${unplain.length} flagged by vyo parts must not keep their scanned name)` : ""}.`] : []),
     ...(avoided ? [`Or draw the object yourself: compose again with --field shape --style ${Object.keys(SHAPE_STYLES).join("|")} when one thing a stranger names in a second stands for the product.`] : []),
     ...(RECORD_FRAMES.includes(frame) ? looseNotes(field, space, frame) : authoringNotes(notes, field)),
   ];
@@ -695,7 +710,7 @@ function factsFor(specFile, spec, opt) {
  * A cover's sketch: every spec error at once, then, when the shape and the ground can be drawn, the still in
  * numbers and as a PNG, with every finding the still and the shell give. Placeholder names sketch as the scanned ones.
  */
-function coverSketch(file, spec, opt) {
+function coverSketch(file, spec, opt, print) {
   const errors = validateSpec(spec);
   // compose wrote the commit and the date; a spec rewritten by hand loses them, so say the exact values to put back.
   const p = spec?.product;
@@ -703,34 +718,38 @@ function coverSketch(file, spec, opt) {
     const repo = path.dirname(path.dirname(path.resolve(file)));
     // Only the repo the spec names: a spec kept elsewhere must not borrow another repo's commit.
     const [commit, date] = path.basename(repo) === p.repo ? [git(repo, "%h"), git(repo, "%cs")] : [];
-    process.stdout.write(
+    print(
       commit
         ? `✗ record: product has no ${p.commit === undefined ? "commit" : "date"}, which compose wrote; set "commit": "${commit}" and "date": "${date}" in product, and edit the spec compose writes in place next time\n`
         : `✗ record: product has no ${p.commit === undefined ? "commit" : "date"}, which compose wrote; run git -C <repo> log -1 --format=%h and --format=%cs and set them as "commit" and "date" in product\n`,
     );
   }
   const drawable =!errors.some((e) => /^(version|frame|product|ground|figure\.regions(\[0\])?(:|\.(kind|field|shape|strata|solid|turn|split|accent))|figure\.texts(:|\[\d+\]\.role))/.test(e) && !/\.names\[/.test(e));
-  for (const e of errors) process.stdout.write(`✗ spec: ${e}\n`);
+  for (const e of errors) print(`✗ spec: ${e}\n`);
   if (!drawable) {
-    process.stdout.write("Fix the ✗ spec lines above, then sketch again: the cover cannot be drawn until its shape, ground and parts are valid.\n");
+    print("Fix the ✗ spec lines above, then sketch again: the cover cannot be drawn until its shape, ground and parts are valid.\n");
     return 1;
   }
   const facts = factsFor(file, spec, opt);
   const region = spec.figure.regions[0];
   const names = Object.fromEntries(Object.entries(region.names ?? {}).filter(([, n]) => typeof n === "string" && !n.trim().startsWith(PLACEHOLDER)));
   const legend = spec.figure.texts.find((t) => t.role === "legend");
-  const drawn = { ...spec, figure: { ...spec.figure, regions: [{ ...region, names }], texts: [{ ...legend, text: typeof legend?.text === "string" ? legend.text : "" }] } };
-  process.stdout.write(coverSketchLines(drawn, facts).join("\n") + "\n");
+  const drawn = {
+    ...spec,
+    headline: typeof spec.headline === "string" ? spec.headline : "",
+    figure: { ...spec.figure, regions: [{ ...region, names }], texts: [{ ...legend, text: typeof legend?.text === "string" ? legend.text : "" }] },
+  };
+  print(coverSketchLines(drawn, facts).join("\n") + "\n");
   const presets = loadPresets();
   const findings = coverSketchFindings(drawn, facts);
   for (const c of CHECKS.filter((x) => x.frames?.includes("cover") || !x.frames)) {
     if (c.id === "spec") continue;
     const messages = c.id.startsWith("cover-") ? findings[c.id] : c.stage === "spec" ? c.run({ spec: c.id.startsWith("shape-") ? drawn : spec, facts, presets }) : [];
-    for (const m of messages) process.stdout.write(`${c.level === "fail" ? "✗" : "!"} ${c.id}: ${m}\n`);
+    for (const m of messages) print(`${c.level === "fail" ? "✗" : "!"} ${c.id}: ${m}\n`);
   }
   const png = path.join(path.dirname(file), `${spec.product.repo}-sketch.png`);
   fs.writeFileSync(png, coverSketchImage(drawn, facts));
-  process.stdout.write(`sketch PNG: ${path.resolve(png)}, the still at a third of its size with the orange in place; open it and check it reads as the object\n`);
+  print(`sketch PNG: ${path.resolve(png)}, the still at a third of its size with the orange in place; open it and check it reads as the object\n`);
   return 0;
 }
 
@@ -738,13 +757,13 @@ function coverSketch(file, spec, opt) {
  * A plate's sketch: every spec error at once, then, when the plate kind and ground can be drawn, its geometry
  * summary, spec-stage checks, and a 1/3-scale PNG preview. Placeholder names sketch as their scanned names.
  */
-function plateSketch(file, spec, opt) {
+function plateSketch(file, spec, opt, print) {
   const errors = validateSpec(spec);
   const p = spec?.product;
   if (p && typeof p === "object" && (p.commit === undefined || p.date === undefined)) {
     const repo = path.dirname(path.dirname(path.resolve(file)));
     const [commit, date] = path.basename(repo) === p.repo ? [git(repo, "%h"), git(repo, "%cs")] : [];
-    process.stdout.write(
+    print(
       commit
         ? `✗ record: product has no ${p.commit === undefined ? "commit" : "date"}, which compose wrote; set "commit": "${commit}" and "date": "${date}" in product, and edit the spec compose writes in place next time\n`
         : `✗ record: product has no ${p.commit === undefined ? "commit" : "date"}, which compose wrote; run git -C <repo> log -1 --format=%h and --format=%cs and set them as "commit" and "date" in product\n`,
@@ -753,9 +772,9 @@ function plateSketch(file, spec, opt) {
   const drawable = !errors.some(
     (e) => /^(version|frame|product|ground|layout|format|figure\.regions(\[0\])?(:|\.(kind|plate|split|accent|seed|minShare|maxParts))|figure\.texts(:|\[\d+\]\.role))/.test(e) && !/\.names\[/.test(e),
   );
-  for (const e of errors) process.stdout.write(`✗ spec: ${e}\n`);
+  for (const e of errors) print(`✗ spec: ${e}\n`);
   if (!drawable) {
-    process.stdout.write("Fix the ✗ spec lines above, then sketch again: the plate cannot be drawn until its kind, ground and parts are valid.\n");
+    print("Fix the ✗ spec lines above, then sketch again: the plate cannot be drawn until its kind, ground and parts are valid.\n");
     return 1;
   }
   const facts = factsFor(file, spec, opt);
@@ -763,14 +782,14 @@ function plateSketch(file, spec, opt) {
   const names = Object.fromEntries(Object.entries(region.names ?? {}).filter(([, n]) => typeof n === "string" && !n.trim().startsWith(PLACEHOLDER)));
   const legend = spec.figure.texts.find((t) => t.role === "legend");
   const drawn = { ...spec, figure: { ...spec.figure, regions: [{ ...region, names }], texts: [{ ...legend, text: typeof legend?.text === "string" ? legend.text : "" }] } };
-  process.stdout.write(plateSketchLines(drawn, facts).join("\n") + "\n");
+  print(plateSketchLines(drawn, facts).join("\n") + "\n");
   const presets = loadPresets();
   for (const c of CHECKS.filter((x) => x.stage === "spec" && x.id !== "spec" && (!x.frames || x.frames.includes("plate")))) {
-    for (const m of c.run({ spec, facts, presets })) process.stdout.write(`${c.level === "fail" ? "✗" : "!"} ${c.id}: ${m}\n`);
+    for (const m of c.run({ spec, facts, presets })) print(`${c.level === "fail" ? "✗" : "!"} ${c.id}: ${m}\n`);
   }
   const png = path.join(path.dirname(file), `${spec.product.repo}-sketch.png`);
   fs.writeFileSync(png, plateSketchImage(drawn, facts));
-  process.stdout.write(`sketch PNG: ${path.resolve(png)}, the ${region.plate} plate at a third of its size; open it and check the composition\n`);
+  print(`sketch PNG: ${path.resolve(png)}, the ${region.plate} plate at a third of its size; open it and check the composition\n`);
   return 0;
 }
 
@@ -778,23 +797,23 @@ function plateSketch(file, spec, opt) {
  * A luminous poster's sketch: every spec error and pre-render finding, plus a quick Chromium sketch PNG
  * `<stem>-sketch.png` whenever `subject.svg` is authored (not a placeholder) and passes SVG safety checks.
  */
-async function luminousSketch(file, spec, opt) {
+async function luminousSketch(file, spec, opt, print) {
   const errors = validateSpec(spec);
-  for (const e of errors) process.stdout.write(`✗ spec: ${e}\n`);
+  for (const e of errors) print(`✗ spec: ${e}\n`);
 
   const region = spec?.figure?.regions?.find((r) => r && r.kind === "luminous");
   const structBad = errors.some((e) => /^(version|frame|theme|style|palette|product\.repo|figure(:|\.regions(\[0\])?(:|\.kind)))/.test(e));
   if (structBad || !region) {
-    process.stdout.write("Fix the ✗ spec lines above, then sketch again.\n");
+    print("Fix the ✗ spec lines above, then sketch again.\n");
     return 1;
   }
 
   const facts = factsFor(file, spec, opt);
-  process.stdout.write(luminousSketchText(spec, facts));
+  print(luminousSketchText(spec, facts));
 
   const presets = loadPresets();
   for (const c of CHECKS.filter((x) => x.stage === "spec" && x.id !== "spec" && (!x.frames || x.frames.includes("luminous")))) {
-    for (const m of c.run({ spec, facts, presets })) process.stdout.write(`${c.level === "fail" ? "✗" : "!"} ${c.id}: ${m}\n`);
+    for (const m of c.run({ spec, facts, presets })) print(`${c.level === "fail" ? "✗" : "!"} ${c.id}: ${m}\n`);
   }
 
   const svgStr = typeof region.subject?.svg === "string" ? region.subject.svg : "";
@@ -802,7 +821,7 @@ async function luminousSketch(file, spec, opt) {
   const svgAuthored = svgStr.trim().length > 0 && !svgStr.trim().startsWith(PLACEHOLDER) && !svgError;
 
   if (!svgAuthored) {
-    process.stdout.write("sketch PNG: skipped (subject.svg is still a placeholder or invalid); author subject.svg and run vyo sketch again.\n");
+    print("sketch PNG: skipped (subject.svg is still a placeholder or invalid); author subject.svg and run vyo sketch again.\n");
     return 0;
   }
 
@@ -839,16 +858,16 @@ async function luminousSketch(file, spec, opt) {
     const page = await renderLuminousSketch({ html, pngPath });
     if (page.luminous) {
       const m = page.luminous;
-      process.stdout.write(
+      print(
         `metrics: lit=${pct(m.litShare)}, accent=${pct(m.accentShare)}, tonal=${m.tonalRichness.activeBins} bins / ${pct(m.tonalRichness.midToneRatio)} mid-tones, sanctuary collisions=${m.sanctuaryCollisions}, microType=${m.microPlaced}/${m.microRequested}\n`,
       );
     }
     for (const c of CHECKS.filter((x) => x.stage === "page" && x.frames?.includes("luminous"))) {
       for (const m of c.run({ spec: drawn, facts, presets, page })) {
-        process.stdout.write(`${c.level === "fail" ? "✗" : "!"} ${c.id}: ${m}\n`);
+        print(`${c.level === "fail" ? "✗" : "!"} ${c.id}: ${m}\n`);
       }
     }
-    process.stdout.write(`sketch PNG: ${path.resolve(pngPath)}, open it to inspect the 7px optical mosaic and 0.5-second recognizability\n`);
+    print(`sketch PNG: ${path.resolve(pngPath)}, open it to inspect the 7px optical mosaic and 0.5-second recognizability\n`);
   } catch (e) {
     if (e instanceof NoBrowser) {
       warn(`sketch PNG skipped (${e.message})`);
@@ -860,11 +879,18 @@ async function luminousSketch(file, spec, opt) {
 }
 
 async function cmdSketch(argv) {
-  const { pos, opt } = args(argv, { facts: { type: "string" } }, 1);
+  const { pos, opt } = args(argv, { facts: { type: "string" }, strict: { type: "boolean" } }, 1);
   const spec = readJson(pos[0], "poster spec");
-  if (spec?.frame === "cover") return coverSketch(pos[0], spec, opt);
-  if (spec?.frame === "plate") return plateSketch(pos[0], spec, opt);
-  if (spec?.frame === "luminous") return luminousSketch(pos[0], spec, opt);
+  let failed = false;
+  const print = (text) => {
+    if (/^✗ /m.test(text)) failed = true;
+    process.stdout.write(text);
+  };
+  const special = new Map([["cover", coverSketch], ["plate", plateSketch], ["luminous", luminousSketch]]).get(spec?.frame);
+  if (special) {
+    const code = await special(pos[0], spec, opt, print);
+    return opt.strict && failed ? 1 : code;
+  }
   // Placeholder words and copy rules wait for render; the sketch needs the geometry, the texts and the notes count.
   // A drawn shape is geometry too, so its placeholder blocks the sketch.
   const blocking = validateSpec(spec).filter((e) => /^(figure\.(regions|texts)|figure:|notes:|version|product)/.test(e) && (/\.shape/.test(e) || !/still the placeholder|: (jargon|a file path|a "01|a middle dot)/.test(e)));
@@ -874,23 +900,23 @@ async function cmdSketch(argv) {
   }
   const fields = spec.figure.regions.some((r) => r.kind === "field");
   const facts = fields ? factsFor(pos[0], spec, opt) : undefined;
-  process.stdout.write(sketch(spec, facts));
+  print(sketch(spec, facts));
   // Every rule that needs no browser runs here too, so a wording error costs no render. The shape checks are
   // already among the sketch's own lines, measured on its layout.
-  for (const e of validateSpec(spec).filter((x) => !blocking.includes(x))) process.stdout.write(`✗ spec: ${e}\n`);
+  for (const e of validateSpec(spec).filter((x) => !blocking.includes(x))) print(`✗ spec: ${e}\n`);
   if (facts) {
     const frame = spec.frame ?? "loose";
     for (const c of CHECKS.filter((x) => x.stage === "spec" && x.id !== "spec" && !x.id.startsWith("shape-") && (!x.frames || x.frames.includes(frame)))) {
-      for (const m of c.run({ spec, facts, presets: loadPresets() })) process.stdout.write(`${c.level === "fail" ? "✗" : "!"} ${c.id}: ${m}\n`);
+      for (const m of c.run({ spec, facts, presets: loadPresets() })) print(`${c.level === "fail" ? "✗" : "!"} ${c.id}: ${m}\n`);
     }
   }
   const image = fields && sketchImage(spec, facts);
   if (image) {
     const file = path.join(path.dirname(pos[0]), `${spec.product.repo}-sketch.png`);
     fs.writeFileSync(file, image);
-    process.stdout.write(`sketch PNG: ${path.resolve(file)}, the silhouette at a third of its size with its shading; open it and check it reads as the object\n`);
+    print(`sketch PNG: ${path.resolve(file)}, the silhouette at a third of its size with its shading; open it and check it reads as the object\n`);
   }
-  return 0;
+  return opt.strict && failed ? 1 : 0;
 }
 
 function report(found) {
@@ -909,7 +935,7 @@ async function poster(specFile, opt, outDir, files) {
   const facts = factsFor(specFile, spec, opt);
   const input = { spec, facts, presets: loadPresets() };
   const specFails = report(runChecks("spec", input));
-  if (specFails) return specFails;
+  if (specFails) return { fails: specFails };
   if (files.gif && !spec.motion) throw new Failure("render --gif needs motion on the spec: { kind, frames, fps }");
   const base = path.join(outDir, outputStem(specFile, spec));
   let html;
@@ -919,7 +945,7 @@ async function poster(specFile, opt, outDir, files) {
     throw new Failure(e.message);
   }
   const page = await renderPage({ html, base, motion: spec.motion ?? null, format: spec.format ?? "poster", ...files });
-  return report(runChecks("page", { ...input, page }));
+  return { fails: report(runChecks("page", { ...input, page })), base };
 }
 
 async function cmdRender(argv) {
@@ -930,13 +956,10 @@ async function cmdRender(argv) {
   );
   if (!PAPERS.includes(opt.paper)) throw new Usage(`--paper must be ${PAPERS.join(", ")}`);
   const outDir = opt.out ?? path.dirname(pos[0]);
-  const fails = await poster(pos[0], opt, outDir, { png: !opt["no-png"], pdf: !opt["no-pdf"], gif: !!opt.gif, paper: opt.paper });
+  const { fails, base } = await poster(pos[0], opt, outDir, { png: !opt["no-png"], pdf: !opt["no-pdf"], gif: !!opt.gif, paper: opt.paper });
   const code = fails ? 1 : 0;
-  const spec = readJson(pos[0], "poster spec");
-  const stem = outputStem(pos[0], spec);
-  const made = ["html", ...(opt["no-png"] ? [] : ["png", "thumb"]), ...(opt["no-pdf"] ? [] : ["pdf"]), ...(opt.gif ? ["gif", "mp4"] : [])]
-    .map((x) => path.join(outDir, x === "thumb" ? `${stem}-thumb.png` : `${stem}.${x}`))
-    .filter(fs.existsSync);
+  const made = base ? [".html", ...(opt["no-png"] ? [] : [".png", "-thumb.png"]), ...(opt["no-pdf"] ? [] : [".pdf"]), ...(opt.gif ? [".gif", ".mp4"] : [])]
+    .map((suffix) => base + suffix) : [];
   if (made.length) process.stdout.write(`${code ? "Wrote, with failures" : "Wrote"}: ${made.join(", ")}\n`);
   if (!code) process.stdout.write("PASS\n");
   else err(`POSTER NOT FINISHED: fix the ${fails} ✗ line${fails === 1 ? "" : "s"} above, then run vyo render again. Any files written above are a failed draft, not the result.`);
@@ -972,7 +995,7 @@ async function cmdSeries(argv) {
       fs.writeFileSync(tmpSpec, JSON.stringify(spec, null, 2));
       const tmpFacts = path.join(subDir, `${spec.product.repo}-facts.json`);
       fs.writeFileSync(tmpFacts, JSON.stringify(facts));
-      const fails = await poster(tmpSpec, { facts: tmpFacts }, subDir, { png: true, pdf: false, gif: !!opt.gif, paper: "fit" });
+      const { fails } = await poster(tmpSpec, { facts: tmpFacts }, subDir, { png: true, pdf: false, gif: !!opt.gif, paper: "fit" });
       if (fails) return 1;
       const stem = outputStem(tmpSpec, spec);
       pngs.push(path.join(subDir, `${stem}.png`));
@@ -1012,7 +1035,8 @@ async function cmdCheck(argv) {
   const { pos, opt } = args(argv, { facts: { type: "string" } }, 1);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "vyo-check-"));
   try {
-    const code = (await poster(pos[0], opt, tmp, { png: false, pdf: false })) ? 1 : 0;
+    const { fails } = await poster(pos[0], opt, tmp, { png: false, pdf: false });
+    const code = fails ? 1 : 0;
     if (!code) process.stdout.write("PASS\n");
     return code;
   } finally {

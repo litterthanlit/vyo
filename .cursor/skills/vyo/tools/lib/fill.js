@@ -47,7 +47,9 @@ function el(className, data, style, text) {
 }
 
 const ctx = document.createElement("canvas").getContext("2d");
-const measure = (text, size) => {
+// Free-form fills can include fallback glyphs. Measure them with the same precision as the sheet.
+ctx.textRendering = "geometricPrecision";
+const measureFill = (text, size) => {
   ctx.font = `400 ${size}px "Commit Mono"`;
   return ctx.measureText(text).width;
 };
@@ -55,13 +57,14 @@ const measure = (text, size) => {
 /** One row of letters in the colour token `tone`: `r` from fillRows or a field layout. */
 function drawRow(S, r, data, height, weight, tone) {
   const text = r.text.replace(/ /g, "\u00a0");
+  const alpha = r.alpha ?? 1;
   const e = el(
     "row",
-    data,
+    { ...data, ...(alpha !== 1 ? { alpha: String(alpha) } : {}) },
     {
       fontSize: r.size + "px", lineHeight: (r.lineHeight ?? height) + "px", height: height + "px",
       left: r.x + "px", top: r.y + "px", width: Math.ceil(r.width) + 1 + "px", letterSpacing: r.spacing + "px",
-      color: `var(--${tone})`, fontWeight: weight, opacity: r.alpha ?? 1,
+      color: `var(--${tone})`, fontWeight: weight, opacity: alpha,
     },
     r.spans ? undefined : text.slice(0, -1),
   );
@@ -100,7 +103,7 @@ function drawFill(S, region, blocks) {
   const size = region.size || 12;
   const { pitch } = GRID[size];
   const rows = regionRows(region, blocks);
-  for (const r of fillRows(region, rows, { measure: (t) => measure(t, size), isHot })) {
+  for (const r of fillRows(region, rows, { measure: (t) => measureFill(t, size), isHot })) {
     drawRow(S, { ...r, size }, { word: r.word, region: region.id, hot: r.hot }, pitch, r.hot ? 700 : 400, r.hot ? "hot" : r.tone);
   }
   return { id: region.id, kind: "fill", bbox: bbox(shapeRings(region)), rows: rows.length };
@@ -128,7 +131,8 @@ function drawSheet(S, region, frame) {
 }
 
 function drawField(S, region, blocks) {
-  const frame = { floor: F.floor, mirror: F.mirror, theme: F.theme, frame: F.frame, blocks, measure };
+  // A fractional difference in a canvas advance can add a character to a long row.
+  const frame = { floor: F.floor, mirror: F.mirror, theme: F.theme, frame: F.frame, blocks, measure: fixedMeasure };
   drawSheet(S, region, frame);
   for (const g of FIELDS[region.field].ground?.(region, region.parts, frame) ?? []) {
     // A ground may bring its own path, traced from the field, in place of its rows.
@@ -260,10 +264,10 @@ function drawDots(S, region) {
       const rows = [...S.querySelectorAll(".row")];
       rows.forEach((row, i) => {
         const u = rows.length ? i / rows.length : 1;
-        row.style.opacity = u <= t ? "1" : "0";
+        row.style.opacity = u <= t ? (row.dataset.alpha ?? "1") : "0";
       });
     } else {
-      for (const row of S.querySelectorAll(".row")) if (row.style.opacity === "0") row.style.opacity = "";
+      for (const row of S.querySelectorAll(".row")) if (row.style.opacity === "0") row.style.opacity = row.dataset.alpha ?? "";
     }
     if (kind === "wipe") {
       for (const mark of S.querySelectorAll("[data-role=mark]")) {

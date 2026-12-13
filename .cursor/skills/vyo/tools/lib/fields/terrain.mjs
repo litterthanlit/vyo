@@ -105,7 +105,6 @@ export function terrainRows(region, parts, opts) {
   if (!parts.length) return [];
   const { floor, blocks, measure, theme = "dark" } = opts;
   const { size, pitch, below } = TERRAIN;
-  // Rounded to 0.05px so the page's measured advance (4.134 at 6.9px) and the sketch's fixed 4.14 agree.
   const cw = Math.round(measure("M", size) * 20) / 20;
   const at = ridge(parts, floor);
   const base = floor + below;

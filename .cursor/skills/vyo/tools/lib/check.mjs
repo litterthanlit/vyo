@@ -121,7 +121,7 @@ const coverCheck = (id, about) => ({
 const POSTERS = ["swiss", "loose", "signal"];
 // Every frame whose text blocks must stay on the sheet and apart. On a plate the template places the blocks (the
 // classic name's line box overlaps the legend by design), so there the checks judge the labels its canvas draws.
-const SHEET_FRAMES = [...POSTERS, "plate"];
+const SHEET_FRAMES = [...POSTERS, "plate", "cover"];
 // A plate places its canvas labels itself, so one off the sheet or under its chrome is the engine's fault.
 const PLATE_LABEL_FAULT = "the plate places its labels itself, so this is an engine fault: try another layout and report it";
 /** Which edge of the sheet `r` runs off, and where. */
@@ -427,7 +427,7 @@ export const CHECKS = [
         const drawn = new Set(page.rows.filter((row) => row.region === r.id).map((row) => row.part));
         return [
           ...(held === total ? [] : [`region ${r.id}: the parts hold ${held} lines but facts.json has ${total}`]),
-          ...parts.filter((p) => !drawn.has(p.id)).map((p) => `region ${r.id}: part "${p.name}" (${p.id}) is never drawn; move the text blocks that cover it`),
+          ...parts.filter((p) => p.loc > 0 && !drawn.has(p.id)).map((p) => `region ${r.id}: part "${p.name}" (${p.id}) is never drawn; move the text blocks that cover it`),
           ...(r.accent !== undefined && !parts.some((p) => p.hot) ? [`region ${r.id}: accent ${r.accent} names no part; vyo parts lists the part ids`] : []),
         ];
       }),

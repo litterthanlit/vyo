@@ -125,3 +125,24 @@ test("ties follow imports into the per-file parts a folder with no subfolders sp
   assert.deepEqual(parts.map((p) => p.id), ["area:.", "area:src/net/models.py", "area:src/net/sessions.py"]);
   assert.deepEqual(partTies(parts, facts), [[0, 2, 2], [0, 1, 1], [1, 2, 2]]);
 });
+
+test("empty source files keep their file count in partsFromFacts", () => {
+  const withEmpty = {
+    facts: [
+      { id: "area:.", kind: "area", name: "App", meta: { leaf: false } },
+      { id: "area:empty", kind: "area", name: "Empty", meta: { leaf: true } },
+      { id: "area:src", kind: "area", name: "Src", meta: { leaf: true } },
+    ],
+    files: {
+      "empty/a.py": { area: "area:empty", loc: 0 },
+      "empty/b.py": { area: "area:empty", loc: 0 },
+      "empty/c.py": { area: "area:empty", loc: 0 },
+      "src/a.py": { area: "area:src", loc: 40 },
+      "src/b.py": { area: "area:src", loc: 40 },
+      "src/c.py": { area: "area:src", loc: 40 },
+    },
+  };
+  const parts = partsFromFacts(withEmpty);
+  assert.equal(sum(parts, "loc"), 120);
+  assert.equal(sum(parts, "files"), 6);
+});

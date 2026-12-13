@@ -8,6 +8,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { stableStringify, factsHash } from "../lib/hash.mjs";
 import { scanRepo } from "../lib/scan/index.mjs";
+import { detectHttpUses } from "../lib/scan/http-uses.mjs";
 import { draftParts } from "../lib/scan/draft.mjs";
 import { showFacts } from "../lib/scan/show.mjs";
 import { matchGlob, selectIds } from "../lib/scan/glob.mjs";
@@ -329,7 +330,11 @@ describe("output rules", () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "scan-copy-"));
     try {
       fs.cpSync(path.join(FIX, "recipe"), path.join(tmp, "recipe"), { recursive: true });
-      const snap = () => execFileSync("find", [path.join(tmp, "recipe"), "-type", "f", "-printf", "%p %s %T@\\n"], { encoding: "utf8" });
+      const dir = path.join(tmp, "recipe");
+      const snap = () => fs.readdirSync(dir, { recursive: true }).sort().flatMap((rel) => {
+        const stat = fs.statSync(path.join(dir, rel));
+        return stat.isFile() ? [[rel, stat.size, stat.mtimeMs]] : [];
+      });
       const before = snap();
       const bad = spawnSync("node", [CLI, "scan", path.join(tmp, "recipe"), "--out", path.join(tmp, "recipe", "facts.json")], { encoding: "utf8" });
       assert.equal(bad.status, 1);
@@ -337,7 +342,7 @@ describe("output rules", () => {
       assert.ok(!fs.existsSync(path.join(tmp, "recipe", "facts.json")));
       const ok = spawnSync("node", [CLI, "scan", path.join(tmp, "recipe"), "--out", path.join(tmp, "facts.json")], { encoding: "utf8" });
       assert.equal(ok.status, 0, ok.stderr);
-      assert.equal(snap(), before, "nothing in the scanned repo changed");
+      assert.deepEqual(snap(), before, "nothing in the scanned repo changed");
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
@@ -384,7 +389,7 @@ describe("show and draft", () => {
     assert.match(text, /components\/ui\/button\.tsx/);
     assert.match(text, /TOP CROSS-AREA IMPORTS/);
     assert.match(text, /area:app\/api -> area:lib\/recipes/);
-    assert.match(showFacts(empty), /too small or too unusual/);
+    assert.match(showFacts(empty), /No code to draw/);
   });
 
   test("CLI show reads a facts file", () => {
@@ -600,6 +605,33 @@ describe("other frameworks", () => {
         assert.deepEqual(ids(f, "endpoint"), ["endpoint:/api/items/[id]", "endpoint:/trpc/recipe.create", "endpoint:/trpc/recipe.list"]);
         assert.deepEqual(fact(f, "endpoint:/trpc/recipe.list").meta.methods, ["GET"]);
         assert.ok(hasUse(f, "src/web/client.ts", "endpoint:/trpc/recipe.list", "http"));
+      },
+    ));
+
+  test("Fastify: register() options prefix applies only to its plugin, never to the server or sibling plugins", () =>
+    withRepo(
+      {
+        "package.json": '{"name":"f","dependencies":{"fastify":"5"}}',
+        "src/server.js": 'import Fastify from "fastify";\nimport catalog from "./catalog.js";\nimport orders from "./orders.js";\nconst app = Fastify();\napp.register(catalog, { prefix: "/catalog" });\napp.register(orders, { prefix: "/orders" });\napp.get("/health", async () => ({ ok: true }));\n',
+        "src/catalog.js": 'export default async function catalog(fastify) {\n  fastify.get("/items", async () => []);\n}\n',
+        "src/orders.js": 'export default async function orders(fastify) {\n  fastify.get("/recent", async () => []);\n}\n',
+      },
+      (f) => {
+        assert.deepEqual(ids(f, "endpoint"), ["endpoint:/catalog/items", "endpoint:/health", "endpoint:/orders/recent"]);
+      },
+    ));
+
+  test("Fastify: two plugins exported from the same module keep separate prefixes, and nested prefix options are ignored", () =>
+    withRepo(
+      {
+        "package.json": '{"name":"f","dependencies":{"fastify":"5"}}',
+        "src/server.js":
+          'import Fastify from "fastify";\nimport { catalog, orders } from "./plugins.js";\nconst app = Fastify();\napp.register(catalog, { cache: { prefix: "items" }, prefix: "/catalog" });\napp.register(orders, { prefix: "/orders" });\napp.get("/health", async () => ({ ok: true }));\n',
+        "src/plugins.js":
+          'export async function catalog(fastify) {\n  fastify.get("/list", async () => []);\n}\nexport const orders = async (instance) => {\n  instance.get("/recent", async () => []);\n};\n',
+      },
+      (f) => {
+        assert.deepEqual(ids(f, "endpoint"), ["endpoint:/catalog/list", "endpoint:/health", "endpoint:/orders/recent"]);
       },
     ));
 
@@ -1092,6 +1124,25 @@ describe("real-world edges", () => {
     fs.writeFileSync(path.join(root, rel), text);
   };
 
+  test("schedules ignore excluded configs and only replace the owning package's endpoint", (t) => {
+    const root = mk();
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    for (const [app, method] of [["a", "GET"], ["b", "POST"]]) {
+      write(root, `${app}/package.json`, JSON.stringify({ name: app, dependencies: { next: "14" } }));
+      write(root, `${app}/app/api/feed/route.ts`, `export function ${method}() {}`);
+    }
+    write(root, "a/vercel.json", '{"crons":[{"path":"/api/feed"}]}');
+    write(root, "test/fixture/vercel.json", '{"crons":[{"path":"/fake"}]}');
+    write(root, ".history/netlify.toml", '[functions.hidden]\nschedule = "@daily"');
+    const f = scanRepo(root);
+    assert.deepEqual(ids(f, "job"), ["job:/api/feed"]);
+    assert.deepEqual(fact(f, "job:/api/feed").files, ["a/app/api/feed/route.ts"]);
+    const ep = fact(f, "endpoint:/api/feed");
+    assert.deepEqual(ep.files, ["b/app/api/feed/route.ts"]);
+    assert.deepEqual(ep.meta.methods, ["POST"]);
+    assert.equal(ep.meta.package, "b");
+  });
+
   test("huge, binary and garbage files never throw", async () => {
     const root = mk();
     try {
@@ -1130,7 +1181,9 @@ describe("real-world edges", () => {
       write(root, "app/page.tsx", "export default function P(){ return null }\n");
       write(root, "app/ignored-page/page.tsx", "export default function Q(){ return null }\n");
       write(root, "ignored/app/page.tsx", "export default function R(){ return null }\n");
+      write(root, "app/ignored/cache.ts", "const cache = true;");
       execFileSync("git", ["init", "-q"], { cwd: root });
+      assert.deepEqual(Object.keys(scanRepo(path.join(root, "app")).files), ["ignored-page/page.tsx", "page.tsx"]);
       const facts = await scanRepo(root);
       assert.ok(!Object.keys(facts.files).some((f) => f.startsWith("ignored/")), "ignored/ is left out");
       assert.ok(facts.files["app/page.tsx"]);
@@ -1153,6 +1206,23 @@ describe("real-world edges", () => {
       assert.deepEqual(ids(facts, "screen"), ["screen:/#apps/admin", "screen:/#apps/web"]);
       assert.deepEqual(facts.repo.packages, ["apps/admin", "apps/web", "packages/ui"]);
       assert.ok(hasImport(facts, "apps/web/app/page.tsx", "packages/ui/src/button.tsx"));
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  test("monorepo: colliding endpoint paths keep each package's own HTTP methods", async () => {
+    const root = mk();
+    try {
+      write(root, "package.json", JSON.stringify({ name: "mono", private: true, workspaces: ["apps/*"] }));
+      write(root, "apps/admin/package.json", JSON.stringify({ name: "admin", dependencies: { next: "14.0.0" } }));
+      write(root, "apps/admin/app/api/items/route.ts", "export async function GET() { return Response.json([]); }\n");
+      write(root, "apps/web/package.json", JSON.stringify({ name: "web", dependencies: { next: "14.0.0" } }));
+      write(root, "apps/web/app/api/items/route.ts", "export async function POST() { return Response.json({}); }\n");
+      const facts = await scanRepo(root);
+      assert.deepEqual(ids(facts, "endpoint"), ["endpoint:/api/items#apps/admin", "endpoint:/api/items#apps/web"]);
+      assert.deepEqual(fact(facts, "endpoint:/api/items#apps/admin").meta.methods, ["GET"]);
+      assert.deepEqual(fact(facts, "endpoint:/api/items#apps/web").meta.methods, ["POST"]);
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }
@@ -1324,3 +1394,41 @@ describe("Agent Skills repositories", () => {
   });
 });
 
+describe("indexed HTTP references", () => {
+  function matches(paths, facts) {
+    const sources = new Map(paths.map((path, i) => [`client${i}.js`, scanJs(`fetch("${path}")`)]));
+    const hits = new Map([...sources.keys()].map((file) => [file, []]));
+    detectHttpUses(sources, facts, (file, id) => hits.get(file).push(id));
+    return [...hits.values()].map((ids) => ids.sort());
+  }
+
+  test("matches exhaustive suffix scoring across lengths, wildcards and ties", () => {
+    const paths = [""];
+    for (let depth = 0; depth < 3; depth++) {
+      const level = paths.filter((p) => p.split("/").length === depth + 1);
+      for (const prefix of level) for (const s of ["a", "b", "[id]"]) paths.push(prefix + "/" + s);
+    }
+    const requests = paths.map((p) => p || "/");
+    for (const group of [paths, paths.filter((p) => p.includes("a")), paths.filter((p) => p.endsWith("[id]"))]) {
+      const facts = group.map((p) => ({ kind: "endpoint", id: "endpoint:" + (p || "/"), files: [] }));
+      const expected = requests.map((path) => {
+        const scores = group.map((p) => segSuffixMatch(matchSegs(path), matchSegs(p)) ?? Infinity);
+        const best = Math.min(...scores);
+        return facts.filter((_, i) => best < Infinity && scores[i] === best).map((f) => f.id).sort();
+      });
+      assert.deepEqual(matches(requests, facts), expected);
+    }
+  });
+
+  test("filters self references and screen conflicts before ranking package-specific endpoints", () => {
+    const facts = [
+      { kind: "endpoint", id: "endpoint:/users/me", files: ["client0.js"] },
+      { kind: "endpoint", id: "endpoint:/users/[id]#one", files: [] },
+      { kind: "endpoint", id: "endpoint:/users/[id]#two", files: [] },
+      { kind: "screen", id: "screen:/users/[id]#web", files: [] },
+    ];
+    const both = ["endpoint:/users/[id]#one", "endpoint:/users/[id]#two"];
+    assert.deepEqual(matches(["/users/me", "/users/me", "/users/:id?q=1", "/users/:other"], facts),
+      [both, ["endpoint:/users/me"], both, []]);
+  });
+});

@@ -15,17 +15,15 @@ Legacy frames (`plate`, `cover`, `loose`, `signal`, `swiss`) and `vyo series` re
 
 ## Install
 
-Run these three commands in the repository you want to explain:
+Run these commands in the repository you want to explain:
 
 ```bash
 npm install --save-dev @litterthanlit/vyo
 npx vyo init
-npx playwright install chromium
 ```
 
 1. The first command adds the CLI and bundled fonts.
 2. `npx vyo init` copies the skill into `.cursor/skills/vyo/` and `.claude/skills/vyo/`. When the repository already has one of those folders, it writes only that one. Pass `--cursor` or `--claude` to choose, `--codex` to also add a short block to `AGENTS.md` that points Codex at the skill, and `--dir <repo>` to install into another folder. Running it again overwrites the same files.
-3. The last command downloads the Chromium that renders the poster. If you already have Chromium or Chrome, set `VYO_CHROMIUM` to its path instead.
 
 To try vyo without adding it to the project, run `npx -y @litterthanlit/vyo init` and have your agent run `npx -y @litterthanlit/vyo` wherever the skill says `npx vyo`.
 
