@@ -295,7 +295,8 @@ ${fontFaces()}
 * { box-sizing: border-box; margin: 0; padding: 0 }
 :root { ${vars} }
 html, body { background: var(--paper) }
-.sheet { position: relative; width: ${SHEET.width}px; height: ${SHEET.height}px; overflow: hidden; background: var(--paper); color: var(--ink); font-family: "Commit Mono", monospace }
+/* Keep fractional glyph advances even when the platform rounds small type to whole pixels. */
+.sheet { text-rendering: geometricPrecision; position: relative; width: ${SHEET.width}px; height: ${SHEET.height}px; overflow: hidden; background: var(--paper); color: var(--ink); font-family: "Commit Mono", monospace }
 .row { position: absolute; white-space: nowrap; overflow: hidden }
 .dots { position: absolute }
 .t { position: absolute; font-size: 12px; line-height: 18px }

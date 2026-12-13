@@ -47,7 +47,9 @@ function el(className, data, style, text) {
 }
 
 const ctx = document.createElement("canvas").getContext("2d");
-const measure = (text, size) => {
+// Free-form fills can include fallback glyphs. Measure them with the same precision as the sheet.
+ctx.textRendering = "geometricPrecision";
+const measureFill = (text, size) => {
   ctx.font = `400 ${size}px "Commit Mono"`;
   return ctx.measureText(text).width;
 };
@@ -101,7 +103,7 @@ function drawFill(S, region, blocks) {
   const size = region.size || 12;
   const { pitch } = GRID[size];
   const rows = regionRows(region, blocks);
-  for (const r of fillRows(region, rows, { measure: (t) => measure(t, size), isHot })) {
+  for (const r of fillRows(region, rows, { measure: (t) => measureFill(t, size), isHot })) {
     drawRow(S, { ...r, size }, { word: r.word, region: region.id, hot: r.hot }, pitch, r.hot ? 700 : 400, r.hot ? "hot" : r.tone);
   }
   return { id: region.id, kind: "fill", bbox: bbox(shapeRings(region)), rows: rows.length };
@@ -129,7 +131,8 @@ function drawSheet(S, region, frame) {
 }
 
 function drawField(S, region, blocks) {
-  const frame = { floor: F.floor, mirror: F.mirror, theme: F.theme, frame: F.frame, blocks, measure };
+  // A fractional difference in a canvas advance can add a character to a long row.
+  const frame = { floor: F.floor, mirror: F.mirror, theme: F.theme, frame: F.frame, blocks, measure: fixedMeasure };
   drawSheet(S, region, frame);
   for (const g of FIELDS[region.field].ground?.(region, region.parts, frame) ?? []) {
     // A ground may bring its own path, traced from the field, in place of its rows.
