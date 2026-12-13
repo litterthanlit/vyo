@@ -8,6 +8,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { stableStringify, factsHash } from "../lib/hash.mjs";
 import { scanRepo } from "../lib/scan/index.mjs";
+import { detectHttpUses } from "../lib/scan/http-uses.mjs";
 import { draftParts } from "../lib/scan/draft.mjs";
 import { showFacts } from "../lib/scan/show.mjs";
 import { matchGlob, selectIds } from "../lib/scan/glob.mjs";
@@ -1324,5 +1325,44 @@ describe("exclusions drop nothing silently", () => {
   test("the CLI says how many files and lines it left out", () => {
     const { stderr } = scanTree({ "src/a.go": body, "tests/t.go": body, "tests/u.go": body }, { cli: true });
     assert.match(stderr, /Left out 2 source files \(8 lines\).*tests\/ 2 files\/8 lines/);
+  });
+});
+
+describe("indexed HTTP references", () => {
+  function matches(paths, facts) {
+    const sources = new Map(paths.map((path, i) => [`client${i}.js`, scanJs(`fetch("${path}")`)]));
+    const hits = new Map([...sources.keys()].map((file) => [file, []]));
+    detectHttpUses(sources, facts, (file, id) => hits.get(file).push(id));
+    return [...hits.values()].map((ids) => ids.sort());
+  }
+
+  test("matches exhaustive suffix scoring across lengths, wildcards and ties", () => {
+    const paths = [""];
+    for (let depth = 0; depth < 3; depth++) {
+      const level = paths.filter((p) => p.split("/").length === depth + 1);
+      for (const prefix of level) for (const s of ["a", "b", "[id]"]) paths.push(prefix + "/" + s);
+    }
+    const requests = paths.map((p) => p || "/");
+    for (const group of [paths, paths.filter((p) => p.includes("a")), paths.filter((p) => p.endsWith("[id]"))]) {
+      const facts = group.map((p) => ({ kind: "endpoint", id: "endpoint:" + (p || "/"), files: [] }));
+      const expected = requests.map((path) => {
+        const scores = group.map((p) => segSuffixMatch(matchSegs(path), matchSegs(p)) ?? Infinity);
+        const best = Math.min(...scores);
+        return facts.filter((_, i) => best < Infinity && scores[i] === best).map((f) => f.id).sort();
+      });
+      assert.deepEqual(matches(requests, facts), expected);
+    }
+  });
+
+  test("filters self references and screen conflicts before ranking package-specific endpoints", () => {
+    const facts = [
+      { kind: "endpoint", id: "endpoint:/users/me", files: ["client0.js"] },
+      { kind: "endpoint", id: "endpoint:/users/[id]#one", files: [] },
+      { kind: "endpoint", id: "endpoint:/users/[id]#two", files: [] },
+      { kind: "screen", id: "screen:/users/[id]#web", files: [] },
+    ];
+    const both = ["endpoint:/users/[id]#one", "endpoint:/users/[id]#two"];
+    assert.deepEqual(matches(["/users/me", "/users/me", "/users/:id?q=1", "/users/:other"], facts),
+      [both, ["endpoint:/users/me"], both, []]);
   });
 });
