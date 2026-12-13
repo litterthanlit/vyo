@@ -441,7 +441,7 @@
   /**
    * Rasterize subject.svg transparently first to auto-detect dark-ground vs light-ground
    * authorship, then composite onto the matching native ground and extract normalized continuous
-   * channels (intensity, accent, coolness, lum) so ONE SVG renders cleanly across all 5 styles.
+   * channels (intensity, accent) so ONE SVG renders cleanly across all 5 styles.
    */
   async function rasterizeAndNormalizeSubject(svgText, fallbackDark) {
     const img = await loadSvgImage(svgText);
@@ -504,17 +504,15 @@
     }
 
     // 2. Composite cleanly onto native ground (#000000 for dark-ground SVG, #FFFFFF for light-ground SVG)
-    octx.clearRect(0, 0, W, H);
+    // Put the ground behind the existing pixels, avoiding a second SVG rasterization.
+    octx.globalCompositeOperation = "destination-over";
     octx.fillStyle = sourceIsDark ? "#000000" : "#FFFFFF";
     octx.fillRect(0, 0, W, H);
-    octx.drawImage(img, 0, 0, W, H);
     const rgba = octx.getImageData(0, 0, W, H).data;
 
     // 3. Extract continuous normalized channels (0..1)
     const intensity = new Float32Array(W * H);
     const accent = new Float32Array(W * H);
-    const coolness = new Float32Array(W * H);
-    const lumArr = new Float32Array(W * H);
 
     for (let i = 0; i < W * H; i++) {
       const p = i * 4;
@@ -522,22 +520,19 @@
       const g = rgba[p + 1] / 255;
       const b = rgba[p + 2] / 255;
       const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-      lumArr[i] = lum;
 
       if (sourceIsDark) {
         const maxC = Math.max(r, g, b);
         intensity[i] = clamp(Math.max(lum, maxC * 0.74), 0, 1);
         accent[i] = clamp((r - Math.max(g, b) * 0.82) * 1.5, 0, 1);
-        coolness[i] = clamp((b + 0.5 * g - r) * 0.9, 0, 1);
       } else {
         const minC = Math.min(r, g, b);
         intensity[i] = clamp(1 - minC, 0, 1);
         accent[i] = clamp((r - Math.max(g, b)) * 1.65, 0, 1);
-        coolness[i] = clamp((b - r) * 1.2, 0, 1);
       }
     }
 
-    return { sourceIsDark, rgba, intensity, accent, coolness, lum: lumArr };
+    return { sourceIsDark, rgba, intensity, accent };
   }
 
   // =========================================================================
@@ -741,7 +736,7 @@
     }
 
     // Palette-mapped HDR light-field (works for pine/abyss on ANY SVG, or crimson on light-ground SVGs)
-    const { intensity, accent, coolness } = norm;
+    const { intensity, accent } = norm;
     const [mR, mG, mB] = pal.mist;
     const [cLoR, cLoG, cLoB] = pal.coolLo;
     const [cHiR, cHiG, cHiB] = pal.coolHi;
@@ -758,7 +753,11 @@
         const acc = accent[i];
         if (inten < 0.008 && acc < 0.015) continue;
 
-        const cool = coolness[i];
+        // Only palette-mapped dark prints need this channel.
+        const r = norm.rgba[i * 4] / 255;
+        const g = norm.rgba[i * 4 + 1] / 255;
+        const b = norm.rgba[i * 4 + 2] / 255;
+        const cool = Math.fround(clamp(norm.sourceIsDark ? (b + 0.5 * g - r) * 0.9 : (b - r) * 1.2, 0, 1));
         const twMix = clamp(smoothstep(0.42, 0.88, v) * 0.46 + (1 - cool) * 0.25, 0, 0.62);
         const hiT = smoothstep(0.32, 0.86, inten);
 
@@ -1459,14 +1458,10 @@
     return "part";
   }
 
-  /**
-   * Shared zone-aware micro-type placement solver on the 120x170 cell lattice for continuous/vector
-   * styles (`optics`, `riso`, `contour`). Returns placed phrases `{ str, col, row, span, style, font, fill }`.
-   */
-  function placeMicroTypeOnField(ctx, cfg, sanctuary, typo, pal, activeGrid, accentGrid, glareGrid) {
+  // All five styles reserve the headline and margins before placing small labels.
+  // The occupancy grid changes after each placement, but the artwork stays fixed.
+  function labelGrid(sanctuary, typo, activity, { padding, left = 6, top = 5, bottom = 4, threshold = 0 }) {
     const textBlocked = new Uint8Array(COLS * ROWS);
-    const placedTexts = [];
-
     function markBlocked(c0, r0, c1, r1) {
       const xA = Math.max(0, Math.floor(c0));
       const xB = Math.min(COLS - 1, Math.ceil(c1));
@@ -1481,16 +1476,16 @@
     const [br0, br1] = sanctuary.blockRows;
     markBlocked(bc0, br0, bc1, br1);
     markBlocked(
-      Math.floor((typo.box.left - 16) / PITCH),
-      Math.floor((typo.box.top - 16) / PITCH),
-      Math.ceil((typo.box.right + 16) / PITCH),
-      Math.ceil((typo.box.bottom + 16) / PITCH)
+      Math.floor((typo.box.left - padding) / PITCH),
+      Math.floor((typo.box.top - padding) / PITCH),
+      Math.ceil((typo.box.right + padding) / PITCH),
+      Math.ceil((typo.box.bottom + padding) / PITCH)
     );
-    markBlocked(0, 0, 5, ROWS - 1);
+    markBlocked(0, 0, left - 1, ROWS - 1);
     markBlocked(COLS - 3, 0, COLS - 1, ROWS - 1);
 
     function isAreaFree(c0, r0, c1, r1) {
-      if (c0 < 6 || c1 >= COLS - 3 || r0 < 5 || r1 >= ROWS - 4) return false;
+      if (c0 < left || c1 >= COLS - 3 || r0 < top || r1 >= ROWS - bottom) return false;
       for (let r = Math.floor(r0); r <= Math.ceil(r1); r++) {
         for (let c = Math.floor(c0); c <= Math.ceil(c1); c++) {
           if (textBlocked[r * COLS + c]) return false;
@@ -1499,19 +1494,35 @@
       return true;
     }
 
-    function countActiveAround(c, r, rad) {
-      let n = 0;
-      for (let dr = -rad; dr <= rad; dr++) {
-        const rr = r + dr;
-        if (rr < 0 || rr >= ROWS) continue;
-        for (let dc = -rad; dc <= rad; dc++) {
-          const cc = c + dc;
-          if (cc < 0 || cc >= COLS) continue;
-          if (activeGrid[rr * COLS + cc] > 0.14) n++;
-        }
+    // A summed-area table counts active cells in each candidate's 7x7
+    // neighborhood with four reads. The extra row and column represent empty edges.
+    const stride = COLS + 1;
+    const sums = new Uint32Array(stride * (ROWS + 1));
+    for (let r = 0; r < ROWS; r++) {
+      let rowSum = 0;
+      for (let c = 0; c < COLS; c++) {
+        if (activity[r * COLS + c] > threshold) rowSum++;
+        const i = r * stride + c + 1;
+        sums[i + stride] = sums[i] + rowSum;
       }
-      return n;
     }
+    function countAround(c, r, rad) {
+      const x0 = Math.max(0, c - rad);
+      const x1 = Math.min(COLS, c + rad + 1);
+      const y0 = Math.max(0, r - rad) * stride;
+      const y1 = Math.min(ROWS, r + rad + 1) * stride;
+      return sums[y1 + x1] - sums[y1 + x0] - sums[y0 + x1] + sums[y0 + x0];
+    }
+    return { markBlocked, isAreaFree, countAround };
+  }
+
+  /**
+   * Shared zone-aware micro-type placement solver on the 120x170 cell lattice for continuous/vector
+   * styles (`optics`, `riso`, `contour`). Returns placed phrases `{ str, col, row, span, style, font, fill }`.
+   */
+  function placeMicroTypeOnField(ctx, cfg, sanctuary, typo, pal, activeGrid, accentGrid, glareGrid) {
+    const { markBlocked, isAreaFree, countAround } = labelGrid(sanctuary, typo, activeGrid, { padding: 16, threshold: 0.14 });
+    const placedTexts = [];
 
     const FONTS = {
       whisper: { font: '400 8.6px "Commit Mono", monospace', fill: pal.microWhisper },
@@ -1563,7 +1574,7 @@
 
             if (pass === 0 && avgGlare > 0.42) continue;
 
-            const nearAct = countActiveAround(c + Math.floor(span * 0.5), r, 3);
+            const nearAct = countAround(c + Math.floor(span * 0.5), r, 3);
             let score = -distNorm * 1.45 - avgGlare * 1.35 + (cellHash(c, r, cfg.seed, 41 + i) - 0.5) * 0.20;
 
             if (style === "whisper") {
@@ -1698,55 +1709,9 @@
     }
 
     // ---- ZONE-AWARE GRID-SNAPPED MICRO-TYPE WEAVER (OBSIDIAN) ----
-    const textBlocked = new Uint8Array(COLS * ROWS);
+    const { markBlocked, isAreaFree, countAround } = labelGrid(sanctuary, typo, cellKind, { padding: 14 });
     const carvedCell = new Uint8Array(COLS * ROWS);
     const placedTexts = [];
-
-    function markBlocked(c0, r0, c1, r1) {
-      const xA = Math.max(0, Math.floor(c0));
-      const xB = Math.min(COLS - 1, Math.ceil(c1));
-      const yA = Math.max(0, Math.floor(r0));
-      const yB = Math.min(ROWS - 1, Math.ceil(r1));
-      for (let r = yA; r <= yB; r++) {
-        for (let c = xA; c <= xB; c++) textBlocked[r * COLS + c] = 1;
-      }
-    }
-
-    const [bc0, bc1] = sanctuary.blockCols;
-    const [br0, br1] = sanctuary.blockRows;
-    markBlocked(bc0, br0, bc1, br1);
-    markBlocked(
-      Math.floor((typo.box.left - 14) / PITCH),
-      Math.floor((typo.box.top - 14) / PITCH),
-      Math.ceil((typo.box.right + 14) / PITCH),
-      Math.ceil((typo.box.bottom + 14) / PITCH)
-    );
-    markBlocked(0, 0, 5, ROWS - 1);
-    markBlocked(COLS - 3, 0, COLS - 1, ROWS - 1);
-
-    function isAreaFree(c0, r0, c1, r1) {
-      if (c0 < 6 || c1 >= COLS - 3 || r0 < 5 || r1 >= ROWS - 4) return false;
-      for (let r = Math.floor(r0); r <= Math.ceil(r1); r++) {
-        for (let c = Math.floor(c0); c <= Math.ceil(c1); c++) {
-          if (textBlocked[r * COLS + c]) return false;
-        }
-      }
-      return true;
-    }
-
-    function countLitAround(c, r, rad) {
-      let n = 0;
-      for (let dr = -rad; dr <= rad; dr++) {
-        const rr = r + dr;
-        if (rr < 0 || rr >= ROWS) continue;
-        for (let dc = -rad; dc <= rad; dc++) {
-          const cc = c + dc;
-          if (cc < 0 || cc >= COLS) continue;
-          if (cellKind[rr * COLS + cc] > 0) n++;
-        }
-      }
-      return n;
-    }
 
     function countAdjacentGlare(col, row, span) {
       let glare = 0;
@@ -1811,7 +1776,7 @@
             const distNorm = Math.hypot((c - targetC) / Math.max(1, radC), (r - targetR) / Math.max(1, radR));
             if (distNorm > 1.25) continue;
 
-            const nearLit = countLitAround(c + Math.floor(span * 0.5), r, 3);
+            const nearLit = countAround(c + Math.floor(span * 0.5), r, 3);
             let score = -distNorm * 1.4 + (cellHash(c, r, cfg.seed, 31 + i) - 0.5) * 0.22;
 
             if (style === "whisper") {
@@ -1977,55 +1942,9 @@
     }
 
     // ---- ZONE-AWARE DARK CHARCOAL MICRO-TYPE WEAVER (ALABASTER) ----
-    const textBlocked = new Uint8Array(COLS * ROWS);
+    const { markBlocked, isAreaFree, countAround } = labelGrid(sanctuary, typo, gridTone, { padding: 14, left: 5, top: 6, bottom: 3 });
     const carvedCell = new Uint8Array(COLS * ROWS);
     const placedTexts = [];
-
-    function markBlocked(c0, r0, c1, r1) {
-      const xA = Math.max(0, Math.floor(c0));
-      const xB = Math.min(COLS - 1, Math.ceil(c1));
-      const yA = Math.max(0, Math.floor(r0));
-      const yB = Math.min(ROWS - 1, Math.ceil(r1));
-      for (let r = yA; r <= yB; r++) {
-        for (let c = xA; c <= xB; c++) textBlocked[r * COLS + c] = 1;
-      }
-    }
-
-    const [bc0, bc1] = sanctuary.blockCols;
-    const [br0, br1] = sanctuary.blockRows;
-    markBlocked(bc0, br0, bc1, br1);
-    markBlocked(
-      Math.floor((typo.box.left - 14) / PITCH),
-      Math.floor((typo.box.top - 14) / PITCH),
-      Math.ceil((typo.box.right + 14) / PITCH),
-      Math.ceil((typo.box.bottom + 14) / PITCH)
-    );
-    markBlocked(0, 0, 4, ROWS - 1);
-    markBlocked(COLS - 3, 0, COLS - 1, ROWS - 1);
-
-    function isAreaFree(c0, r0, c1, r1) {
-      if (c0 < 5 || c1 >= COLS - 3 || r0 < 6 || r1 >= ROWS - 3) return false;
-      for (let r = Math.floor(r0); r <= Math.ceil(r1); r++) {
-        for (let c = Math.floor(c0); c <= Math.ceil(c1); c++) {
-          if (textBlocked[r * COLS + c]) return false;
-        }
-      }
-      return true;
-    }
-
-    function countInkAround(c, r, rad) {
-      let n = 0;
-      for (let dr = -rad; dr <= rad; dr++) {
-        const rr = r + dr;
-        if (rr < 0 || rr >= ROWS) continue;
-        for (let dc = -rad; dc <= rad; dc++) {
-          const cc = c + dc;
-          if (cc < 0 || cc >= COLS) continue;
-          if (gridTone[rr * COLS + cc] > 0) n++;
-        }
-      }
-      return n;
-    }
 
     const FONTS = {
       whisper: { font: '400 8.8px "Commit Mono", monospace', fill: pal.microWhisper },
@@ -2080,7 +1999,7 @@
               }
             }
             const adjDarkRatio = adjDark / Math.max(1, span * 2);
-            const nearInk = countInkAround(c + Math.floor(span * 0.5), r, 3);
+            const nearInk = countAround(c + Math.floor(span * 0.5), r, 3);
             let score = -distNorm * 1.45 - adjDarkRatio * 0.45 + (cellHash(c, r, cfg.seed, 57 + i) - 0.5) * 0.22;
 
             if (style === "whisper") {

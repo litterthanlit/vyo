@@ -289,6 +289,10 @@ test("CLI compose --frame luminous (--style/--palette/--facts hint), spec-stem o
   assert.equal(skPlaceholder.status, 0, skPlaceholder.stderr);
   assert.match(skPlaceholder.stdout, /sketch PNG: skipped \(subject\.svg is still a placeholder/);
 
+  const strict = vyo("sketch", scaffoldFile, "--facts", factsFile, "--strict");
+  assert.equal(strict.status, 1, strict.stderr);
+  assert.equal(strict.stdout, skPlaceholder.stdout);
+
   // 2. Flat rectangle SVG triggers luminous-tonal warning via vyo check
   const flatFile = path.join(tmp, "flat-poster.json");
   fs.writeFileSync(flatFile, JSON.stringify(filledLuminousSpec({ style: "obsidian", svg: FLAT_RECT_SVG }), null, 2));
