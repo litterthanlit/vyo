@@ -259,7 +259,7 @@ test("every check a cover can hit is scoped: the poster-only checks never run on
   assert.deepEqual(coverIds.sort(), ["cover-accent", "cover-names", "cover-seam", "cover-share", "cover-shell"]);
   for (const c of CHECKS.filter((x) => x.id.startsWith("cover-"))) assert.deepEqual(c.frames, ["cover"], c.id);
   for (const id of ["fits", "field-parts", "notes"]) assert.ok(!CHECKS.find((c) => c.id === id).frames.includes("cover"), id);
-  for (const id of ["blocks-apart", "blocks-inside"]) assert.equal(CHECKS.find((c) => c.id === id).frames, undefined, id);
+  for (const id of ["blocks-apart", "blocks-inside"]) assert.ok(CHECKS.find((c) => c.id === id).frames.includes("cover"), id);
   assert.deepEqual(runChecks("spec", { spec: preset(), facts: recipe, presets: {} }), [], "the cover preset passes every spec-stage check");
 });
 
@@ -398,6 +398,11 @@ test("coverTemplate: all 4 layouts across all 3 formats produce valid non-empty 
       }
     }
   }
+});
+
+test("blueprint wraps the Xerox legend at its actual monospace width", () => {
+  const template = coverTemplate({ name: "Pantry", headline: "One week of meals.", legend: "little ".repeat(24).trim(), layout: "blueprint", look: "xerox" });
+  for (const line of template.legend) assert.ok(line.length * 6 <= template.legendW, line);
 });
 
 test("coverStudioShade: Fresnel rim peaks at grazing angles, AO attenuates diffuse/fill, and lum stays in [0, 1]", () => {

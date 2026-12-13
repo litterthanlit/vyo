@@ -55,6 +55,8 @@
       const baseline = sr.top + Number(el.dataset.baseline);
       rect.top = baseline - ink.actualBoundingBoxAscent;
       rect.bottom = baseline + ink.actualBoundingBoxDescent;
+      // Classic Xerox and Spin intentionally crop the foot of the wordmark.
+      if (el.dataset.bleed === "bottom" && rect.top < sr.bottom) rect.bottom = Math.min(rect.bottom, sr.bottom);
       rect.height = rect.bottom - rect.top;
     }
     const lh = parseFloat(cs.lineHeight) || rect.height || 1;

@@ -110,7 +110,7 @@ ${blocks.series.number ? `<div class="t" data-block="number" data-owner="render"
 <div class="t" data-block="headline" data-role="headline" data-owner="figure" style="left:${blocks.headline.left}px;top:${blocks.headline.top}px${look === "spin" ? ";transform:rotate(0.8deg)" : ""}">${joinLines(blocks.headline.lines)}</div>
 ${seriesHtml}
 <div class="t" data-block="legend" data-role="legend" data-owner="figure" style="left:${blocks.legend.left}px;top:${blocks.legend.top}px">${joinLines(blocks.legend.lines)}</div>
-<div class="t" data-block="name" data-baseline="${T.base}" data-owner="render" style="left:${blocks.name.left}px;top:${blocks.name.top}px;font-family:'Inter Display',sans-serif;font-weight:${nameWeight};font-size:${blocks.name.size}px;line-height:${blocks.name.size}px;letter-spacing:${(blocks.name.track * blocks.name.size).toFixed(2)}px">${esc(spec.product.name)}</div>`;
+<div class="t" data-block="name" data-baseline="${T.base}"${punk && !isOg ? ' data-bleed="bottom"' : ""} data-owner="render" style="left:${blocks.name.left}px;top:${blocks.name.top}px;font-family:'Inter Display',sans-serif;font-weight:${nameWeight};font-size:${blocks.name.size}px;line-height:${blocks.name.size}px;letter-spacing:${(blocks.name.track * blocks.name.size).toFixed(2)}px">${esc(spec.product.name)}</div>`;
     return { html, blocks, canvasChrome: null };
   }
 

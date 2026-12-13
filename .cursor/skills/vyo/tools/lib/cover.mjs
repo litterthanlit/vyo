@@ -86,12 +86,12 @@ export const coverSmallWidth = (text) => coverWidth(COVER_SMALL_EM, text, COVER.
 export const coverBlackWidth = (text, size, track = -0.04) => coverWidth(COVER_BLACK_EM, text, size, track);
 
 /** `text` broken into lines no wider than `width` px in the template's small type. */
-export function coverWrap(text, width) {
+export function coverWrap(text, width, measure = coverSmallWidth) {
   const out = [];
   let line = "";
   for (const w of text.split(" ")) {
     const t = line ? `${line} ${w}` : w;
-    if (coverWidth(COVER_SMALL_EM, t, COVER.small) > width && line) [out[out.length], line] = [line, w];
+    if (measure(t) > width && line) [out[out.length], line] = [line, w];
     else line = t;
   }
   return [...out, line];
@@ -118,6 +118,9 @@ export function coverTemplate({ name, headline, legend, format = "poster", look 
   const S = sheetOf(format);
   const W = S.width;
   const H = S.height;
+  // Xerox sets headings and legends in 10px Commit Mono (0.6em advance).
+  const measure = look === "xerox" ? (text) => text.length * 6 : coverSmallWidth;
+  const wrap = (text, width) => coverWrap(text, width, measure);
   const { lead, legendW, headlineW } = COVER;
 
   if (layout === "editorial") {
@@ -129,9 +132,9 @@ export function coverTemplate({ name, headline, legend, format = "poster", look 
       const nameSize = Math.min(maxName, Math.max(28, Math.floor((maxName * leftW) / coverWidth(COVER_BLACK_EM, name, maxName, track))));
       const ruleY = M + Math.ceil(nameSize * 1.04) + 14;
       const subTop = ruleY + 14;
-      const headlineLines = coverWrap(headline, leftW);
+      const headlineLines = wrap(headline, leftW);
       const tableTop = subTop + headlineLines.length * lead + 18;
-      const legendLines = coverWrap(legend, leftW);
+      const legendLines = wrap(legend, leftW);
       const legendY = H - M - legendLines.length * lead;
       const bottomRuleY = legendY - 14;
       return {
@@ -149,10 +152,10 @@ export function coverTemplate({ name, headline, legend, format = "poster", look 
     const subTop = ruleY + 14;
     const edHeadlineW = 290;
     const tableW = 280;
-    const headlineLines = coverWrap(headline, edHeadlineW);
+    const headlineLines = wrap(headline, edHeadlineW);
     const subBottom = subTop + Math.max(headlineLines.length * lead, 80);
     const edLegendW = Math.min(460, W - 2 * M - 120);
-    const legendLines = coverWrap(legend, edLegendW);
+    const legendLines = wrap(legend, edLegendW);
     const legendY = H - M - legendLines.length * lead;
     const bottomRuleY = legendY - 14;
     return {
@@ -178,13 +181,13 @@ export function coverTemplate({ name, headline, legend, format = "poster", look 
     const bpHeadlineX = besideAvail >= 190 ? besideX : innerM;
     const bpHeadlineTop = besideAvail >= 190 ? innerM + 2 : innerM + Math.ceil(nameSize * 1.1) + 6;
     const bpHeadlineW = besideAvail >= 190 ? Math.min(340, besideAvail) : Math.min(380, inner.w - 120);
-    const headlineLines = coverWrap(headline, bpHeadlineW);
+    const headlineLines = wrap(headline, bpHeadlineW);
     const headerBottom = Math.max(innerM + Math.ceil(nameSize * 1.05), bpHeadlineTop + Math.ceil(headlineLines.length * lead)) + 14;
     const tbW = 320;
     const tbH = 88;
     const titleBlock = { x: W - frameM - tbW, y: H - frameM - tbH, w: tbW, h: tbH };
     const bpLegendW = Math.min(460, Math.max(200, titleBlock.x - innerM - 24));
-    const legendLines = coverWrap(legend, bpLegendW);
+    const legendLines = wrap(legend, bpLegendW);
     const legendY = H - innerM - legendLines.length * lead;
     return {
       width: W, height: H, margin: innerM, format, look, layout,
@@ -202,9 +205,9 @@ export function coverTemplate({ name, headline, legend, format = "poster", look 
     const nameMaxW = 290;
     const nameSize = Math.min(maxName, Math.max(24, Math.floor((maxName * nameMaxW) / coverWidth(COVER_BLACK_EM, name, maxName, track))));
     const mcHeadlineW = 276;
-    const headlineLines = coverWrap(headline, mcHeadlineW);
+    const headlineLines = wrap(headline, mcHeadlineW);
     const mcLegendW = format === "og" ? 380 : 340;
-    const legendLines = coverWrap(legend, mcLegendW);
+    const legendLines = wrap(legend, mcLegendW);
     const tlPadX = 14;
     const tlPadY = 11;
     const tlW = Math.ceil(Math.max(coverWidth(COVER_BLACK_EM, name, nameSize, track), ...headlineLines.map(coverSmallWidth))) + tlPadX * 2;
@@ -229,8 +232,8 @@ export function coverTemplate({ name, headline, legend, format = "poster", look 
   if (format === "og") {
     // Split landscape card: editorial column on left, sculpted 3D form filling the right half.
     const leftW = Math.round(W * 0.46) - M;
-    const headlineLines = coverWrap(headline, Math.min(leftW, 380));
-    const legendLines = coverWrap(legend, Math.min(leftW, 380));
+    const headlineLines = wrap(headline, Math.min(leftW, 380));
+    const legendLines = wrap(legend, Math.min(leftW, 380));
     const em = punk ? COVER_BLACK_EM : COVER_NAME_EM;
     const track = punk ? -0.052 : COVER.track;
     const maxName = punk ? 168 : 136;
@@ -243,8 +246,8 @@ export function coverTemplate({ name, headline, legend, format = "poster", look 
       box: { left: Math.round(W * 0.48), right: W - 20, top: 24, bottom: H - 24 },
     };
   }
-  const headlineLines = coverWrap(headline, headlineW);
-  const legendLines = coverWrap(legend, legendW);
+  const headlineLines = wrap(headline, headlineW);
+  const legendLines = wrap(legend, legendW);
   const metaBottom = M + Math.max(3, headlineLines.length) * lead;
   if (punk) {
     const target = W - 2 * M - 4;
