@@ -4,15 +4,14 @@ description: >-
   Use when the user asks to explain the app, walk through how it works for a
   client, PM or stakeholder, create a non-technical overview, demystify the
   codebase for someone who does not code, help someone sell or talk about their
-  product, visualize the repo as a poster or cover, or draw the codebase. Produces
-  one poster (PNG and PDF, and a GIF on request) that draws the codebase as a field
-  of its own parts, with the part the product is about in the accent, a legend
-  that says what the picture encodes, and a few plain words around it.
+  product, visualize the repo as a poster or cover, or draw the codebase.
+  Trace a real behavior in the source and draw an original soft-lit object.
+  Vyo prints it as Obsidian, Alabaster, Optics, Riso or Contour.
 ---
 
 # vyo
 
-vyo turns a real codebase scan into gallery-grade data art or a sculpted 3D cover that someone who does not code can read. Every geometry is driven by the repo's real line counts, file structure, and cross-area imports. You choose the art direction, the accent part, the plain names, and the words. The tools draw, place, and check the rest.
+**Default to a Luminous poster.** Follow “Make a luminous poster” for an open-ended request. The agent invents the object and draws the light. Vyo prints it with the repository’s real line counts and imports, sets the headline and places small labels. Use another workflow only for a specific request, such as an animated cover, or a preference in `project-context.md`.
 
 Run commands from the target repo. `<repo>` is the app's directory, `<name>` its folder name, and `<facts>` is `<repo>/vyo/<name>-facts.json`.
 
@@ -30,7 +29,7 @@ Without installing it, write `npx -y @litterthanlit/vyo` wherever this file says
 
 ## Pick an art direction
 
-Start from vyo's flagship directions — pick the one that best fits the product's voice:
+Choose one of the five Luminous styles below for a poster. The other formats are available on request.
 
 | Art direction | Command | Best for |
 |---|---|---|
@@ -71,13 +70,18 @@ A luminous poster lets you draw **whatever the repo actually is** — one evocat
    npx vyo compose <facts> --frame luminous --style obsidian --palette crimson --repo <repo> --out <repo>/vyo/<name>-obsidian.json
    ```
    Compose prints every codebase area with its share of the code (`*` strong accent candidate, `-` surrounding code) and writes placeholders for `product.name`, `headline`, `legend`, `accent`, `subject.concept`, `subject.svg`, and `microType`.
-3. Read the repo's README and invent **one evocative, soft-lit visual metaphor** that explains what the product actually *is* in 0.5 seconds (for example: a glowing optical prism refracting code into a spectrum, a folded origami wing with a glowing handoff crease, a compact ember seed radiating concentric ripples, or seven terraced harvest hills under a weekly tide). Never reuse one of the 22 canned silhouettes, and never draw a flat PowerPoint flowchart with boxes and arrows.
+3. Read the README and trace one real action in the source. What arrives, what decides or changes, and what comes out? Verify the result against a test or example. Distinguish the product’s job from behavior supplied by an example app. A scan can miss a route or service.
+   - Imagine two objects whose physical behavior explains that action. Choose the one that makes the decision visible without a caption. If the drawing would work equally well for any similar product, revisit the code. Draw new paths for this repo. Never pick a stock silhouette or copy a gallery subject.
+   - Make one object dominate the sheet. Use an edge, joint, aperture or change of direction to show where the action happens. Let the accent follow the chosen path. Leave room for the headline. Keep text, panels, arrows, badges, keys and UI cards out of the SVG.
+   - Pick the medium for the form. Use Obsidian for luminous masses, Alabaster for clear negative space, Optics for light and motion, Riso for overlapping shapes or Contour for depth. For a comparison, reuse the exact same SVG and label positions. Change only style, palette, corresponding theme and legend color word. Keep the default delivery to one strong print.
 4. Author `subject.svg` (`viewBox="0 0 840 1190"`, max 64 KB, no `<script>` or external URLs):
    - Paint with **continuous soft light**, NOT flat solid fills: use `<radialGradient>`, `<linearGradient>`, `<feGaussianBlur>` glow halos, translucent overlapping forms, and **carved dark shadow valleys** (`#000000` blurred paths on dark SVGs; crisp `#FFFFFF` ridge slits on light SVGs) so every print style has rich mid-tones, chiaroscuro, and specular crests to grab onto.
    - Give the product's focal accent part **one glowing red/vermilion/crimson heart** (`#E52D38` / `#CC262F`) surrounded by cool glacier-cyan, sapphire, cobalt, or twilight-amethyst (on dark SVGs) or ice-mist and deep mineral slate (on light SVGs) — aiming for ~5–25% of lit area in the accent (the engine automatically remaps your accent heart to `crimson`, `amber`, `cyan`, `vermilion`, or `cobalt` for any chosen palette!).
    - Leave the **typography sanctuary** calm and open: left-middle (`x 0..396, y 392..742`) on dark-authored SVGs, or top-left (`x 0..540, y 0..252`) on light-authored SVGs (or specify a custom `subject.sanctuary` `{ x, y, w, h }`).
    - Optionally supply `subject.refractMaskSvg` (white = preserve razor-crisp form, black = full codebase strata refraction) — prefer a smooth full-width vertical or diagonal `<linearGradient>` band rather than small shapes so refraction transitions cleanly across the wake — or omit it to let the engine auto-derive a smooth spatial mask from your lighting gradients.
-5. Write `product.name`, `headline` (one calm sentence, ≤ 72 chars), `legend` (one quiet line, ≤ 140 chars, matching your palette color word, e.g. `"crimson marks the handoff note"`), `accent` (area id), `subject.concept`, and **18–28 zone-anchored plain-language `microType` phrases** (`{ text, u, v, style: "core" | "part" | "whisper" }`, ≤ 28 chars each, zero code jargon) placed right where each part lives in your visual metaphor.
+5. Set `product.name`, a plain headline about the outcome (≤72 characters), a short legend naming what the palette color marks (≤140), the `accent` area and `subject.concept`. Use the real product area for the accent, even when an example supplies the story.
+   - Write 18–28 short labels in `microType`. Give each one a `text` (≤28 characters), normalized `u` and `v` coordinates, and a `style` of `core`, `part` or `whisper`. Let a reader follow a concrete input through the focal point to a specific result. Avoid decorative filler.
+   - For the key claims add a `source` to the label. Use the exact repo-relative path in `facts.files` that you read. Vyo checks that it exists and leaves it out of the print and HTML. You verify what it does.
 6. Sketch and visually inspect before full render:
    ```bash
    npx vyo sketch <repo>/vyo/<name>-obsidian.json
@@ -87,7 +91,7 @@ A luminous poster lets you draw **whatever the repo actually is** — one evocat
    ```bash
    npx vyo render <repo>/vyo/<name>-obsidian.json
    ```
-   Open both the full PNG and `-thumb.png` to confirm the poster reads cleanly at gallery and thumbnail scale, then reply as "Reply in chat" says.
+   Open both the full PNG and `-thumb.png` to confirm the poster reads cleanly at gallery and thumbnail scale, then show the finished print inline with PNG and PDF links. Explain how the highlighted feature works in one sentence and link the supporting code. Identify example-specific details.
 
 ## Make a plate (Data-as-Art)
 

@@ -118,7 +118,18 @@ const luminousScript = () =>
 export function luminousPage(spec, facts, prelude) {
   const { style, palette, theme, product, headline, legend, strata, subject, microType, seed } = luminousOf(spec, facts);
   const G = luminousGroundFor(spec);
-  const payload = { style, palette, theme, product, headline, legend, strata, subject, microType, seed };
+  // The browser compares areas for equality. It needs neither the filenames
+  // used to build the strata nor the evidence paths behind the printed labels.
+  const areas = new Map();
+  const printRow = ({ label, area, ...row }) => {
+    if (!areas.has(area)) areas.set(area, areas.size);
+    return { ...row, area: areas.get(area) };
+  };
+  const payload = {
+    style, palette, theme, product, headline, legend, subject, seed,
+    strata: { ...strata, slices: strata.slices.map(printRow), topRows: strata.topRows.map(printRow) },
+    microType: microType.map(({ source, ...label }) => label),
+  };
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(product.name)} luminous poster</title><style>
 ${fontFaces()}
 * { box-sizing: border-box; margin: 0; padding: 0 }

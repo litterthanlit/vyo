@@ -362,3 +362,22 @@ test("CLI compose --frame luminous (--style/--palette/--facts hint), spec-stem o
     assert.ok(revReport.luminous.litShare > 0.12 && revReport.luminous.accentShare >= 0.03 && revReport.luminous.accentShare <= 0.45);
   }
 });
+
+test("luminous labels cite scanned files without printing their paths", () => {
+  const spec = filledLuminousSpec();
+  const label = spec.figure.regions[0].microType[1];
+  label.source = "lib/plan/build.ts";
+  const findings = () => runChecks("spec", { spec, facts: recipe, presets: {} }).filter((f) => f.id === "luminous-source");
+  assert.deepEqual(validateSpec(spec), []);
+  assert.deepEqual(findings(), []);
+  const html = buildPage(spec, recipe);
+  assert.ok(html.includes(label.text));
+  assert.ok(!html.includes(label.source));
+  assert.equal(label.source, "lib/plan/build.ts");
+  for (const missing of ["lib/missing.ts", "constructor"]) {
+    label.source = missing;
+    assert.match(findings()[0].message, /microType\[1\].source: .*absent from the scan/);
+  }
+  label.source = 42;
+  assert.ok(validateSpec(spec).some((msg) => msg.includes("microType[1].source")));
+});

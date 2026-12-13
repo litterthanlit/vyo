@@ -56,6 +56,14 @@ Switch mediums without redrawing a single path. Every print below is rendered fr
   </tr>
 </table>
 
+### How the drawing explains Express
+
+In the [Express routing example](https://github.com/expressjs/express/blob/43fca52/examples/route-separation/index.js), a request for `/user/1` returns Tobi’s profile. The plug represents the request. The glowing socket marks the matching route, and the lit cable follows the reply. The other cables stay dark.
+
+![The same Express drawing printed in Optics, Obsidian, Alabaster, Riso and Contour](docs/express/express-five-prints.png)
+
+The [Optics spec](docs/express/express-optics.json) includes the drawing and source references for its labels. To reproduce the print with the saved scan, run `node .cursor/skills/vyo/tools/vyo.mjs render docs/express/express-optics.json` from the repository root.
+
 ## The styles
 
 **Luminous Prints (`--frame luminous`, v0.3.0 flagship)** pair one agent-authored soft-lit SVG metaphor with codebase-driven refraction, frameless typography, and zone-anchored plain-language micro-type across **5 optical print styles**:

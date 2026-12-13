@@ -74,7 +74,7 @@ const KEYS = {
   luminous: ["kind", "id", "accent", "split", "seed", "subject", "microType"],
   luminousSubject: ["concept", "svg", "refractMaskSvg", "refractStrength", "sanctuary"],
   luminousSanctuary: ["x", "y", "w", "h", "headlineSize"],
-  microType: ["text", "u", "v", "style", "rad"],
+  microType: ["text", "u", "v", "style", "rad", "source"],
   routes: ["kind", "id", "paths", "nodes"],
   routePath: ["d", "tone"],
   routeNode: ["path", "t", "tone"],
@@ -515,6 +515,7 @@ function checkLuminous(f, r, err, copy) {
       if (!isStr(m.text) || !m.text.trim()) err(`${at}.text: missing`);
       else if (m.text.length > LIMITS.microText) err(`${at}.text: "${m.text}" is ${m.text.length} characters; at most ${LIMITS.microText}`);
       else copy.push([`${at}.text`, m.text]);
+      if (m.source !== undefined && (!isStr(m.source) || !m.source.trim())) err(`${at}.source: expected a repo-relative file from the scan`);
       if (!inRange(m.u, 0, 1)) err(`${at}.u: 0 to 1`);
       if (!inRange(m.v, 0, 1)) err(`${at}.v: 0 to 1`);
       if (m.style !== undefined && !MICRO_STYLES.includes(m.style)) err(`${at}.style: "${m.style}" is not a microType style; use ${MICRO_STYLES.join(", ")}`);
@@ -1032,7 +1033,7 @@ export function luminousScaffold(facts, { commit, date, accent, theme, style, pa
           ...(seed !== undefined ? { seed } : {}),
           subject: {
             concept: hold("one plain sentence describing the bespoke visual metaphor you are drawing for this product"),
-            svg: hold(`self-contained soft-lit <svg viewBox="0 0 840 1190"> with radialGradient/linearGradient, feGaussianBlur, carved shadow valleys, and one glowing ${accentWord} accent heart`),
+            svg: hold(`self-contained soft-lit <svg viewBox="0 0 840 1190"> with radialGradient/linearGradient, feGaussianBlur, carved shadow valleys, and one red focal point that prints in ${accentWord}`),
           },
           microType: [
             { text: hold("plain phrase for the glowing accent heart"), u: 0.64, v: 0.32, style: "core" },

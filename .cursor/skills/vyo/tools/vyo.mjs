@@ -560,9 +560,10 @@ function composeLuminous(factsFile, opt, seed) {
     `parts (id, share of the code, scanned name). * marks a good accent candidate; - marks code around the product.`,
     ...parts.map((p) => `  ${around(p) ? "-" : share(p) >= 0.05 && share(p) <= 0.45 ? "*" : " "} ${p.id.padEnd(width)} ${pct(share(p)).padStart(4)}  ${p.name}${around(p) ? `  ${around(p)}` : ""}`),
     `styles: ${LUMINOUS_STYLES.join(", ")}. palettes: ${LUMINOUS_PALETTES.join(", ")}. One soft-lit SVG renders natively in all 5 styles.`,
-    `subject.svg: draw one evocative soft-lit visual metaphor (viewBox="0 0 840 1190") using <radialGradient>, <linearGradient>, <feGaussianBlur>, carved shadow valleys, and one glowing ${accentWord} focal heart.`,
+    `subject.svg: draw one evocative soft-lit visual metaphor (viewBox="0 0 840 1190") using <radialGradient>, <linearGradient>, <feGaussianBlur>, carved shadow valleys, and a red focal point. The palette prints it in ${accentWord}.`,
     `sanctuary: ${sanctuaryNote}.`,
-    `microType: write 18 to 28 short plain-language phrases ({ text, u, v, style: "core" | "part" | "whisper" }) anchored where each part lives in your metaphor.`,
+    `Trace a real input, decision and outcome in the code. Draw that action in one object. Keep type and labels outside the SVG.`,
+    `microType: write 18 to 28 plain phrases ({ text, u, v, style: "core" | "part" | "whisper", source? }). Anchor them to the drawing. Cite supporting files by exact facts.files key.`,
     `Then: vyo sketch ${out}${factsFlag}, inspect the sketch PNG, act on every finding, then vyo render ${out}${factsFlag}.`,
   ];
   process.stdout.write(lines.join("\n") + "\n");

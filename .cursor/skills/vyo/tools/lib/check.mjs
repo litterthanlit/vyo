@@ -559,6 +559,17 @@ export const CHECKS = [
     },
   },
   {
+    id: "luminous-source", level: "fail", stage: "spec", frames: ["luminous"], about: "each cited label source exists in the scan",
+    run: ({ spec, facts }) => {
+      const labels = spec.figure?.regions?.find((r) => r?.kind === "luminous")?.microType;
+      if (!Array.isArray(labels)) return [];
+      return labels.flatMap((label, i) => {
+        if (typeof label?.source !== "string" || Object.hasOwn(facts?.files ?? {}, label.source)) return [];
+        return [`microType[${i}].source: "${label.source}" is absent from the scan. Use a file listed in facts.files.`];
+      });
+    },
+  },
+  {
     id: "luminous-jargon", level: "fail", stage: "spec", frames: ["luminous"], about: "no code jargon in the luminous headline, legend, concept, or microType phrases",
     run: ({ spec }) => {
       const out = [];
