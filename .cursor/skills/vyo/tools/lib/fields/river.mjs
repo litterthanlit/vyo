@@ -145,7 +145,6 @@ export function riverRows(region, parts, opts) {
       }
     }
   }
-  // Rounded to 0.05px so the page's measured advance and the sketch's fixed one agree.
   const cw = Math.round(measure("0", size) * 20) / 20;
   const spacing = Math.round((cell - cw) * 1000) / 1000;
   const startCol = Math.floor((last - accent.back) / cell);

@@ -186,8 +186,8 @@ for (const [name, id, mutate, expect] of PLANTED) {
   result(/^! thin-region: region post reads as a column; widen it or make it part of the main silhouette/m.test(r.stderr), "a 90px-wide column warns thin-region", `exit ${r.status}\n${r.stderr}`);
 }
 
-// The sketch lays a field out in Node with Commit Mono's fixed advance; the page measures the font. Given the
-// page's own text blocks, both must place every row within 2px.
+// Given the same text blocks, the sketch and the browser must fit the same letters
+// on every field row and place them within 2px of each other.
 const facts = JSON.parse(fs.readFileSync(factsFile, "utf8"));
 for (const id of PRESETS.filter((p) => preset(p).frame !== "cover" && preset(p).figure.regions.some((r) => r.kind === "field"))) {
   const spec = preset(id);
@@ -195,10 +195,11 @@ for (const id of PRESETS.filter((p) => preset(p).frame !== "cover" && preset(p).
   const blocks = page.blocks.filter((b) => b.role).map((b) => b.rect);
   const node = spec.figure.regions.flatMap((r) => fieldItems(spec, r, facts, blocks));
   const far = node.filter((n, i) => {
-    const r = page.rows[i]?.rect;
-    return !r || Math.abs(r.left - n.x) > 2 || Math.abs(r.top - n.y) > 2 || Math.abs(r.right - (n.x + n.width)) > 2;
+    if (page.rows[i]?.text !== n.text) return true;
+    const r = page.rows[i].rect;
+    return Math.abs(r.left - n.x) > 2 || Math.abs(r.top - n.y) > 2 || Math.abs(r.right - (n.x + n.width)) > 2;
   });
-  result(node.length === page.rows.length && !far.length, `${id}: the sketch and the page place the same ${node.length} rows within 2px`, `node ${node.length} rows, page ${page.rows.length}; first apart: ${JSON.stringify(far[0])} vs ${JSON.stringify(page.rows[node.indexOf(far[0])]?.rect)}`);
+  result(node.length === page.rows.length && !far.length, `${id}: the sketch and the page place the same ${node.length} rows within 2px`, `node ${node.length} rows, page ${page.rows.length}; first apart: ${JSON.stringify(far[0])} vs ${JSON.stringify(page.rows[node.indexOf(far[0])])}`);
 }
 
 // A halo drawn line by line covered the y of "type" with the stroke of "The" below it; text-clear must see that.
