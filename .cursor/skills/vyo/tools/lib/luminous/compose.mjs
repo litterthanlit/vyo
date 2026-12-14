@@ -6,7 +6,7 @@ import { buildLuminousStrata } from "../luminous-strata.mjs";
 import { partsFromFacts } from "../parts.mjs";
 import { SHEET } from "../geometry.mjs";
 import { LUMINOUS_OPT_IN_STYLES } from "../frame.mjs";
-import { resolveLuminousStyle, luminousGroundFor } from "./palettes.mjs";
+import { paletteError, resolveLuminousStyle, luminousGroundFor } from "./palettes.mjs";
 import { luminousFontFaces } from "./fonts.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -76,6 +76,11 @@ export function luminousOf(spec, facts) {
 /** Build the browser payload for a luminous spec + facts pair (with evidence paths stripped). */
 export function buildLuminousPayload(spec, facts) {
   const { style, palette, theme, product, headline, legend, strata, subject, microType, seed } = luminousOf(spec, facts);
+  const problem = paletteError(style, spec.palette ?? palette);
+  if (problem) throw new Error(`palette: ${problem}`);
+  if (LUMINOUS_OPT_IN_STYLES.includes(style) && microType.length) {
+    throw new Error(`${style} does not print labels. Omit microType or use [].`);
+  }
   const ground = luminousGroundFor(spec);
   const areas = new Map();
   const printRow = ({ label, area, ...row }) => {
@@ -97,12 +102,18 @@ export function buildLuminousPayload(spec, facts) {
   };
 }
 
+function treatmentScripts(styles) {
+  const scripts = [...new Set(styles)].map(treatmentScriptFor).filter(Boolean);
+  if (!scripts.length) return "";
+  scripts.unshift(readCachedScript(path.join(HERE, "serif.js")));
+  return scripts.map((code) => `<script>${code}</script>`).join("");
+}
+
 /** Build one self-contained HTML page for the luminous frame. */
 export function luminousPage(spec, facts, prelude) {
   const payload = buildLuminousPayload(spec, facts);
   const G = payload.ground;
-  const treatment = treatmentScriptFor(payload.style);
-  const treatmentTag = treatment ? `<script>${treatment}</script>` : "";
+  const treatmentTag = treatmentScripts([payload.style]);
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(payload.product.name)} luminous poster</title><style>
 ${luminousFontFaces(payload.style)}
 * { box-sizing: border-box; margin: 0; padding: 0 }
@@ -120,11 +131,7 @@ html, body { background: var(--paper) }
  * preloaded once so `renderLuminousBatch` can render N styles on one warm page sharing subject preprocessing.
  */
 export function luminousBatchShell(prelude, { includeSerif = false, treatments = [] } = {}) {
-  const treatmentTags = [...new Set(treatments)]
-    .map((s) => treatmentScriptFor(s))
-    .filter(Boolean)
-    .map((code) => `<script>${code}</script>`)
-    .join("");
+  const treatmentTags = treatmentScripts(treatments);
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Vyo luminous batch</title><style>
 ${luminousFontFaces(includeSerif ? "raster" : "obsidian", { includeAll: includeSerif })}
 * { box-sizing: border-box; margin: 0; padding: 0 }

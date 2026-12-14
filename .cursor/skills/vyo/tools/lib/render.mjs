@@ -476,6 +476,7 @@ export async function renderPage({ html, base, png = true, pdf = true, paper = "
       await page.setContent(html, { waitUntil: "load" });
       await page.waitForFunction(() => window.drawn === true || window.__vyoLuminousDone === true, null, { timeout: 120000 }).catch(() => {});
       const report = await page.evaluate(inspectScript());
+      if (report.luminousError) throw new Error(report.luminousError);
       report.errors = errors;
       report.covered = await coveredText(page);
       if (png) {
@@ -575,6 +576,7 @@ export async function renderLuminousSketch({ html, pngPath, browser = null }) {
       await page.setContent(html, { waitUntil: "load" });
       await page.waitForFunction(() => window.drawn === true || window.__vyoLuminousDone === true, null, { timeout: 60000 }).catch(() => {});
       const report = await page.evaluate(inspectScript());
+      if (report.luminousError) throw new Error(report.luminousError);
       report.errors = errors;
       await page.locator(".sheet").screenshot({ path: pngPath });
       return report;

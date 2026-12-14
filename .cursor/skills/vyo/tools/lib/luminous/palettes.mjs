@@ -1,5 +1,19 @@
 // Luminous palette definitions and style/ground resolution. Pure module.
-import { LUMINOUS_STYLES, LUMINOUS_PALETTES } from "../frame.mjs";
+import { LUMINOUS_CORE_PALETTES, LUMINOUS_STYLES, LUMINOUS_PALETTES } from "../frame.mjs";
+
+// Only advertise grounds with a distinct implementation in the selected renderer.
+const collagePalettes = ["prism", "crimson", "pine", "abyss"];
+
+export function palettesForStyle(style) {
+  if (style === "raster") return LUMINOUS_PALETTES;
+  if (style === "collage") return collagePalettes;
+  return LUMINOUS_CORE_PALETTES;
+}
+
+export function paletteError(style, palette) {
+  const allowed = palettesForStyle(style);
+  if (!allowed.includes(palette)) return `"${palette}" is unavailable for ${style}. Choose ${allowed.join(", ")}`;
+}
 
 export const LUMINOUS_PALETTE_DEFS = {
   crimson: { mode: "dark", colorWord: "crimson", paper: "#090A0D", contourPaper: "#0C0D11", ink: "#FFFFFF", hot: "#E52D38" },

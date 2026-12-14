@@ -8,6 +8,7 @@ import { RINGS } from "./fields/shape-rings.mjs";
 import { SHAPE_KINDS, opKind, shapeMask } from "./mask.mjs";
 // Loads a traced shape's image for shapeMask, in Node.
 import "./png-mask.mjs";
+import { paletteError, resolveLuminousStyle } from "./luminous/palettes.mjs";
 import { ROLES as FRAME_ROLES, FRAMES, RECORD_FRAMES, LUMINOUS_THEMES, LUMINOUS_STYLES, LUMINOUS_OPT_IN_STYLES, LUMINOUS_PALETTES, LUMINOUS_PALETTE_WORDS, frameOf, sizeRange, LIST } from "./frame.mjs";
 import { SILHOUETTES, SILHOUETTE_NAMES } from "./silhouettes.mjs";
 import { COVER_GROUNDS, COVER_STRATA, COVER_LOOKS, COVER_CROPS, COVER_SOLID_KINDS, COVER_LAYOUTS, COVER_FINISHES, coverLegend } from "./cover.mjs";
@@ -505,13 +506,17 @@ function checkLuminous(f, r, err, copy, style) {
   }
 
   const [mLo, mHi] = LIMITS.microType;
-  if (optInStyle && r.microType === undefined) return;
-  if (!Array.isArray(r.microType)) err(`${f}.microType: a list of ${optInStyle ? 0 : mLo} to ${mHi} entries { text, u, v, style? }`);
+  if (optInStyle) {
+    if (r.microType !== undefined && !(Array.isArray(r.microType) && !r.microType.length)) {
+      err(`${f}.microType: ${style} does not print labels. Omit microType, use [], or choose a core style to keep the labels.`);
+    }
+    return;
+  }
+  if (!Array.isArray(r.microType)) err(`${f}.microType: a list of ${mLo} to ${mHi} entries { text, u, v, style? }`);
   else if (r.microType.some((m) => isObj(m) && isPlaceholder(m.text))) {
     err(`${f}.microType: still has placeholder entries; write ${mLo} to ${mHi} plain-language phrases anchored at { text, u, v, style }`);
   } else {
-    const minEntries = optInStyle ? 0 : mLo;
-    if (r.microType.length < minEntries || r.microType.length > mHi) err(`${f}.microType: ${r.microType.length} entries; use ${minEntries} to ${mHi}`);
+    if (r.microType.length < mLo || r.microType.length > mHi) err(`${f}.microType: ${r.microType.length} entries; use ${mLo} to ${mHi}`);
     r.microType.forEach((m, i) => {
       const at = `${f}.microType[${i}]`;
       if (!isObj(m)) return err(`${at}: must be { text, u, v, style? }`);
@@ -727,6 +732,10 @@ export function validateSpec(spec) {
     if (spec.hot !== undefined) err("hot: a luminous poster highlights its accent through the soft-lit subject and draws no hot word; remove hot");
     if (spec.style !== undefined && !LUMINOUS_STYLES.includes(spec.style)) err(`style: "${spec.style}" is not a luminous style; use ${LUMINOUS_STYLES.join(", ")}`);
     if (spec.palette !== undefined && !LUMINOUS_PALETTES.includes(spec.palette)) err(`palette: "${spec.palette}" is not a luminous palette; use ${LUMINOUS_PALETTES.join(", ")}`);
+    else if (spec.palette !== undefined) {
+      const problem = paletteError(resolveLuminousStyle(spec).style, spec.palette);
+      if (problem) err(`palette: ${problem}`);
+    }
     if (spec.theme !== undefined && !LUMINOUS_THEMES.includes(spec.theme)) err(`theme: "${spec.theme}" is not a luminous theme; use ${LUMINOUS_THEMES.join(" or ")}`);
     else if (spec.theme === undefined && spec.style === undefined) err(`theme: "${spec.theme}" is not a luminous theme; use ${LUMINOUS_THEMES.join(" or ")}`);
   } else {
@@ -1015,19 +1024,7 @@ export function plateScaffold(facts, { plate = "topo", commit, date, accent, spl
  * @param {{ commit?: string, date: string, accent?: string | string[], theme?: "obsidian" | "alabaster", style?: string, palette?: string, parts?: { id: string, name: string }[], split?: string[], seed?: number }} o
  */
 export function luminousScaffold(facts, { commit, date, accent, theme, style, palette, parts = [], split, seed } = {}) {
-  const effStyle = LUMINOUS_STYLES.includes(style) ? style : theme === "alabaster" ? "alabaster" : "obsidian";
-  const defaultLight = effStyle === "alabaster" || effStyle === "riso" || effStyle === "raster" || (effStyle === "contour" && theme === "alabaster");
-  const defaultPalette = effStyle === "raster"
-    ? "straw"
-    : effStyle === "collage"
-      ? "prism"
-      : defaultLight
-        ? "vermilion"
-        : "crimson";
-  const effPalette = LUMINOUS_PALETTES.includes(palette) ? palette : defaultPalette;
-  const isLight = effStyle === "alabaster"
-    || effStyle === "riso"
-    || ((effStyle === "contour" || effStyle === "raster") && (effPalette === "vermilion" || effPalette === "cobalt" || effPalette === "straw"));
+  const { style: effStyle, palette: effPalette, isLight } = resolveLuminousStyle({ style, palette, theme });
   const effTheme = LUMINOUS_THEMES.includes(theme) ? theme : isLight ? "alabaster" : "obsidian";
   const accentWord = LUMINOUS_PALETTE_WORDS[effPalette] ?? (isLight ? "vermilion" : "crimson");
   const isOptIn = LUMINOUS_OPT_IN_STYLES.includes(effStyle);

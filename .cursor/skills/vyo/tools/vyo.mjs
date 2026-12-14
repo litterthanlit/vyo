@@ -23,6 +23,7 @@ import { SILHOUETTES, SILHOUETTE_NAMES } from "./lib/silhouettes.mjs";
 import { SHAPE_KEYS, GRID, ADVANCE, SHEET, FORMAT_NAMES } from "./lib/geometry.mjs";
 import { SHAPE_KINDS, SHAPE_ROOM } from "./lib/mask.mjs";
 import { buildPage, renderPage, renderLuminousSketch, renderLuminousBatch, withBrowser, GifFailure, PAPERS, floorFor, FLOOR_STEP, fieldSpace } from "./lib/render.mjs";
+import { paletteError, palettesForStyle } from "./lib/luminous/palettes.mjs";
 import { ROLES, FRAMES, RECORD_FRAMES, LUMINOUS_THEMES, LUMINOUS_STYLES, LUMINOUS_OPT_IN_STYLES, LUMINOUS_PALETTES, LUMINOUS_PALETTE_WORDS, scaffoldPlaces } from "./lib/frame.mjs";
 import { cornersLine } from "./lib/geometry.mjs";
 import { runChecks, CHECKS } from "./lib/check.mjs";
@@ -524,6 +525,8 @@ function composeLuminous(factsFile, opt, seed) {
   }
   const resolved = resolveLuminousStyle({ style: opt.style, palette: opt.palette, theme: opt.theme });
   const { style, palette, isLight } = resolved;
+  const problem = paletteError(style, palette);
+  if (problem) throw new Usage(`--palette ${problem}`);
   const theme = opt.theme ?? resolved.theme;
   const accentWord = LUMINOUS_PALETTE_WORDS[palette] ?? (isLight ? "vermilion" : "crimson");
   const isOptIn = LUMINOUS_OPT_IN_STYLES.includes(style);
@@ -571,18 +574,18 @@ function composeLuminous(factsFile, opt, seed) {
     || path.basename(factsFile) !== `${facts.repo.name}-facts.json`;
   const factsFlag = needsFactsFlag ? ` --facts ${factsFile}` : "";
   const subjectLine = style === "raster"
-    ? `subject.svg: draw one tonally rich subject (viewBox="0 0 840 1190") with smooth chiaroscuro gradients; dark tone maps to vertical ${accentWord} strokes and pale areas stay unprinted straw.`
+    ? `subject.svg: draw one tonally rich subject (viewBox="0 0 840 1190") with broad dark masses, sharp cutouts and internal gradients. Keep the silhouette legible across 93 strokes and reserve a clear pocket for copy.`
     : style === "collage"
       ? `subject.svg: draw bold, distinct tonal clusters on black (viewBox="0 0 840 1190") separated by deep negative space; the engine packs them into colorful cutout fragments.`
       : `subject.svg: draw one evocative soft-lit visual metaphor (viewBox="0 0 840 1190") using <radialGradient>, <linearGradient>, <feGaussianBlur>, carved shadow valleys, and a red focal point. The palette prints it in ${accentWord}.`;
   const microLine = isOptIn
-    ? `microType: optional for ${style} (left empty by default so the drawing and quiet serif pocket carry the poster).`
+    ? `microType: omit or leave [] for ${style}. Choose a core style to print labels.`
     : `microType: write 18 to 28 plain phrases ({ text, u, v, style: "core" | "part" | "whisper", source? }). Anchor them to the drawing. Cite supporting files by exact facts.files key.`;
   const lines = [
     `Wrote ${out} (luminous ${style} style, ${palette} palette; ${theme} theme). Replace every value that starts with "…" to author your bespoke poster.`,
     `parts (id, share of the code, scanned name). * marks a good accent candidate; - marks code around the product.`,
     ...parts.map((p) => `  ${around(p) ? "-" : share(p) >= 0.05 && share(p) <= 0.45 ? "*" : " "} ${p.id.padEnd(width)} ${pct(share(p)).padStart(4)}  ${p.name}${around(p) ? `  ${around(p)}` : ""}`),
-    `styles: ${LUMINOUS_STYLES.join(", ")}. palettes: ${LUMINOUS_PALETTES.join(", ")}. One SVG renders natively across styles.`,
+    `styles: ${LUMINOUS_STYLES.join(", ")}. palettes for ${style}: ${palettesForStyle(style).join(", ")}. One SVG renders natively across styles.`,
     subjectLine,
     `sanctuary: ${sanctuaryNote}.`,
     `Trace a real input, decision and outcome in the code. Draw that action in one object. Keep type and labels outside the SVG.`,

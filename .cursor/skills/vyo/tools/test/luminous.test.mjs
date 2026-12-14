@@ -281,6 +281,48 @@ test("luminousScaffold, styles x palettes validation, backwards-compatibility, a
   assert.ok(flatSpecFindings.some((f) => f.id === "luminous-subject" && f.level === "warn"), "flat SVG warns luminous-subject");
 });
 
+test("Luminous rejects inputs that the selected print would silently discard", () => {
+  for (const style of LUMINOUS_OPT_IN_STYLES) {
+    const spec = filledLuminousSpec({ style });
+    assert.match(validateSpec(spec).join("\n"), /microType: .*does not print labels/);
+    assert.throws(() => buildPage(spec, recipe), /does not print labels/);
+  }
+  for (const style of [...LUMINOUS_CORE_STYLES, "collage"]) {
+    for (const palette of style === "collage" ? ["straw", "vermilion", "cobalt"] : ["straw", "prism"]) {
+      const spec = filledLuminousSpec({ style, palette });
+      if (style === "collage") spec.figure.regions[0].microType = [];
+      assert.match(validateSpec(spec).join("\n"), /palette: .*unavailable/);
+      assert.throws(() => buildPage(spec, recipe), /unavailable/);
+    }
+  }
+});
+
+test("serif prints draw the sixth legend line and flag a pocket too small for it", () => {
+  const window = {};
+  vm.runInNewContext(fs.readFileSync(path.join(LIB, "luminous", "serif.js"), "utf8"), { window });
+  const { layoutQuietSerif, drawQuietSerif } = window.__VYO_SERIF__;
+  for (const style of LUMINOUS_OPT_IN_STYLES) {
+    const lines = [];
+    const ctx = {
+      save() {}, restore() {},
+      measureText: (s) => ({ width: s.length * 9 }),
+      fillText: (line) => lines.push(line),
+    };
+    const helpers = {
+      W: 840, H: 1190, measureTrackedWidth: () => 50,
+      wrapTrackedLines: () => ["Title"], drawTrackedText() {},
+    };
+    const cfg = { style, headline: "Title", legend: "maximum ".repeat(16) + "last." };
+    const pocket = { custom: true, typoX: 12, typoY: 12, y: 0, w: 234, h: 600 };
+    const layout = () => layoutQuietSerif(ctx, cfg, pocket, helpers);
+    drawQuietSerif(ctx, layout(), "#000", helpers);
+    assert.equal(lines.length, 6);
+    assert.equal(lines.join(" "), cfg.legend);
+    pocket.h = 185;
+    assert.throws(layout, /subject.sanctuary/);
+  }
+});
+
 test("CLI compose --frame luminous (--style/--palette/--facts hint), spec-stem outputs, auto-normalization, and all 5 styles", { timeout: 240_000 }, async (t) => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "vyo-luminous-"));
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
@@ -295,6 +337,10 @@ test("CLI compose --frame luminous (--style/--palette/--facts hint), spec-stem o
   const specsDir = path.join(tmp, "specs");
   fs.mkdirSync(specsDir, { recursive: true });
   const scaffoldFile = path.join(specsDir, "recipe-riso.json");
+  const incompatible = vyo("compose", factsFile, "--frame", "luminous", "--style", "optics", "--palette", "straw", "--out", scaffoldFile);
+  assert.notEqual(incompatible.status, 0);
+  assert.match(incompatible.stderr, /unavailable for optics/);
+  assert.equal(fs.existsSync(scaffoldFile), false);
   const compRes = vyo(
     "compose", factsFile,
     "--frame", "luminous",
