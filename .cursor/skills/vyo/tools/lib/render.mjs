@@ -6,7 +6,7 @@ import { hasWord } from "./spec.mjs";
 import { spawnSync } from "node:child_process";
 import os from "node:os";
 import { SHEET, sheetOf, fixedMeasure, corners, flattenPath } from "./geometry.mjs";
-import { frameOf, hasRecord, textSize, lineHeight, ruleText, recordSpot, RECORD } from "./frame.mjs";
+import { frameOf, hasRecord, textSize, lineHeight, ruleText, recordSpot, RECORD, LUMINOUS_OPT_IN_STYLES } from "./frame.mjs";
 import { bandCounts, bandLine, provenance } from "./band.mjs";
 import { regionParts, partTies } from "./parts.mjs";
 import { FIELDS } from "./fields/index.mjs";
@@ -15,7 +15,7 @@ import { launchChromium } from "./browser.mjs";
 import { placeTexts } from "./place.mjs";
 import { coverPage, COVER_FONTS } from "./cover-render.mjs";
 import { platePage, PLATE_FPS } from "./plate-render.mjs";
-import { luminousPage, LUMINOUS_FONTS, luminousGroundFor } from "./luminous-render.mjs";
+import { luminousPage, luminousBatchShell, buildLuminousPayload, LUMINOUS_FONTS, luminousGroundFor } from "./luminous-render.mjs";
 import { COVER, COVER_GROUNDS } from "./cover.mjs";
 
 const TOOLS = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -351,16 +351,16 @@ export const PAPERS = Object.keys(PAPER);
 
 /** The poster at 1/6 scale (140x198 CSS px at 2x for 840x1190, proportional for square/og). */
 export const THUMB = { width: 140, height: 198 };
-async function writeThumb(browser, shot, file, sheet = SHEET) {
+async function writeThumb(browser, shot, file, sheet = SHEET, reusePage = null) {
   const tw = sheet.width === SHEET.width && sheet.height === SHEET.height ? THUMB.width : Math.round(sheet.width / 6);
   const th = sheet.width === SHEET.width && sheet.height === SHEET.height ? THUMB.height : Math.round(sheet.height / 6);
-  const page = await browser.newPage({ viewport: { width: tw, height: th }, deviceScaleFactor: 2 });
+  const page = reusePage ?? await browser.newPage({ viewport: { width: tw, height: th }, deviceScaleFactor: 2 });
   try {
     await page.setContent(`<body style="margin:0"><img width="${tw}" height="${th}" style="display:block" src="data:image/png;base64,${shot.toString("base64")}">`);
     await page.waitForFunction(() => document.images[0].complete);
     await page.screenshot({ path: file });
   } finally {
-    await page.close();
+    if (!reusePage) await page.close();
   }
 }
 
@@ -439,40 +439,123 @@ async function compareInk({ full, alone, name, clip }) {
   return { ink, covered, x: Math.round(clip.x + sx / (covered || 1) / 2), y: Math.round(clip.y + sy / (covered || 1) / 2) };
 }
 
+let cachedInspectSrc = null;
+function inspectScript() {
+  if (cachedInspectSrc === null) {
+    cachedInspectSrc = `(${fs.readFileSync(path.join(TOOLS, "lib", "inspect.js"), "utf8").replace(/^\/\/.*\n/, "")})()`;
+  }
+  return cachedInspectSrc;
+}
+
+/** Run `fn(browser)` with a single shared Chromium instance and always close it afterward. */
+export async function withBrowser(fn) {
+  const browser = await launchChromium();
+  try {
+    return await fn(browser);
+  } finally {
+    await browser.close();
+  }
+}
+
 /**
  * Write <base>.html, then render it: PNG at 2x and PDF unless turned off. Returns the page measurements.
- * @param {{ html: string, base: string, png?: boolean, pdf?: boolean, paper?: string, gif?: boolean, motion?: { kind: string, frames?: number, fps?: number }, format?: string }} o
+ * Pass `browser` to reuse an existing Chromium instance across a batch.
+ * @param {{ html: string, base: string, png?: boolean, pdf?: boolean, paper?: string, gif?: boolean, motion?: { kind: string, frames?: number, fps?: number }, format?: string, browser?: any }} o
  */
-export async function renderPage({ html, base, png = true, pdf = true, paper = "fit", gif = false, motion = null, format = "poster" }) {
+export async function renderPage({ html, base, png = true, pdf = true, paper = "fit", gif = false, motion = null, format = "poster", browser = null }) {
   fs.mkdirSync(path.dirname(base), { recursive: true });
   fs.writeFileSync(`${base}.html`, html);
   const sheet = sheetOf(format);
-  const browser = await launchChromium();
+  const owned = !browser;
+  const activeBrowser = browser ?? await launchChromium();
   try {
-    const page = await browser.newPage({ viewport: sheet, deviceScaleFactor: 2 });
-    const errors = [];
-    page.on("pageerror", (e) => errors.push(e.message));
-    await page.setContent(html, { waitUntil: "load" });
-    await page.waitForFunction(() => window.drawn === true || window.__vyoLuminousDone === true, null, { timeout: 120000 }).catch(() => {});
-    const report = await page.evaluate(`(${fs.readFileSync(path.join(TOOLS, "lib", "inspect.js"), "utf8").replace(/^\/\/.*\n/, "")})()`);
-    report.errors = errors;
-    report.covered = await coveredText(page);
-    if (png) {
-      const shot = await page.locator(".sheet").screenshot({ path: `${base}.png` });
-      await writeThumb(browser, shot, `${base}-thumb.png`, sheet);
+    const page = await activeBrowser.newPage({ viewport: sheet, deviceScaleFactor: 2 });
+    try {
+      const errors = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      await page.setContent(html, { waitUntil: "load" });
+      await page.waitForFunction(() => window.drawn === true || window.__vyoLuminousDone === true, null, { timeout: 120000 }).catch(() => {});
+      const report = await page.evaluate(inspectScript());
+      report.errors = errors;
+      report.covered = await coveredText(page);
+      if (png) {
+        const shot = await page.locator(".sheet").screenshot({ path: `${base}.png` });
+        await writeThumb(activeBrowser, shot, `${base}-thumb.png`, sheet);
+      }
+      if (pdf) {
+        await page.emulateMedia({ media: "screen" });
+        await page.pdf({ path: `${base}.pdf`, printBackground: true, ...PAPER[paper](sheet) });
+      }
+      if (gif && motion) {
+        if (motion.kind === "turn" || motion.kind === "copier") report.loop = await writeTurn(page, base, sheet);
+        else if (motion.kind === "pulse" || motion.kind === "signal") report.loop = await writePlateLoop(page, base, sheet);
+        else report.loop = await writeGif(page, base, motion);
+      }
+      return report;
+    } finally {
+      await page.close();
     }
-    if (pdf) {
-      await page.emulateMedia({ media: "screen" });
-      await page.pdf({ path: `${base}.pdf`, printBackground: true, ...PAPER[paper](sheet) });
-    }
-    if (gif && motion) {
-      if (motion.kind === "turn" || motion.kind === "copier") report.loop = await writeTurn(page, base, sheet);
-      else if (motion.kind === "pulse" || motion.kind === "signal") report.loop = await writePlateLoop(page, base, sheet);
-      else report.loop = await writeGif(page, base, motion);
-    }
-    return report;
   } finally {
-    await browser.close();
+    if (owned) await activeBrowser.close();
+  }
+}
+
+/**
+ * Render a batch of luminous posters using ONE Chromium instance, ONE warm browser page, and
+ * in-page subject preprocessing cache (SVG rasterization, normalization, tonal richness, refractMask).
+ * Still writes each poster's standalone `<base>.html`, `<base>.png`, `<base>-thumb.png`, and `<base>.pdf`.
+ * @param {{ spec: object, facts: object, base: string, html?: string }[]} jobs
+ * @param {{ png?: boolean, pdf?: boolean, paper?: string, browser?: any }} [opts]
+ */
+export async function renderLuminousBatch(jobs, { png = true, pdf = true, paper = "fit", browser = null } = {}) {
+  if (!jobs.length) return [];
+  const payloads = jobs.map((j) => buildLuminousPayload(j.spec, j.facts));
+  const treatments = [...new Set(payloads.map((p) => p.style).filter((s) => LUMINOUS_OPT_IN_STYLES.includes(s)))];
+  const includeSerif = treatments.length > 0;
+  const shellHtml = luminousBatchShell(PRELUDE, { includeSerif, treatments });
+
+  const owned = !browser;
+  const activeBrowser = browser ?? await launchChromium();
+  try {
+    const page = await activeBrowser.newPage({ viewport: SHEET, deviceScaleFactor: 2 });
+    const thumbPage = png ? await activeBrowser.newPage({ viewport: THUMB, deviceScaleFactor: 2 }) : null;
+    try {
+      const pageErrors = [];
+      page.on("pageerror", (e) => pageErrors.push(e.message));
+      await page.setContent(shellHtml, { waitUntil: "load" });
+      await page.waitForFunction(() => typeof window.__vyoRenderLuminous === "function", null, { timeout: 60000 });
+
+      const reports = [];
+      for (let i = 0; i < jobs.length; i++) {
+        const job = jobs[i];
+        const payload = payloads[i];
+        fs.mkdirSync(path.dirname(job.base), { recursive: true });
+        fs.writeFileSync(`${job.base}.html`, job.html ?? buildPage(job.spec, job.facts));
+
+        const errStart = pageErrors.length;
+        await page.evaluate((p) => window.__vyoRenderLuminous(p), payload);
+        await page.waitForFunction(() => window.drawn === true || window.__vyoLuminousDone === true, null, { timeout: 120000 }).catch(() => {});
+
+        const report = await page.evaluate(inspectScript());
+        report.errors = pageErrors.slice(errStart);
+        report.covered = [];
+        if (png) {
+          const shot = await page.locator(".sheet").screenshot({ path: `${job.base}.png` });
+          await writeThumb(activeBrowser, shot, `${job.base}-thumb.png`, SHEET, thumbPage);
+        }
+        if (pdf) {
+          await page.emulateMedia({ media: "screen" });
+          await page.pdf({ path: `${job.base}.pdf`, printBackground: true, ...PAPER[paper](SHEET) });
+        }
+        reports.push(report);
+      }
+      return reports;
+    } finally {
+      await page.close();
+      if (thumbPage) await thumbPage.close();
+    }
+  } finally {
+    if (owned) await activeBrowser.close();
   }
 }
 
@@ -480,21 +563,26 @@ export async function renderPage({ html, base, png = true, pdf = true, paper = "
  * Render a quick 1x sketch PNG of a luminous poster in Chromium and return its metrics & report.
  * Used by `vyo sketch` when `subject.svg` is authored so agents can visually inspect before full render.
  */
-export async function renderLuminousSketch({ html, pngPath }) {
+export async function renderLuminousSketch({ html, pngPath, browser = null }) {
   fs.mkdirSync(path.dirname(path.resolve(pngPath)), { recursive: true });
-  const browser = await launchChromium();
+  const owned = !browser;
+  const activeBrowser = browser ?? await launchChromium();
   try {
-    const page = await browser.newPage({ viewport: SHEET, deviceScaleFactor: 1 });
-    const errors = [];
-    page.on("pageerror", (e) => errors.push(e.message));
-    await page.setContent(html, { waitUntil: "load" });
-    await page.waitForFunction(() => window.drawn === true || window.__vyoLuminousDone === true, null, { timeout: 60000 }).catch(() => {});
-    const report = await page.evaluate(`(${fs.readFileSync(path.join(TOOLS, "lib", "inspect.js"), "utf8").replace(/^\/\/.*\n/, "")})()`);
-    report.errors = errors;
-    await page.locator(".sheet").screenshot({ path: pngPath });
-    return report;
+    const page = await activeBrowser.newPage({ viewport: SHEET, deviceScaleFactor: 1 });
+    try {
+      const errors = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      await page.setContent(html, { waitUntil: "load" });
+      await page.waitForFunction(() => window.drawn === true || window.__vyoLuminousDone === true, null, { timeout: 60000 }).catch(() => {});
+      const report = await page.evaluate(inspectScript());
+      report.errors = errors;
+      await page.locator(".sheet").screenshot({ path: pngPath });
+      return report;
+    } finally {
+      await page.close();
+    }
   } finally {
-    await browser.close();
+    if (owned) await activeBrowser.close();
   }
 }
 

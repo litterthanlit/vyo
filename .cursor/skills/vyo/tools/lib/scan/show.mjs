@@ -138,5 +138,21 @@ export function showFacts(facts) {
   const top = [...pairs].sort((a, b) => b[1] - a[1] || cmp(a[0], b[0])).slice(0, 15);
   out.push(...section(`TOP CROSS-AREA IMPORTS (${Math.min(15, pairs.size)} of ${pairs.size})`, top.map(([k, n]) => `  ${pad(k, Math.max(...top.map((t) => t[0].length)))}${plural(n, "import", "imports")}`)));
 
+  if (!screens.length && !endpoints.length && !tables.length && totalLoc > 0) {
+    const largest = Object.entries(facts.files)
+      .filter(([, f]) => !f.gen && !f.kit && f.loc > 0)
+      .sort((a, b) => b[1].loc - a[1].loc || cmp(a[0], b[0]))
+      .slice(0, 8);
+    if (largest.length) {
+      const fw = Math.max(...largest.map(([p]) => p.length));
+      out.push(
+        ...section(
+          `LARGEST SOURCE FILES (top ${largest.length} — starting points to trace real behavior)`,
+          largest.map(([p, f]) => `  ${pad(p, fw)}${pad(f.loc + " LOC", 10)}${f.area || ""}`),
+        ),
+      );
+    }
+  }
+
   return out.join("\n") + "\n";
 }

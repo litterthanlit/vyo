@@ -44,50 +44,56 @@ All plates and covers support 4 gallery `--layout`s (`classic`, `editorial`, `bl
 
 A luminous poster lets you draw **whatever the repo actually is** — one evocative, soft-lit visual metaphor — and refracts it through the codebase's real file sizes and cross-area imports across **5 signature print styles** and **5 curated palettes**, paired with Vyo's frameless typography and zone-anchored plain-language micro-type. Follow these steps in order; you need nothing else in this file except "Reply in chat".
 
-**5 signature print styles (`--style`):**
+**5 core print styles (`--style`):**
 - **`obsidian`** *(default)* — deep velvety dark `7px` optical mosaic (`120×170`) with glowing chromatic strata.
 - **`alabaster`** — crisp daylight `7px` mineral-slate & vermilion/cobalt screenprint mosaic.
 - **`optics`** — full-resolution continuous darkroom refraction with horizontal slice cuts, kinetic trails, cyan-paired chromatic dispersion, specular halation, and fine 35mm monochrome film grain.
 - **`riso`** — 3-plate tactile risograph on warm archival washi paper (`#F6F3EB`) with codebase-driven horizontal plate misregistration, optical `multiply` overprint, and 2-octave cotton-fiber ink grain.
 - **`contour`** — sculpted Marching Squares topographic elevation iso-lines (works on both dark carbon and warm bone grounds) with glowing accent contours, codebase fault-line ticks, and cartographic label breaks.
 
-**5 curated palettes (`--palette`):**
-- Dark grounds: **`crimson`** (`#090A0D` + crimson, default for dark styles), **`pine`** (`#0A1311` + molten amber), **`abyss`** (`#070C18` + electric cyan).
-- Light grounds: **`vermilion`** (`#F2F3F6` / warm `#F6F3EB` + vermilion, default for light styles), **`cobalt`** (`#EFECE6` / warm `#F4F1EA` + Klein cobalt).
+**2 opt-in editorial treatments (`--style`):**
+- **`raster`** *(opt-in, default palette `straw`)* — two-ink vertical-stroke print (`#152347` deep indigo on `#EFE2BE` warm straw) built from 93 evenly spaced strokes (`18px` physical pitch = `3.0px` at `280px` thumbnail for zero moiré), unprinted straw highlights, and quiet `Newsreader` serif typography in the sanctuary pocket. `microType` is optional (`[]` by default).
+- **`collage`** *(opt-in, default palette `prism`)* — dense, colorful micro-textured cutout fragments separated by deep black space (`#050507`) whose own crisp rectangular edges sculpt the subject silhouette, paired with quiet warm-ivory `Newsreader` serif typography. `microType` is optional (`[]` by default).
 
-**Auto dark/light SVG normalization:** You only need to author **one** soft-lit `subject.svg` (whether painted on `#000000` or `#FFFFFF`). The engine automatically detects the SVG's source polarity, extracts continuous `(intensity, accent, coolness)` channels, preserves your typography sanctuary pocket, and renders natively across all 5 styles without redrawing.
+**Curated palettes (`--palette`):**
+- Core dark grounds: **`crimson`** (`#090A0D` + crimson, default for dark styles), **`pine`** (`#0A1311` + molten amber), **`abyss`** (`#070C18` + electric cyan).
+- Core light grounds: **`vermilion`** (`#F2F3F6` / warm `#F6F3EB` + vermilion, default for light styles), **`cobalt`** (`#EFECE6` / warm `#F4F1EA` + Klein cobalt).
+- Opt-in editorial grounds: **`straw`** (`#EFE2BE` warm straw + `#152347` deep indigo, default for `raster`), **`prism`** (`#050507` deep black + warm ivory type & full-spectrum cutouts, default for `collage`).
+
+**Auto dark/light SVG normalization:** You only need to author **one** tonally rich `subject.svg` (whether painted on `#000000` or `#FFFFFF`). The engine automatically detects the SVG's source polarity, extracts continuous normalized channels, preserves your typography sanctuary pocket, and renders natively across all styles without redrawing. For batch sets (`npx vyo series`), Vyo shares one Chromium instance and reuses subject preprocessing across styles of the same drawing.
 
 1. Scan the repo:
    ```bash
    npx vyo scan <repo> --out <facts>
    ```
+   For libraries, databases, or CLI tools with no web routes, run `npx vyo show <facts>` to inspect `LEAF AREAS` and `LARGEST SOURCE FILES` before reading source.
 2. Compose the scaffold (pick `--style` and optional `--palette`; `--theme obsidian|alabaster` also remains supported for backward compatibility):
    ```bash
    npx vyo compose <facts> --frame luminous --style obsidian --palette crimson --repo <repo> --out <repo>/vyo/<name>-obsidian.json
    ```
-   Compose prints every codebase area with its share of the code (`*` strong accent candidate, `-` surrounding code) and writes placeholders for `product.name`, `headline`, `legend`, `accent`, `subject.concept`, `subject.svg`, and `microType`.
-3. Read the README and trace one real action in the source. What arrives, what decides or changes, and what comes out? Verify the result against a test or example. Distinguish the product’s job from behavior supplied by an example app. A scan can miss a route or service.
-   - Imagine two objects whose physical behavior explains that action. Choose the one that makes the decision visible without a caption. If the drawing would work equally well for any similar product, revisit the code. Draw new paths for this repo. Never pick a stock silhouette or copy a gallery subject.
-   - Make one object dominate the sheet. Use an edge, joint, aperture or change of direction to show where the action happens. Let the accent follow the chosen path. Leave room for the headline. Keep text, panels, arrows, badges, keys and UI cards out of the SVG.
-   - Pick the medium for the form. Use Obsidian for luminous masses, Alabaster for clear negative space, Optics for light and motion, Riso for overlapping shapes or Contour for depth. For a comparison, reuse the exact same SVG and label positions. Change only style, palette, corresponding theme and legend color word. Keep the default delivery to one strong print.
+   Compose prints every codebase area with its share of the code (`*` strong accent candidate, `-` surrounding code) and writes placeholders for `product.name`, `headline`, `legend`, `accent`, `subject.concept`, `subject.svg`, and (for core styles) `microType`.
+3. Read the README and trace one real action in the source. What arrives, what decides or changes, and what comes out? Write the behavior down in one plain sentence and explicitly separate **source facts**, **concrete example values** (identify any example number as an example), and **visual interpretation**. Verify the result against a test or example. Distinguish the product’s job from behavior supplied by an example app. A scan can miss a route or service.
+   - Imagine two objects whose physical behavior explains that action. Choose the one that makes the decision visible without a caption. Test the silhouette with the title hidden: can a stranger name the object and describe what happens to it? If swapping the repo name would still make sense, revisit the code. Draw new paths for this repo. Never pick a stock silhouette or copy a gallery subject.
+   - Make one object dominate the sheet. Use an edge, joint, aperture, fracture, or change of direction to show where the action happens. Let the accent follow the chosen path. Leave a natural negative-space pocket for the typography. Keep text, panels, arrows, badges, keys, ornamental metrics, fabricated dimensions, and UI cards out of the SVG.
+   - Pick the medium for the form. Use Obsidian for luminous masses, Alabaster for clear negative space, Optics for light and motion, Riso for overlapping shapes, Contour for depth, opt-in `raster` for portrait-scale two-ink tonal engraving, or opt-in `collage` for dense chromatic clusters separated by deep black space. For a comparison, reuse the exact same SVG. Change only style, palette, corresponding theme and legend. Keep the default delivery to one strong print.
 4. Author `subject.svg` (`viewBox="0 0 840 1190"`, max 64 KB, no `<script>` or external URLs):
    - Paint with **continuous soft light**, NOT flat solid fills: use `<radialGradient>`, `<linearGradient>`, `<feGaussianBlur>` glow halos, translucent overlapping forms, and **carved dark shadow valleys** (`#000000` blurred paths on dark SVGs; crisp `#FFFFFF` ridge slits on light SVGs) so every print style has rich mid-tones, chiaroscuro, and specular crests to grab onto.
-   - Give the product's focal accent part **one glowing red/vermilion/crimson heart** (`#E52D38` / `#CC262F`) surrounded by cool glacier-cyan, sapphire, cobalt, or twilight-amethyst (on dark SVGs) or ice-mist and deep mineral slate (on light SVGs) — aiming for ~5–25% of lit area in the accent (the engine automatically remaps your accent heart to `crimson`, `amber`, `cyan`, `vermilion`, or `cobalt` for any chosen palette!).
+   - For core styles, give the product's focal accent part **one glowing red/vermilion/crimson heart** (`#E52D38` / `#CC262F`) surrounded by cool glacier-cyan, sapphire, cobalt, or twilight-amethyst (on dark SVGs) or ice-mist and deep mineral slate (on light SVGs) — aiming for ~5–25% of lit area in the accent. For `raster`, sculpt smooth dark-to-paper value ramps; for `collage`, sculpt bold distinct clusters separated by crisp black voids.
    - Leave the **typography sanctuary** calm and open: left-middle (`x 0..396, y 392..742`) on dark-authored SVGs, or top-left (`x 0..540, y 0..252`) on light-authored SVGs (or specify a custom `subject.sanctuary` `{ x, y, w, h }`).
    - Optionally supply `subject.refractMaskSvg` (white = preserve razor-crisp form, black = full codebase strata refraction) — prefer a smooth full-width vertical or diagonal `<linearGradient>` band rather than small shapes so refraction transitions cleanly across the wake — or omit it to let the engine auto-derive a smooth spatial mask from your lighting gradients.
-5. Set `product.name`, a plain headline about the outcome (≤72 characters), a short legend naming what the palette color marks (≤140), the `accent` area and `subject.concept`. Use the real product area for the accent, even when an example supplies the story.
-   - Write 18–28 short labels in `microType`. Give each one a `text` (≤28 characters), normalized `u` and `v` coordinates, and a `style` of `core`, `part` or `whisper`. Let a reader follow a concrete input through the focal point to a specific result. Avoid decorative filler.
+5. Set `product.name`, a plain headline about the outcome (≤72 characters), a short legend (≤140 characters — naming what the palette color marks for core styles, or one plain sentence explaining what happens in the drawing for `raster`/`collage`), the `accent` area and `subject.concept`. Use the real product area for the accent, even when an example supplies the story.
+   - For core styles, write 18–28 short labels in `microType`. Give each one a `text` (≤28 characters), normalized `u` and `v` coordinates, and a `style` of `core`, `part` or `whisper`. Let a reader follow a concrete input through the focal point to a specific result. Avoid decorative filler. (For `raster` and `collage`, leave `microType: []` so the object and quiet serif pocket carry the poster.)
    - For the key claims add a `source` to the label. Use the exact repo-relative path in `facts.files` that you read. Vyo checks that it exists and leaves it out of the print and HTML. You verify what it does.
 6. Sketch and visually inspect before full render:
    ```bash
    npx vyo sketch <repo>/vyo/<name>-obsidian.json
    ```
-   Open `<name>-obsidian-sketch.png`. Verify 0.5-second recognizability, rich chiaroscuro (`luminous-tonal`), balanced focal heart (`luminous-accent`), clean sanctuary (`luminous-sanctuary`), and zero jargon (`luminous-jargon`). Iterate if needed.
+   Open `<name>-obsidian-sketch.png`. Verify 0.5-second recognizability, rich chiaroscuro (`luminous-tonal`), balanced focal heart (`luminous-accent` on core styles), clean sanctuary (`luminous-sanctuary`), and zero jargon (`luminous-jargon`). Iterate if needed.
 7. Render the final `1680×2380` PNG, `280px` thumbnail, and PDF (luminous output files derive their stem from the spec filename, so multiple styles can sit in the same folder without overwriting each other):
    ```bash
    npx vyo render <repo>/vyo/<name>-obsidian.json
    ```
-   Open both the full PNG and `-thumb.png` to confirm the poster reads cleanly at gallery and thumbnail scale, then show the finished print inline with PNG and PDF links. Explain how the highlighted feature works in one sentence and link the supporting code. Identify example-specific details.
+   Open both the full PNG and `-thumb.png` to check for moiré, crushed shadows, accidental tangencies, orphan lines, and fragile lettering at gallery and thumbnail scale, then show the finished print inline with PNG and PDF links. Explain how the highlighted feature works in one sentence and link the supporting code. Identify example-specific details.
 
 ## Make a plate (Data-as-Art)
 

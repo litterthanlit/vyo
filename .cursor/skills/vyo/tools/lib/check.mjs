@@ -613,7 +613,7 @@ export const CHECKS = [
     id: "luminous-accent", level: "warn", stage: "page", frames: ["luminous"], about: "the focal crimson/vermilion accent covers 3% to 45% of lit mosaic cells",
     run: ({ page }) => {
       const m = page.luminous;
-      if (!m) return [];
+      if (!m || m.style === "raster" || m.style === "collage") return [];
       if (m.accentShare < 0.03) return [`accent covers only ${pct(m.accentShare)} of lit cells (under 3%); add a brighter crimson/vermilion focal heart in subject.svg so the accent reads at thumbnail size`];
       if (m.accentShare > 0.45) return [`accent covers ${pct(m.accentShare)} of lit cells (over 45%); restrain crimson/vermilion to one focal heart so cool strata remain dominant`];
       return [];

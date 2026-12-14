@@ -14,15 +14,16 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import vm from "node:vm";
+import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { scanRepo } from "../lib/scan/index.mjs";
 import { buildLuminousStrata } from "../lib/luminous-strata.mjs";
 import { luminousOf, luminousPage, luminousSketchText } from "../lib/luminous-render.mjs";
-import { LUMINOUS_STYLES, LUMINOUS_PALETTES, LUMINOUS_PALETTE_WORDS } from "../lib/frame.mjs";
+import { LUMINOUS_CORE_STYLES, LUMINOUS_OPT_IN_STYLES, LUMINOUS_STYLES, LUMINOUS_CORE_PALETTES, LUMINOUS_OPT_IN_PALETTES, LUMINOUS_PALETTES, LUMINOUS_PALETTE_WORDS } from "../lib/frame.mjs";
 import { luminousScaffold, validateSpec } from "../lib/spec.mjs";
 import { runChecks } from "../lib/check.mjs";
-import { buildPage, renderPage } from "../lib/render.mjs";
+import { buildPage, renderPage, renderLuminousBatch } from "../lib/render.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const TOOLS = path.join(HERE, "..");
@@ -156,12 +157,20 @@ test("buildLuminousStrata: deterministic, conserves LOC, matches single/glob/arr
   assert.deepEqual(empty.slices, []);
 });
 
-test("luminousScaffold, 5 styles x 5 palettes validation, backwards-compatibility, and script compilation", () => {
+test("luminousScaffold, styles x palettes validation, backwards-compatibility, and script compilation", () => {
   const scriptCode = fs.readFileSync(path.join(LIB, "luminous-page.js"), "utf8");
   assert.doesNotThrow(() => new vm.Script(`"use strict"; {\n${scriptCode}\n}`), "luminous-page.js compiles cleanly");
+  for (const tStyle of LUMINOUS_OPT_IN_STYLES) {
+    const tCode = fs.readFileSync(path.join(LIB, "luminous", "treatments", `${tStyle}.js`), "utf8");
+    assert.doesNotThrow(() => new vm.Script(`"use strict"; {\n${tCode}\n}`), `${tStyle}.js compiles cleanly`);
+  }
 
-  assert.deepEqual(LUMINOUS_STYLES, ["obsidian", "alabaster", "optics", "riso", "contour"]);
-  assert.deepEqual(LUMINOUS_PALETTES, ["crimson", "pine", "abyss", "vermilion", "cobalt"]);
+  assert.deepEqual(LUMINOUS_CORE_STYLES, ["obsidian", "alabaster", "optics", "riso", "contour"]);
+  assert.deepEqual(LUMINOUS_OPT_IN_STYLES, ["raster", "collage"]);
+  assert.deepEqual(LUMINOUS_STYLES, ["obsidian", "alabaster", "optics", "riso", "contour", "raster", "collage"]);
+  assert.deepEqual(LUMINOUS_CORE_PALETTES, ["crimson", "pine", "abyss", "vermilion", "cobalt"]);
+  assert.deepEqual(LUMINOUS_OPT_IN_PALETTES, ["straw", "prism"]);
+  assert.deepEqual(LUMINOUS_PALETTES, ["crimson", "pine", "abyss", "vermilion", "cobalt", "straw", "prism"]);
 
   // Unfilled scaffold fails validation with clear placeholder messages and palette-matched color words
   for (const [pal, word] of Object.entries(LUMINOUS_PALETTE_WORDS)) {
@@ -176,9 +185,20 @@ test("luminousScaffold, 5 styles x 5 palettes validation, backwards-compatibilit
   assert.ok(rawErrs.some((e) => e.includes("subject.svg: still the placeholder")));
   assert.ok(rawErrs.some((e) => e.includes("microType: still has placeholder")));
 
-  // All 5 styles validate cleanly, produce valid HTML and sketch text
+  // Opt-in raster & collage scaffolds resolve dedicated default palettes and empty microType
+  const rawRaster = luminousScaffold(recipe, { commit: "04186f4", date: "2026-11-07", style: "raster" });
+  assert.equal(rawRaster.palette, "straw");
+  assert.equal(rawRaster.theme, "alabaster");
+  assert.deepEqual(rawRaster.figure.regions[0].microType, []);
+  const rawCollage = luminousScaffold(recipe, { commit: "04186f4", date: "2026-11-07", style: "collage" });
+  assert.equal(rawCollage.palette, "prism");
+  assert.equal(rawCollage.theme, "obsidian");
+  assert.deepEqual(rawCollage.figure.regions[0].microType, []);
+
+  // All 7 styles validate cleanly, produce valid HTML and sketch text
   for (const style of LUMINOUS_STYLES) {
     const spec = filledLuminousSpec({ style });
+    if (LUMINOUS_OPT_IN_STYLES.includes(style)) spec.figure.regions[0].microType = [];
     assert.deepEqual(validateSpec(spec), [], `${style} valid spec has 0 validateSpec errors`);
     const findings = runChecks("spec", { spec, facts: recipe, presets: {} });
     assert.deepEqual(findings, [], `${style} valid spec has 0 spec-stage findings`);
@@ -186,9 +206,23 @@ test("luminousScaffold, 5 styles x 5 palettes validation, backwards-compatibilit
     const html = luminousPage(spec, recipe, "");
     assert.ok(html.includes("window.__VYO_LUMINOUS__"), `${style} page embeds payload`);
     assert.ok(html.includes('<canvas id="luminous"'), `${style} page includes canvas`);
+    if (LUMINOUS_OPT_IN_STYLES.includes(style)) {
+      assert.ok(html.includes(`window.__VYO_TREATMENTS__.${style} =`), `${style} page inlines treatment script`);
+      assert.ok(html.includes("Newsreader"), `${style} page embeds Newsreader font`);
+    } else {
+      assert.ok(!html.includes("window.__VYO_TREATMENTS__.raster =") && !html.includes("window.__VYO_TREATMENTS__.collage ="), `${style} core page omits opt-in treatments`);
+    }
 
     const sketchTxt = luminousSketchText(spec, recipe);
     assert.match(sketchTxt, new RegExp(`^luminous: ${style} style \\(`), `${style} sketch report starts cleanly`);
+  }
+
+  // Opt-in raster/collage allow omitting legend and microType completely
+  for (const style of LUMINOUS_OPT_IN_STYLES) {
+    const minimal = filledLuminousSpec({ style });
+    delete minimal.figure.regions[0].microType;
+    minimal.figure.texts = [];
+    assert.deepEqual(validateSpec(minimal), [], `${style} allows omitted microType and empty texts`);
   }
 
   // Legacy backwards-compatible spec with theme only (no style or palette) validates & resolves defaults
@@ -220,11 +254,11 @@ test("luminousScaffold, 5 styles x 5 palettes validation, backwards-compatibilit
 
   const badStyle = filledLuminousSpec({ style: "obsidian" });
   badStyle.style = "neon";
-  assert.ok(validateSpec(badStyle).some((e) => /style: "neon" is not a luminous style; use obsidian, alabaster, optics, riso, contour/.test(e)));
+  assert.ok(validateSpec(badStyle).some((e) => /style: "neon" is not a luminous style; use obsidian, alabaster, optics, riso, contour, raster, collage/.test(e)));
 
   const badPalette = filledLuminousSpec({ style: "obsidian" });
   badPalette.palette = "gold";
-  assert.ok(validateSpec(badPalette).some((e) => /palette: "gold" is not a luminous palette; use crimson, pine, abyss, vermilion, cobalt/.test(e)));
+  assert.ok(validateSpec(badPalette).some((e) => /palette: "gold" is not a luminous palette; use crimson, pine, abyss, vermilion, cobalt, straw, prism/.test(e)));
 
   // Reject <script> and external URLs in SVG
   const scriptSvg = filledLuminousSpec({ style: "obsidian" });
@@ -384,4 +418,67 @@ test("luminous labels cite scanned files without printing their paths", () => {
   }
   label.source = 42;
   assert.ok(validateSpec(spec).some((msg) => msg.includes("microType[1].source")));
+});
+
+test("opt-in raster & collage treatments and renderLuminousBatch share Chromium + subject prep bit-for-bit", { timeout: 180_000 }, async (t) => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "vyo-luminous-optin-"));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+
+  const sha = (file) => createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+
+  const rasterSpec = filledLuminousSpec({ style: "raster", palette: "straw", svg: SOFT_ALABASTER_SVG });
+  rasterSpec.figure.regions[0].microType = [];
+  rasterSpec.figure.texts[0].text = "Saved recipes condense into one calm week of dinners.";
+
+  const collageSpec = filledLuminousSpec({ style: "collage", palette: "prism", svg: SOFT_OBSIDIAN_SVG });
+  collageSpec.figure.regions[0].microType = [];
+  collageSpec.figure.texts[0].text = "Dense clusters of recipes turn into one weekly plan.";
+
+  const obsSpec = filledLuminousSpec({ style: "obsidian", palette: "crimson", svg: SOFT_OBSIDIAN_SVG });
+  const alaSpec = filledLuminousSpec({ style: "alabaster", palette: "vermilion", svg: SOFT_OBSIDIAN_SVG });
+
+  // Render all 4 via ONE shared renderLuminousBatch call (1 Chromium, 1 warm page, cached subject prep)
+  const batchDir = path.join(tmp, "batch");
+  const jobs = [
+    { name: "obsidian", spec: obsSpec },
+    { name: "alabaster", spec: alaSpec },
+    { name: "raster", spec: rasterSpec },
+    { name: "collage", spec: collageSpec },
+  ].map((j) => ({ ...j, facts: recipe, base: path.join(batchDir, j.name) }));
+
+  const reports = await renderLuminousBatch(jobs, { png: true, pdf: false });
+  assert.equal(reports.length, 4);
+
+  for (let i = 0; i < jobs.length; i++) {
+    const { name, spec, base } = jobs[i];
+    const rep = reports[i];
+    assert.equal(rep.errors.length, 0, `${name} has zero page errors`);
+    assert.ok(rep.drawn, `${name} drawn is true`);
+    assert.equal(rep.luminous.style, spec.style);
+    assert.equal(rep.luminous.palette, spec.palette);
+    assert.equal(rep.luminous.sanctuaryCollisions, 0, `${name} has zero sanctuary collisions`);
+    assert.ok(rep.luminous.litShare > 0.10, `${name} litShare=${rep.luminous.litShare} > 0.10`);
+
+    const findings = runChecks("page", { spec, facts: recipe, presets: {}, page: rep });
+    assert.equal(findings.filter((f) => f.level === "fail").length, 0, `${name} passes all page checks: ${JSON.stringify(findings)}`);
+    if (name === "raster" || name === "collage") {
+      assert.ok(!findings.some((f) => f.id === "luminous-accent"), `${name} does not emit core red-heart warning`);
+    }
+
+    const pngBuf = fs.readFileSync(`${base}.png`);
+    assert.equal(pngBuf.readUInt32BE(16), 1680, `${name} PNG width is 1680`);
+    assert.equal(pngBuf.readUInt32BE(20), 2380, `${name} PNG height is 2380`);
+    const thumbBuf = fs.readFileSync(`${base}-thumb.png`);
+    assert.equal(thumbBuf.readUInt32BE(16), 280, `${name} thumb width is 280`);
+    assert.equal(thumbBuf.readUInt32BE(20), 396, `${name} thumb height is 396`);
+  }
+
+  // Verify standalone renderPage matches renderLuminousBatch bit-for-bit on obsidian and raster
+  const soloDir = path.join(tmp, "solo");
+  for (const [name, spec] of [["obsidian", obsSpec], ["raster", rasterSpec]]) {
+    const soloBase = path.join(soloDir, name);
+    await renderPage({ html: buildPage(spec, recipe), base: soloBase, png: true, pdf: false });
+    assert.equal(sha(`${soloBase}.png`), sha(path.join(batchDir, `${name}.png`)), `${name} batch PNG matches standalone renderPage bit-for-bit`);
+    assert.equal(sha(`${soloBase}-thumb.png`), sha(path.join(batchDir, `${name}-thumb.png`)), `${name} batch thumb matches standalone renderPage bit-for-bit`);
+  }
 });
