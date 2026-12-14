@@ -4,15 +4,14 @@ description: >-
   Use when the user asks to explain the app, walk through how it works for a
   client, PM or stakeholder, create a non-technical overview, demystify the
   codebase for someone who does not code, help someone sell or talk about their
-  product, visualize the repo as a poster or cover, or draw the codebase. Produces
-  one poster (PNG and PDF, and a GIF on request) that draws the codebase as a field
-  of its own parts, with the part the product is about in the accent, a legend
-  that says what the picture encodes, and a few plain words around it.
+  product, visualize the repo as a poster or cover, or draw the codebase.
+  Trace a real behavior in the source and draw an original soft-lit object.
+  Vyo prints it as Obsidian, Alabaster, Optics, Riso or Contour.
 ---
 
 # vyo
 
-The poster is a field: the codebase drawn from a scan, each part sized by its code. Either you draw one object that stands for the product and the engine cuts it into the parts (a `shape`), or the engine generates a form (a wave, a coil, clouds, a letter). The field fills the sheet, and a few plain words sit in the room it leaves. You choose the field, the look, the frame, the accent part, the plain names and the words, and for a shape you draw the silhouette. The tools draw, place and check the rest.
+**Default to a Luminous poster.** Follow “Make a luminous poster” for an open-ended request. The agent invents the object and draws the light. Vyo prints it with the repository’s real line counts and imports, sets the headline and places small labels. Use another workflow only for a specific request, such as an animated cover, or a preference in `project-context.md`.
 
 Run commands from the target repo. `<repo>` is the app's directory, `<name>` its folder name, and `<facts>` is `<repo>/vyo/<name>-facts.json`.
 
@@ -24,23 +23,120 @@ Render tries Playwright’s Chromium and then Google Chrome. If both fail, follo
 
 **Findings.** Use `sketch --strict` to return a failing exit code for every ✗ finding while keeping the preview. A `✗` line fails the poster and a `!` line weakens it; each names the one change to make, so make it, then run the same command again.
 
-## Make a cover
+## Pick an art direction
 
-A cover shows a single object turning slowly, with the most relevant part highlighted in orange. Start with the suggested object or draw a custom silhouette.
+Choose one of the five Luminous styles below for a poster. The other formats are available on request.
+
+| Art direction | Command | Best for |
+|---|---|---|
+| **Luminous Print** *(flagship — bespoke per repo)* | `compose --frame luminous --style obsidian\|alabaster\|optics\|riso\|contour --palette crimson\|pine\|abyss\|vermilion\|cobalt` | Bespoke visual explanation of *whatever* the repo is: author ONE soft-lit SVG metaphor (radial/linear gradients, Gaussian blur glow, shadow cavities, one glowing focal accent heart), and vyo refracts it through real codebase LOC/import strata into any of **5 print styles** (`obsidian`, `alabaster`, `optics`, `riso`, `contour`) with zone-anchored plain-language micro-type and frameless typography |
+| **Data-as-Art Vector Plate** *(flagship)* | `compose --frame plate --plate topo\|blueprint --layout editorial\|blueprint\|macro\|classic --ground obsidian\|carbon\|abyss\|graphite\|bone` | Album-cover / gallery print driven straight from the codebase: marching-squares topographic elevation maps (`topo`) or octilinear PCB circuit schematics wired from real imports (`blueprint`), with `pulse`/`signal` looping GIFs |
+| **Studio-Lit 3D Cover** *(flagship)* | `compose --frame cover --finish studio\|halftone\|wireframe\|type --layout editorial\|classic\|blueprint\|macro --ground obsidian\|carbon\|abyss\|graphite\|bone` | Sculpted 3D product object cut by real line shares: continuous-tone studio lighting (`studio`: softbox key + Fresnel rim + distance-field AO + film grain), precision 22.5° `halftone` dot-matrix, smoked-glass `wireframe` contours, or classic 6px Commit Mono `type` relief across 22 ready silhouettes or traced PNG masks |
+| **Zine / Turntable Cover** *(opt-in looks)* | `compose --frame cover --look xerox\|spin --ground bone\|obsidian\|carbon\|<legacy>` | Expressive `xerox` 2-plate photocopy treatment (`copier` loop) or 360° kinetic `spin` turntable in `type` finish |
+| **Editorial Shape Poster** | `compose --field shape --style relief\|rings\|symbols [--frame signal]` | Custom drawn silhouette (`ops`), ready object (`like`), or traced PNG logo (`mask`) with serif (`loose`) or brutalist (`signal`) typography |
+| **Architectural Field** | `compose --field seismic\|orbit\|slabs\|river\|... [--frame loose\|signal]` | Full-sheet typographic fields driven by LOC, files, and imports across 15 field engines |
+
+**Primary recommended palettes (`--ground` for plates/covers):** Start from the 5 refined studio & archival gallery palettes — **`obsidian`** (near-black `#09090B` + cyan), **`carbon`** (warm charcoal `#111113` + copper), **`abyss`** (deep midnight `#070D1A` + blue), **`graphite`** (slate dark `#14171C` + violet), and **`bone`** (archival warm paper `#EFECE6` + ultramarine). Legacy grounds (`navy`, `charcoal`, `forest`, `paper`, `cobalt`, `xerox`, `riso`, `blood`, `acid`) remain available as opt-in grounds for backward compatibility.
+
+All plates and covers support 4 gallery `--layout`s (`classic`, `editorial`, `blueprint`, `macro`) and 3 `--format`s (`poster` `840×1190` default, `square` `960×960` album cover, `og` `1280×640` landscape Open Graph card). To showcase 2–4 plates or covers side by side in one gallery contact sheet (and optional synchronized GIF), run `npx vyo series <spec1> <spec2> [...] --out <base> [--gif]`.
+
+## Make a luminous poster
+
+A luminous poster lets you draw **whatever the repo actually is** — one evocative, soft-lit visual metaphor — and refracts it through the codebase's real file sizes and cross-area imports across **5 signature print styles** and **5 curated palettes**, paired with Vyo's frameless typography and zone-anchored plain-language micro-type. Follow these steps in order; you need nothing else in this file except "Reply in chat".
+
+**5 signature print styles (`--style`):**
+- **`obsidian`** *(default)* — deep velvety dark `7px` optical mosaic (`120×170`) with glowing chromatic strata.
+- **`alabaster`** — crisp daylight `7px` mineral-slate & vermilion/cobalt screenprint mosaic.
+- **`optics`** — full-resolution continuous darkroom refraction with horizontal slice cuts, kinetic trails, cyan-paired chromatic dispersion, specular halation, and fine 35mm monochrome film grain.
+- **`riso`** — 3-plate tactile risograph on warm archival washi paper (`#F6F3EB`) with codebase-driven horizontal plate misregistration, optical `multiply` overprint, and 2-octave cotton-fiber ink grain.
+- **`contour`** — sculpted Marching Squares topographic elevation iso-lines (works on both dark carbon and warm bone grounds) with glowing accent contours, codebase fault-line ticks, and cartographic label breaks.
+
+**5 curated palettes (`--palette`):**
+- Dark grounds: **`crimson`** (`#090A0D` + crimson, default for dark styles), **`pine`** (`#0A1311` + molten amber), **`abyss`** (`#070C18` + electric cyan).
+- Light grounds: **`vermilion`** (`#F2F3F6` / warm `#F6F3EB` + vermilion, default for light styles), **`cobalt`** (`#EFECE6` / warm `#F4F1EA` + Klein cobalt).
+
+**Auto dark/light SVG normalization:** You only need to author **one** soft-lit `subject.svg` (whether painted on `#000000` or `#FFFFFF`). The engine automatically detects the SVG's source polarity, extracts continuous `(intensity, accent, coolness)` channels, preserves your typography sanctuary pocket, and renders natively across all 5 styles without redrawing.
+
+1. Scan the repo:
+   ```bash
+   npx vyo scan <repo> --out <facts>
+   ```
+2. Compose the scaffold (pick `--style` and optional `--palette`; `--theme obsidian|alabaster` also remains supported for backward compatibility):
+   ```bash
+   npx vyo compose <facts> --frame luminous --style obsidian --palette crimson --repo <repo> --out <repo>/vyo/<name>-obsidian.json
+   ```
+   Compose prints every codebase area with its share of the code (`*` strong accent candidate, `-` surrounding code) and writes placeholders for `product.name`, `headline`, `legend`, `accent`, `subject.concept`, `subject.svg`, and `microType`.
+3. Read the README and trace one real action in the source. What arrives, what decides or changes, and what comes out? Verify the result against a test or example. Distinguish the product’s job from behavior supplied by an example app. A scan can miss a route or service.
+   - Imagine two objects whose physical behavior explains that action. Choose the one that makes the decision visible without a caption. If the drawing would work equally well for any similar product, revisit the code. Draw new paths for this repo. Never pick a stock silhouette or copy a gallery subject.
+   - Make one object dominate the sheet. Use an edge, joint, aperture or change of direction to show where the action happens. Let the accent follow the chosen path. Leave room for the headline. Keep text, panels, arrows, badges, keys and UI cards out of the SVG.
+   - Pick the medium for the form. Use Obsidian for luminous masses, Alabaster for clear negative space, Optics for light and motion, Riso for overlapping shapes or Contour for depth. For a comparison, reuse the exact same SVG and label positions. Change only style, palette, corresponding theme and legend color word. Keep the default delivery to one strong print.
+4. Author `subject.svg` (`viewBox="0 0 840 1190"`, max 64 KB, no `<script>` or external URLs):
+   - Paint with **continuous soft light**, NOT flat solid fills: use `<radialGradient>`, `<linearGradient>`, `<feGaussianBlur>` glow halos, translucent overlapping forms, and **carved dark shadow valleys** (`#000000` blurred paths on dark SVGs; crisp `#FFFFFF` ridge slits on light SVGs) so every print style has rich mid-tones, chiaroscuro, and specular crests to grab onto.
+   - Give the product's focal accent part **one glowing red/vermilion/crimson heart** (`#E52D38` / `#CC262F`) surrounded by cool glacier-cyan, sapphire, cobalt, or twilight-amethyst (on dark SVGs) or ice-mist and deep mineral slate (on light SVGs) — aiming for ~5–25% of lit area in the accent (the engine automatically remaps your accent heart to `crimson`, `amber`, `cyan`, `vermilion`, or `cobalt` for any chosen palette!).
+   - Leave the **typography sanctuary** calm and open: left-middle (`x 0..396, y 392..742`) on dark-authored SVGs, or top-left (`x 0..540, y 0..252`) on light-authored SVGs (or specify a custom `subject.sanctuary` `{ x, y, w, h }`).
+   - Optionally supply `subject.refractMaskSvg` (white = preserve razor-crisp form, black = full codebase strata refraction) — prefer a smooth full-width vertical or diagonal `<linearGradient>` band rather than small shapes so refraction transitions cleanly across the wake — or omit it to let the engine auto-derive a smooth spatial mask from your lighting gradients.
+5. Set `product.name`, a plain headline about the outcome (≤72 characters), a short legend naming what the palette color marks (≤140), the `accent` area and `subject.concept`. Use the real product area for the accent, even when an example supplies the story.
+   - Write 18–28 short labels in `microType`. Give each one a `text` (≤28 characters), normalized `u` and `v` coordinates, and a `style` of `core`, `part` or `whisper`. Let a reader follow a concrete input through the focal point to a specific result. Avoid decorative filler.
+   - For the key claims add a `source` to the label. Use the exact repo-relative path in `facts.files` that you read. Vyo checks that it exists and leaves it out of the print and HTML. You verify what it does.
+6. Sketch and visually inspect before full render:
+   ```bash
+   npx vyo sketch <repo>/vyo/<name>-obsidian.json
+   ```
+   Open `<name>-obsidian-sketch.png`. Verify 0.5-second recognizability, rich chiaroscuro (`luminous-tonal`), balanced focal heart (`luminous-accent`), clean sanctuary (`luminous-sanctuary`), and zero jargon (`luminous-jargon`). Iterate if needed.
+7. Render the final `1680×2380` PNG, `280px` thumbnail, and PDF (luminous output files derive their stem from the spec filename, so multiple styles can sit in the same folder without overwriting each other):
+   ```bash
+   npx vyo render <repo>/vyo/<name>-obsidian.json
+   ```
+   Open both the full PNG and `-thumb.png` to confirm the poster reads cleanly at gallery and thumbnail scale, then show the finished print inline with PNG and PDF links. Explain how the highlighted feature works in one sentence and link the supporting code. Identify example-specific details.
+
+## Make a plate (Data-as-Art)
+
+A plate turns the codebase's real file slices, line counts, and import graph into pure high-resolution vector art on a gallery layout. Follow these steps in order; you need nothing else in this file except "Reply in chat".
 
 1. `npx vyo scan <repo> --out <facts>`
-2. `npx vyo compose <facts> --frame cover --repo <repo> --out <repo>/vyo/<name>-poster.json`. Compose sets the cover up: it tries to split parts over 40% into folders or files, picks the object and the strata, and writes the legend's pattern. It prints every part with its share of the code. `*` marks a part that makes a good orange accent on this object, and `-` marks code around the product (samples, tests, docs, scripts, setup).
-   If no part fits the accent limit, explain why and offer a fill poster instead.
-3. Read the repo's README. Open the spec compose wrote and edit it in place: replace each value that starts with `…`. Keep the commit, date and splits intact. Never write the spec again from scratch; it holds the commit, the date and the splits.
+2. Choose a plate kind and compose the scaffold:
+   ```bash
+   npx vyo compose <facts> --frame plate --plate <topo|blueprint> --layout <editorial|blueprint|macro|classic> --ground <obsidian|carbon|abyss|graphite|bone> [--format poster|square|og] --repo <repo> --out <repo>/vyo/<name>-poster.json
+   ```
+   - `topo`: marching-squares topographic elevation map rising around each area's lines and import passes (`motion: { kind: "pulse" }`).
+   - `blueprint`: octilinear PCB / circuit schematic with proportional part chambers and chamfered import traces (`motion: { kind: "signal" }`). Pairs especially well with `--layout blueprint`.
+   Compose auto-splits any part over 40% of the code, sets the matching `motion`, writes the legend pattern, and prints every part (`*` good accent candidate, `-` surrounding code).
+3. Read the repo's README. Open the spec compose wrote and replace every value that starts with `…`:
+   - `product.name`: the name customers see, as the README writes it.
+   - `headline`: one plain sentence, at most 72 characters, on what the product does for a person.
+   - `accent`: the id of the part the product is about (never a part marked `-`).
+   - `names`: every part, lowercase, at most 24 characters, saying what it does for a person ("sign-in", "the plan"). Never a folder, file, or company name.
+   - The legend's `text`: delete the leading `…`, put the product's name for `<product>` and the accent's plain name for `<the accent's plain name>`, keeping the colour word for your `ground` (`cyan`, `copper`, `blue`, `violet`, `ultramarine`, etc.) and the plate's measure words.
+4. `npx vyo sketch <repo>/vyo/<name>-poster.json`. Act on every finding, open `<name>-sketch.png`, and re-run sketch until clean.
+5. `npx vyo render <repo>/vyo/<name>-poster.json --gif`. It writes the PNG, thumbnail, PDF, looping GIF, and MP4, and runs `plate-parts` and every page check. Act on any finding and render again.
+6. Reply as "Reply in chat" says, with the PNG, PDF, and GIF.
+
+## Make a cover (Sculptural 3D)
+
+A cover builds one bold 3D object, cut into layers by the codebase's real line counts, with the part the product is about in the accent colour.
+
+1. `npx vyo scan <repo> --out <facts>`
+2. Compose the scaffold (defaulting to a refined gallery palette and choosing your finish and layout):
+   ```bash
+   npx vyo compose <facts> --frame cover --finish <studio|halftone|wireframe|type> --layout <editorial|classic|blueprint|macro> --ground <obsidian|carbon|abyss|graphite|bone> [--look living|xerox|spin] [--format poster|square|og] [--crop center|bleed-right|macro] --repo <repo> --out <repo>/vyo/<name>-poster.json
+   ```
+   - **Finishes (`--finish`):** `studio` (continuous-tone studio lighting with softbox key, Fresnel rim, distance-field AO, accent bloom, film grain & subtle 5px micro-type shimmer), `halftone` (precision 22.5° dot-matrix with accent bloom), `wireframe` (smoked-glass Fresnel body with 3D latitude/longitude/elevation hairlines), or `type` (default; classic 6px Commit Mono typographic relief, also used by `--look xerox` and `--look spin`).
+   - **Layouts (`--layout`):** `editorial` (Swiss gallery grid with top-left title, archival record & part breakdown), `classic` (top metadata columns + bottom display name), `blueprint` (drafting perimeter frame + bottom-right title block), or `macro` (full-bleed monumental crop with translucent corner plaques).
+   Compose splits any part over 40% of the code into its folders or files, picks a matching object from the 22 ready silhouettes, sets the strata and motion (`turn` for `living`/`spin`, `copier` for `xerox`), and writes the legend pattern. It prints every part with its share of the code (`*` strong accent on this object, `-` surrounding code).
+3. Read the repo's README. Open the spec compose wrote and edit it in place: replace each value that starts with `…`, and change nothing else. Never write the spec from scratch; it holds the commit, the date and the splits.
    - `product.name`: the name customers see, as the README writes it.
    - `headline`: one plain sentence, at most 72 characters, on what the product does for a person.
    - `accent`: the id of the part the product is about, the code that does the product's main job. Never a part marked `-`. A `*` only says the part will look good; if the part the product is about has none, choose it anyway, and the sketch says how to make it show.
    - `names`: every part, lowercase, at most 24 characters, saying what it does for a person ("sign-in", "the plan"). Never a folder, file or company name.
-   - The legend's `text`: delete the leading `…`, and put the product's name for `<product>` and the accent's plain name for `<the accent's plain name>`.
-   - `shape`: compose picked the object and said why. Choose an object specific to the product. If the suggested object is generic, draw your own with `ops` as described in “Draw the shape” and omit `fit` on covers. Update the object name in the legend.
-4. Set `ground` to `navy`, `forest`, `charcoal` or `paper`. Leave out `series` for a single cover, so the top right shows only the mark; set it, like `"02/04"`, only for one of a numbered set.
+   - The legend's `text`: delete the leading `…`, and put the product's name for `<product>` and the accent's plain name for `<the accent's plain name>`. Match the accent colour word (`cyan`, `copper`, `blue`, `violet`, `ultramarine`, or legacy `orange`/`pink`/`yellow`) that compose wrote for your chosen `ground`.
+   - `shape`: compose picked one of the 22 objects and said why. Keep it, pick another from `npx vyo shapes` whose "for ..." fits the product better (and update the object's name in the legend), or trace a custom PNG with `{ "mask": "path/to/silhouette.png" }`.
+   - Optional 3D solid override (`region.solid.kind`): `"dome"` (sculpted organic volume, default), `"extrude"` (crisp architectural slab with side walls — great for `plug`, `anvil`, `fast-forward`, `monolith`, `key`, `bolt`, and `spin`), or `"revolve"` (axisymmetric lathe — great for `flask`, `bulb`, `bell`, `pear`, `cup`).
+4. Pick a curated `ground` palette (free hex colours are refused so contrast always hits):
+   - **Primary studio & archival palettes (recommended defaults):** `obsidian` (`#09090B` + cyan), `carbon` (`#111113` + copper), `abyss` (`#070D1A` + blue), `graphite` (`#14171C` + violet), `bone` (`#EFECE6` + ultramarine).
+   - **Legacy & opt-in palettes (backward compatibility):** `navy`, `charcoal`, `forest`, `paper`, `cobalt`, `xerox`, `riso`, `blood`, `acid`.
+   Leave out `series` for a single cover; set it, like `"02/04"`, only for a numbered set (or let `vyo series` render a numbered grid of 2–4 covers/plates).
 5. `npx vyo sketch <repo>/vyo/<name>-poster.json`. Act on every finding, then sketch again until none is left. Open the sketch PNG: say in one word what the object is; if the word is wrong, pick another object.
-6. `npx vyo render <repo>/vyo/<name>-poster.json --gif`. It writes the PNG, the PDF and a looping GIF. Act on any finding and render again.
+6. `npx vyo render <repo>/vyo/<name>-poster.json --gif`. It writes the PNG, thumbnail, PDF, looping GIF and MP4. Act on any finding and render again.
 7. Reply as "Reply in chat" says, with the PNG and the GIF.
 
 ## Make the poster
@@ -49,12 +145,12 @@ A cover shows a single object turning slowly, with the most relevant part highli
 2. Summarise: `npx vyo show <facts>`.
 3. List the parts: `npx vyo parts <facts>`. Each line has an id like `area:lib/plan`, its share of the lines, its files and its scanned name. A name followed by `!` needs a plain name.
 4. Read `README*`, `docs/` and `project-context.md` beside this file if the owner wrote one. Write the product's name and its story in one sentence: what it does for a person. Every claim must point at the scan, the docs or the code.
-5. Choose the look (see "Choose the look"): a drawn shape or a generated field, the frame and the theme. Choose the accent part: the part the story is about. Run `parts <facts> --field <field>` again with the same `--style` and `--split` options you plan to use for compose. Rings and symbols allow 12 parts and relief allows 14.
+5. Choose the look (see "Choose the look"): a drawn/traced shape or a generated/architectural field (`seismic`, `orbit`, `river`, `slabs`, etc.), the frame (`loose` or `signal`) and the theme. Choose the accent part: the part the story is about. Run `parts <facts> --field <field>` again for the field you chose: a river splits the code into finer parts, a shape into at most 12 (a relief 14).
 6. Write the scaffold:
    ```bash
    npx vyo compose <facts> --field shape --style relief --accent area:lib/plan --repo <repo> --out <repo>/vyo/<name>-poster.json
    ```
-   Add `--frame signal` for the high-contrast frame and `--theme dark` for a dark sheet. `--style` alone means `--field shape`. With neither `--field` nor `--style`, compose picks a generated field you have not used lately and prints the pick. `--accent` refuses an id that `parts` did not list. `--repo` gives the record line its commit. Compose refuses to overwrite an existing spec, which may hold your words, unless you pass `--force`. For a generated field compose puts the label, headline, legend, a paragraph and the parts list into the corners the field leaves empty and prints them; for a shape it writes the texts with no coordinates, and the engine places them around the shape.
+   Add `--frame signal` for the high-contrast grotesque frame and `--theme dark` for a dark sheet. `--style` alone means `--field shape`. With neither `--field` nor `--style`, compose picks a generated field you have not used lately and prints the pick. `--accent` refuses an id that `parts` did not list. `--repo` gives the record line its commit. Compose refuses to overwrite an existing spec, which may hold your words, unless you pass `--force`. For a generated field compose puts the label, headline, legend, a paragraph and the parts list into the corners the field leaves empty and prints them; for a shape it writes the texts with no coordinates, and the engine places them around the shape.
 7. Replace every `…` value: the product name, the field's `fits`, the headline, the legend, the paragraph, the names, for a wave the `sentence`, and for a shape the `shape` (see "Draw the shape"). Render rejects any placeholder left.
 8. Sketch: `npx vyo sketch <repo>/vyo/<name>-poster.json`. It prints the sheet, the text boxes and the corners, then runs every check that needs no browser, each line at the level render gives it. Act on every finding. If a corner is cramped, or two text boxes touch, move a block into a corner with room or delete the paragraph.
 9. Render: `npx vyo render <repo>/vyo/<name>-poster.json`. For a GIF, add `motion` to the spec and pass `--gif`.
@@ -66,17 +162,19 @@ A cover shows a single object turning slowly, with the most relevant part highli
 
 A look is three choices: what draws the form, the frame around it, and the sheet.
 
-**Draw a shape or generate a field.** Draw a `shape` when one object a stranger would name in a second stands for the product (a jar for a pantry, a paper plane for a hand-off), or the owner asks for a picture. It is the strongest poster the tool makes. Draw it from `ops`, or trace it from a PNG with `"mask"` (see "Draw the shape"). Its `style` sets the look over the silhouette:
+**Draw a shape or generate a field.** Draw a `shape` when one object a stranger would name in a second stands for the product (a jar for a pantry, a paper plane for a hand-off, a prism for an engine), or the owner asks for a picture. Draw it from `ops`, pick one of the 22 ready silhouettes with `{ "like": "<name>" }`, or trace a PNG with `{ "mask": "<path>" }` (see "Draw the shape"). Its `style` sets the look over the silhouette:
 
 - `relief`: the default. A lit volume in fine 6px type, each part a layer of its own name, the accent glowing. The object is the poster's pull, with quiet space around it.
 - `symbols`: the silhouette in shaded clusters of `- : = + #`, like ASCII art, lit from the top left, the accent's rows in the accent colour. On charcoal in the signal frame with one orange accent it reads as fine grey marks with one hot band. The parts' names do not print, so add the parts list.
 - `rings`: the names along the outline, ring inside ring. Only for a fat, round object.
 
-Generate a field when no single object fits. Pick the one whose form is the story; the `fits` check wants a word that starts with one of its keywords. `npx vyo shapes` lists them with when each was last used; take one you have not used lately, and never default to wave.
+Generate a field when no single object fits, or when the codebase's own architecture is the story. Pick the one whose form is the story; the `fits` check wants a word that starts with one of its keywords. `npx vyo shapes` lists all 15 fields with when each was last used; take one you have not used lately, and never default to wave.
 
+- **seismic**: Joy Division–style stacked codebase ridgelines — each part's peak height encodes its lines, peak count its files, and peak sharpness its cross-area imports, with foreground ridges cleanly occluding background ridges. "pulse", "ridge", "wave", "signal", "peak".
+- **orbit**: architectural dependency constellation — discs sized by lines, ranked into core/inner/outer orbits by real import centrality, connected by dotted cross-area import chords. "orbit", "centre", "center", "core", "link", "tie".
 - **wave**: one band of rows bent down the page. Flow or a hand-off. "travel", "flow", "hand", "move".
 - **terrain**: a peak per part, as tall as its code and as wide as its files. What is big. "big", "weight", "matters", "most".
-- **river**: streams of digits merging into one channel. Many into one. "merge", "join", "many", "one".
+- **river**: streams of digits merging into one channel from real cross-area imports. Many into one. "merge", "join", "many", "one".
 - **radial**: a triangle of type from an apex. "spread", "out", "from", "centre", "center".
 - **sphere**: type-built globes that flatten down the page. "curve", "round", "fold", "flat".
 - **scatter**: separate clouds of type. "scatter", "speck", "cloud", "dust".
@@ -87,17 +185,23 @@ Generate a field when no single object fits. Pick the one whose form is the stor
 - **spiral**: a coil. "spin", "coil", "spiral", "turn".
 - **contour**: nested rings around a few hills. "contour", "level", "map", "ridge".
 
-Every field from scatter to contour takes `symbols: true`: the form drawn in sparse clusters of `- : = + #`, shaded by depth, like ASCII art. `seed` moves a generated field's composition; compose writes one, and `0` is the field's own form. A field preference in `project-context.md` wins.
+Every field from `scatter` to `contour`, plus `seismic` and `orbit`, takes `symbols: true`: the form drawn in sparse clusters of `- : = + #`, shaded by depth, like ASCII art. `seed` moves a generated field's composition; compose writes one, and `0` is the field's own form. A field preference in `project-context.md` wins.
 
-**The frame.** `loose` (the default) is serif words in the room the field leaves, and a record line. `signal` is the high-contrast frame: a charcoal or paper ground, one signal colour, a grotesque headline, an archival `meta` line and highlighter `mark`s (see "Signal frame"). `swiss` is a masthead over a footer of notes, for a repo with no git history. `cover` is a fixed template around a ready or drawn object that turns in a loop (see "Make a cover"). A shape draws in loose, signal or cover.
+**The frame.** `plate` renders pure high-resolution vector data art (`topo`, `blueprint`) on 4 gallery layouts (see "Make a plate"). `cover` builds a sculpted 3D object with selectable finishes (`studio`, `halftone`, `wireframe`, `type`) and 4 gallery layouts across `poster`/`square`/`og` (see "Make a cover"). `loose` (the default for fields) puts serif words in the room the field leaves, with a record line. `signal` is the high-contrast grotesque frame with archival `meta` and highlighter `mark`s (see "Signal frame"). `swiss` is a masthead over a footer of notes, for a repo with no git history. A shape draws in `loose`, `signal` or `cover`.
 
-**The sheet.** `--theme light` (paper) or `dark` (navy, charcoal in the signal frame). One accent colour; a second colour has to justify itself.
+**The sheet.** `--theme light` (paper) or `dark` (navy, charcoal in the signal frame) for poster frames; `--ground` (preferring `obsidian`, `carbon`, `abyss`, `graphite`, `bone`) for plates and covers. One accent colour; a second colour has to justify itself.
 
 ## Draw the shape
 
+**Fast path — trace a custom PNG silhouette in 3 lines:**
+1. Find or export any high-contrast dark-on-white (or transparent) PNG logo, mascot, hardware outline, or icon (up to 4096px).
+2. Write `"shape": { "mask": "path/to/icon.png" }` (or bundled `"wings"` / `"trace"`).
+3. Run `vyo sketch` and `vyo render` — every finish (`studio`, `halftone`, `wireframe`, `type`), look (`living`, `xerox`, `spin`, `relief`, `rings`, `symbols`), and solid (`dome`, `extrude`, `revolve`) works on traced masks identically to `ops`.
+
+Or pick/draw a silhouette:
 1. Pick one object a stranger would name in a second, tied to the story. Never a heart, a plain circle or a box. Simple reads: a 3-op flask was legible at once, an 11-op locomotive half legible.
-2. If an object in `npx vyo shapes` fits, write `"shape": { "like": "<name>" }` and skip to step 6. Otherwise name the one feature that makes it that object, like the jar's lid and shoulders. Draw it in 3 to 6 ops in a 100-unit box, y down, with that feature large, about as tall as it is wide or taller. Leave out small repeated details such as wheels or windows: they merge at thumbnail size. Keep a post or stem short: a long thin limb takes the object's height and reads as a pole with a small head. `compose --field shape` prints the format.
-3. To trace an image instead, write `"shape": { "mask": "wings" }` (a bundled mask, `wings` or `trace`) or a path to a PNG, absolute or relative to where you run vyo. Its pixels darker than mid grey are the silhouette, and every style and check works on it as on ops. A traced shape takes `fit` but no `ops` or `rotate`.
+2. If one of the 22 objects in `npx vyo shapes` fits (classic: `stopwatch`, `flask`, `plane`, `pear`, `key`, `bell`, `cup`, `bolt`, `lighthouse`, `kite`, `bulb`, `lantern`; industrial/graphic: `prism`, `plug`, `anvil`, `turbine`, `radar`, `disc`, `monolith`, `tuning-fork`, `fast-forward`, `compass`), write `"shape": { "like": "<name>" }` and skip to step 6. Otherwise name the one feature that makes it that object, like the jar's lid and shoulders. Draw it in 3 to 6 ops in a 100-unit box, y down, with that feature large, about as tall as it is wide or taller. Leave out small repeated details such as wheels or windows: they merge at thumbnail size. Keep a post or stem short: a long thin limb takes the object's height and reads as a pole with a small head. `compose --field shape` prints the format.
+3. A traced PNG shape takes `fit` (except on a cover) and no `ops` or `rotate`.
 4. Leave `fit` out: the engine fits the shape inside the sheet and centres it in the room the words leave. Set `fit` only to bleed it off an edge on purpose. Leave `x` and `y` out of the text blocks too: the engine places them in the room the shape leaves. Pin a block with `x` and `y` only for a reason, like a hole cut for the legend or a `mark` laid over it.
 5. If `shape-dominant` says to split a part, add the `"split"` it gives to the region and run `parts <facts> --field shape --style <style> --split <its id>`. Its folders become parts, or its files when it has no folders; if it was the accent, put the accent on the one the story is about.
 6. Set the `style` (see "Choose the look"). Rings want a fat, round object with a hole cut where the legend should sit, and `"echo": 6` adds faded outlines; a thin or spiky shape starves them, so take relief, or fatten it until `shape-rings` is quiet.
@@ -114,7 +218,7 @@ A relief needs no hints: the default is a rounded volume lit from the top left. 
 ## The words
 
 - **Headline.** One plain sentence about the outcome for the user, at most 72 characters. It is the only large type.
-- **Legend.** Required. One or two sentences, at most 180 characters, that say what the picture encodes. Name the accent part by its plain name and the measure: "code" or "lines" for most fields, plus "files" or "wide" for a terrain, "merge", "join" or "flow" for a river, and "code" plus "type", "size" or "bigger" for a shape ("area" for rings; a relief or symbols: "as big as its code"). Example: "Every peak is a part of Pantry, as tall as its code and as wide as its files. The orange peak is the plan."
+- **Legend.** Required. One or two sentences, at most 180 characters, that say what the picture encodes. Name the accent part by its plain name and the measure: "code" or "lines" for most fields, plus "files" or "wide" for a terrain, "merge", "join" or "flow" for a river, "link", "orbit", "tie", "connect", "wire" or "import" for an orbit, and "code" plus "type", "size" or "bigger" for a shape ("area" for rings; a relief or symbols: "as big as its code"). Example: "Every peak is a part of Pantry, as tall as its code and as wide as its files. The orange peak is the plan."
 - **Fits.** On the field region, at most 160 characters, never drawn. Say why this field matches the product's story, with the field's keyword. Example: "Pantry merges many saved recipes into one week, so every part of its code joins one river."
 - **Paragraphs.** 0 to 2, each at most 2 sentences and 220 characters. Each does a job the picture cannot: how it works, what stays private, what runs on its own, or proof.
 - **Parts list.** `parts: true` prints the parts' plain names in tree order. Keep it when the field prints no names, as a river or a symbols fill does.
@@ -123,52 +227,66 @@ A relief needs no hints: the default is a rounded volume lit from the top left. 
 
 Follow [plain-language-rules.md](plain-language-rules.md).
 
-## Spec fields for a field poster
+## Spec fields
 
-`compose` fills `version`, `facts`, `product`, `frame` and `theme` (`light` or `dark`).
+`compose` fills `version`, `facts`, `product`, `frame`, and `theme` (`light` or `dark`), or `ground` on a cover or plate.
 
 | Field | What it is |
 |---|---|
 | `product.name` | The customer-facing name, capitalised as the product's docs write it. `product-name` warns while it is the folder name; keep it if the docs write it that way |
 | `product.commit` | The short hash. `compose --repo` fills it, and the record line needs it |
 | `headline` | At most 72 characters |
-| region `field` | `shape`, `wave`, `terrain`, `river`, `radial`, `sphere`, `scatter`, `shatter`, `glyph`, `bleed`, `slabs`, `spiral` or `contour`. One field per figure |
-| region `fits` | Why this field matches the story, with its keyword, at most 160 characters |
+| region `plate` | Plate frame only (`kind: "plate"`): `topo` or `blueprint`. Exactly one per figure; takes optional `accent`, `names`, `split`, `minShare`, `maxParts`, `seed` |
+| region `field` | `shape`, `seismic`, `orbit`, `wave`, `terrain`, `river`, `radial`, `sphere`, `scatter`, `shatter`, `glyph`, `bleed`, `slabs`, `spiral` or `contour`. One field per figure |
+| region `fits` | Field posters only: why this field matches the story, with its keyword, at most 160 characters (refused on plates) |
 | region `accent` | The accent part's id from `vyo parts` |
 | region `names` | Part id to plain name, at most 24 characters each |
 | region `sentence` | Wave only, at most 40 characters, set in every 5th row |
-| region `shape` | Shape only: `{ like }`, a ready silhouette from `vyo shapes`; `{ ops, rotate?, fit? }`, one you draw; or `{ mask, fit? }`, one traced from a PNG (see "Draw the shape") |
+| region `shape` | Shape only: `{ like }`, one of 22 ready silhouettes from `vyo shapes`; `{ ops, rotate?, fit? }`, one you draw; or `{ mask, fit? }`, one traced from a PNG (see "Draw the shape") |
 | region `style`, `echo` | Shape only: `relief` (default), `rings` or `symbols`; `echo` 0 to 12 faded outlines, rings only |
 | region `bevel`, `strata` | Relief only, optional: how rounded the form is, and which way its layers run. A cover's `strata` is `"outline"` (the default), `"down"` or `"diagonal"` |
-| `ground`, `series` | Cover only: `navy`, `forest`, `charcoal` or `paper`, never a hex colour; `series` like `"02/04"` prints top right before the mark, for one of a numbered set only |
-| region `split` | Shape only, optional: part ids whose folders, or files when they have no folders, become parts, for a part that is most of the code |
-| region `seed` | Generated fields: whole number 0 to 2147483647. 0 keeps the field's own form. Compose writes a non-zero seed |
+| `ground`, `layout`, `format`, `series` | Cover and plate: `ground` prefers the 5 primary gallery palettes (`obsidian`, `carbon`, `abyss`, `graphite`, `bone`) and also supports 9 legacy grounds (`navy`, `charcoal`, `forest`, `paper`, `cobalt`, `xerox`, `riso`, `blood`, `acid`); `layout` is `classic`, `editorial`, `blueprint` or `macro`; `format` is `poster` (default, 840×1190), `square` (960×960) or `og` (1280×640); `series` like `"02/04"` prints in the header tag for a numbered set |
+| `finish`, `look`, `crop` | Cover only: `finish` is `type` (default), `studio`, `halftone`, or `wireframe`; `look` is `living` (default), `xerox` or `spin`; `crop` is `center` (default), `bleed-right` or `macro` |
+| region `solid`, `turn` | Cover only, optional: `solid` `{ kind?: "dome" \| "extrude" \| "revolve", bevel?, depth?, tilt?, groove? }`, `turn` `{ yaw?, pitch?, lean? }` |
+| region `split` | Shape and plate, optional: 1 to 4 part ids whose folders (or files when they have no folders) become parts, for a part that is most of the code |
+| region `seed` | Generated fields and plates: whole number 0 to 2147483647. 0 keeps a field's own form. Compose writes a non-zero seed |
 | region `letter` | Glyph only: one character, A–Z or 0–9. Compose uses the first character of the repo name |
-| region `symbols` | Scatter to contour: `true` draws the form in shaded `- : = + #` with gaps, instead of part names |
-| `figure.texts` | Exactly one `label` and one `headline` (they print the name and the headline), exactly one `legend`, 0 to 2 `paragraph`, 0 or 1 `list`, 0 or 1 `rule`; the signal frame adds `meta`, `display` and `mark`. Each has `x`, `y`, `w` and optional `size` and `align`; a shape poster leaves `x`, `y` and `w` out and the engine places it, except a `mark` |
-| `motion` | Optional, for `--gif`: `{ kind: "nodes" \| "resolve" \| "wipe", frames: 8 to 36, fps: 6 to 24 }`; a cover's is `{ kind: "turn" }` |
-| `record` | Optional, `bottom` or `left`, to force the record line's side |
+| region `symbols` | `scatter` to `contour`, plus `seismic` and `orbit`: `true` draws the form in shaded `- : = + #` with gaps, instead of part names |
+| `figure.texts` | Loose/signal: exactly one `label` and `headline`, one `legend`, 0 to 2 `paragraph`, 0 or 1 `list`, 0 or 1 `rule` (signal adds `meta`, `display`, `mark`). Cover and plate: exactly one `legend` with no coordinates |
+| `motion` | Optional, for `--gif`: `{ kind: "nodes" \| "resolve" \| "wipe", frames: 8 to 36, fps: 6 to 24 }` on posters; `{ kind: "turn" }` (living/spin) or `{ kind: "copier" }` (xerox) on covers; `{ kind: "pulse" }` (topo) or `{ kind: "signal" }` (blueprint) on plates |
+| `record` | Loose/signal only, optional: `bottom` or `left`, to force the record line's side |
 
-A loose or signal spec has no `notes`, `notBuilt`, `hot` or `figure.fits`. [examples.md](examples.md) has specs in full. The package's `tools/README.md` lists every check.
+A loose, signal, cover, or plate spec has no `notes`, `notBuilt`, `hot` or `figure.fits`. [examples.md](examples.md) has specs in full. The package's `tools/README.md` lists every check.
 
 ## Signal frame
 
-Charcoal or cream, one signal colour (lime `#C8FF00` unless the spec's `accent` says otherwise), a grotesque headline, metadata as drawing material. `compose --frame signal`, with a drawn shape (`--style`) or a generated field. Two looks it was made for: charcoal with `"accent": "#FF5A1F"` and a `symbols` shape; and the brutalist sheet, paper with lime, a `slabs` field posed with a `seed`, a `meta` line, the stepped list and marks. Its `list` is a stepped list of bold capitals; set `size` up to 44 for the brutalist sheet. Extra roles: `meta` (one archival line, at most 80 characters, no sequential "01/02/03" markers), `display` (a huge word, at most 8 characters), and `mark` (a block of the signal colour laid over type like a highlighter: no text, needs `x`, `y`, `w` and `h`, at most 3). Around a shape the engine places the words, so sketch first, read where it put each block on the `texts:` line, and lay the marks over those boxes; a mark never moves a block. On cream the accent part's rows are highlighted the same way, so the legend says "highlighted". Keep a quiet zone: not every area should hold type.
+Charcoal or cream, one signal colour (lime `#C8FF00` unless the spec's `accent` says otherwise), a bundled Inter Display Black (`900`) grotesque headline with wide halo knockout, metadata as drawing material. `compose --frame signal`, with a drawn shape (`--style`) or a generated/architectural field (`seismic`, `orbit`, `slabs`, etc.). Two looks it was made for: charcoal with `"accent": "#FF5A1F"` and a `symbols` shape; and the brutalist sheet, paper with lime, a `slabs` or `seismic` field posed with a `seed`, a `meta` line, the stepped list and marks. Its `list` is a stepped list of bold capitals; set `size` up to 44 for the brutalist sheet. Extra roles: `meta` (one archival line, at most 80 characters, no sequential "01/02/03" markers), `display` (a huge word, at most 8 characters), and `mark` (a block of the signal colour laid over type like a highlighter: no text, needs `x`, `y`, `w` and `h`, at most 3). Around a shape the engine places the words, so sketch first, read where it put each block on the `texts:` line, and lay the marks over those boxes; a mark never moves a block. On cream the accent part's rows are highlighted the same way, so the legend says "highlighted". Keep a quiet zone: not every area should hold type.
 
-## Motion
+## Motion & series
 
-`motion` on the spec, then `npx vyo render <spec> --gif`, writes a 560px GIF and an 840px MP4 beside the PNG. `nodes` travels dots along hairline `routes` (a region of open SVG paths with optional nodes), `resolve` fades the rows in from the top, `wipe` grows the marks, and a cover's `turn` swings its object for 7 seconds, the still a pose from the middle of the swing. Motion reveals the structure; the still must work on its own, and the `still` check holds it to that.
+`motion` on the spec, then `npx vyo render <spec> --gif`, writes a GIF and an MP4 beside the PNG.
+- **Plates:** `pulse` (breathing wave on `topo`) and `signal` (travelling signal pulses along import traces on `blueprint`) run 48-frame loops at 24 fps.
+- **Covers:** `turn` swings `living` for 7 seconds (168 frames @ 24fps -> 12fps GIF) or rotates `spin` a full 360° (96 frames @ 12fps); `copier` pulses a `xerox` cover through photocopier generation grain and micro-jitter (32 frames @ 10fps).
+- **Posters:** `nodes` travels dots along hairline `routes`, `resolve` fades rows in from the top, `wipe` grows `mark`s.
+
+Motion reveals the structure; the still must work on its own, and the `still` check holds it to that.
+
+To build a side-by-side contact sheet of 2–4 plates or covers (e.g., multiple repos, or four art directions of one repo):
+
+```bash
+npx vyo series spec1.json spec2.json spec3.json spec4.json --out vyo/series [--gif]
+```
 
 Worked posters and GIFs are in `examples/posters/` in the vyo repository, not in the npm package (listed at the end of [examples.md](examples.md)).
 
 ## Where output goes
 
-Render writes `<name>-poster.html`, `.png` and `.pdf` beside the spec or into `--out <dir>`. Keep every file in `<repo>/vyo/`, and suggest adding it to `.gitignore`. `recent-shapes.json` there is compose's log of the generated fields it picked, so the next pick differs.
+Render writes `<name>-poster.html`, `.png`, `-thumb.png` and `.pdf` beside the spec or into `--out <dir>`. Keep every file in `<repo>/vyo/`, and suggest adding it to `.gitignore`. `recent-shapes.json` there is compose's log of the generated fields it picked, so the next pick differs.
 
 ## Reply in chat
 
 1. One sentence on what the app does.
-2. The field (and style) and the accent part, quoting the `fits` sentence.
+2. The art direction (plate kind / cover finish & look / field & style, layout, and ground) and the accent part, quoting the `fits` sentence (if present).
 3. The legend, quoted.
 4. The absolute paths of the PNG and the PDF, plus the GIF and MP4 for animated exports.
 5. Gaps: what the code has but a user cannot use yet, any part name you could not make plain, and a request for the real name if no doc gave one.
