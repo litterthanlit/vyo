@@ -46,6 +46,19 @@
   const blocks = [...sheet.querySelectorAll("[data-block]")].map((el) => {
     const cs = getComputedStyle(el);
     const rect = el.dataset.role === "mark" ? box(el.getBoundingClientRect()) : textRect(el);
+    // A cover's display name has very large line padding. Check the visible ink
+    // above and below its baseline, retaining the browser's actual horizontal layout.
+    if (el.dataset.baseline !== undefined) {
+      const probe = document.createElement("canvas").getContext("2d");
+      probe.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const ink = probe.measureText(el.textContent);
+      const baseline = sr.top + Number(el.dataset.baseline);
+      rect.top = baseline - ink.actualBoundingBoxAscent;
+      rect.bottom = baseline + ink.actualBoundingBoxDescent;
+      // Classic Xerox and Spin intentionally crop the foot of the wordmark.
+      if (el.dataset.bleed === "bottom" && rect.top < sr.bottom) rect.bottom = Math.min(rect.bottom, sr.bottom);
+      rect.height = rect.bottom - rect.top;
+    }
     const lh = parseFloat(cs.lineHeight) || rect.height || 1;
     return { name: el.dataset.block, role: el.dataset.role, text: el.innerText.replace(/\s+/g, " ").trim(), rect, lines: Math.round(rect.height / lh), owner: el.dataset.owner || "figure" };
   });
@@ -69,7 +82,16 @@
   const regions = (window.figure && window.figure.regions) || [];
 
   // A cover's canvas: the still it should show, the frame it shows, and the still's measurements.
-  const cover = window.cover ? { still: window.cover.still, shown: window.coverShown, report: window.cover.report } : null;
+  const cover = window.cover ? { still: window.cover.still, shown: window.coverShown, report: window.cover.report, stamp: window.cover.stamp ?? null } : null;
+  // A plate's canvas: the still it should show, the frame it shows, its honest-encoding report, and the labels it
+  // drew on the canvas, in sheet px like every other rect here.
+  const at = (r) => box({ left: r.left + sr.left, top: r.top + sr.top, right: r.right + sr.left, bottom: r.bottom + sr.top, width: r.right - r.left, height: r.bottom - r.top });
+  const plate = window.plate
+    ? { still: window.plate.still, shown: window.plateShown, report: window.plate.report, labels: (window.plate.report?.labels ?? []).map((l) => ({ text: l.text, rect: at(l.rect), need: l.need, room: l.room, shown: l.shown })) }
+    : null;
+  // The layout's chrome cards (a macro plaque): solid panels that hide whatever the canvas draws under them.
+  const cards = [...sheet.querySelectorAll("[data-card]")].map((el) => ({ name: el.dataset.card, rect: box(el.getBoundingClientRect()) }));
+  const luminous = window.__vyoLuminousMetrics ?? null;
 
-  return { sheet: sr, footerTop, texts, boxes, rows, dots, blocks, regions, figureHot, faces, inter: probe('"Inter Display"') || probe("Inter"), drawn: window.drawn === true, cover, coverError: window.coverError ?? null };
+  return { sheet: sr, footerTop, texts, boxes, rows, dots, blocks, regions, figureHot, faces, inter: probe('"Inter Display"') || probe("Inter"), drawn: window.drawn === true, cards, cover, coverError: window.coverError ?? null, plate, plateError: window.plateError ?? null, luminous, luminousError: window.__vyoLuminousError ?? null };
 }

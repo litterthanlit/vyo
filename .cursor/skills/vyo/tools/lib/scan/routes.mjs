@@ -31,7 +31,11 @@ export const isDynSeg = (s) => /^\[.*\]$/.test(s);
 
 // Segments for matching: params become "*".
 export function matchSegs(p) {
-  return normRoutePath(p)
+  return normalizedSegments(normRoutePath(p));
+}
+
+export function normalizedSegments(path) {
+  return path
     .split("/")
     .filter(Boolean)
     .map((s) => (isDynSeg(s) ? "*" : s));

@@ -15,9 +15,14 @@ export class NoBrowser extends Error {
 
 export async function launchChromium() {
   const { chromium } = require("playwright");
-  try {
-    return await chromium.launch(process.env.VYO_CHROMIUM ? { executablePath: process.env.VYO_CHROMIUM } : {});
-  } catch {
-    throw new NoBrowser();
+  const binary = process.env.VYO_CHROMIUM;
+  const options = binary ? [{ executablePath: binary }] : [{}, { channel: "chrome" }];
+  for (const option of options) {
+    try {
+      return await chromium.launch(option);
+    } catch {
+      // Only automatic discovery may fall back to a different browser.
+    }
   }
+  throw new NoBrowser();
 }

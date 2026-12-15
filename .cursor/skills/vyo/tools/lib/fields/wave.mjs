@@ -73,7 +73,6 @@ export function waveRows(region, parts, opts) {
   const counts = rowsPerPart(parts, slots.length);
   // Fewer rows than parts: the last parts go undrawn, and the field-parts check names them.
   const rows = parts.flatMap((p, i) => Array(counts[i]).fill(p)).slice(0, slots.length);
-  // Rounded to 0.05px so the page's measured advance (4.134 at 6.9px) and the sketch's fixed 4.14 agree.
   const cw = Math.round(measure("M", size) * 20) / 20;
   const out = [];
   rows.forEach((p, i) => {

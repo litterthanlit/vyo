@@ -7,17 +7,27 @@ const segCount = (d) => (d === "" ? 0 : d.split("/").length);
 const areaId = (d) => "area:" + pub(d);
 
 // sources: Map<file,{loc,gen}>. Returns { areaOfFile: Map<file,dir>, areas: Map<dir,{dir,loc,fileCount,leaf,pkg,parent}> }.
-export function computeAreas({ sources, pkgIndex }) {
-  const stat = new Map(); // dir -> { loc, files }
+export function computeAreas({ sources, pkgIndex, defines = new Map() }) {
+  const stat = new Map();
   const touch = (d) => {
     let s = stat.get(d);
-    if (!s) stat.set(d, (s = { loc: 0, files: 0 }));
+    if (!s) stat.set(d, (s = { loc: 0, files: 0, screens: 0, endpoints: 0, hasView: false }));
     return s;
   };
   for (const [file, src] of sources) {
+    let screens = 0;
+    let endpoints = 0;
+    for (const id of defines.get(file) ?? []) {
+      if (id.startsWith("screen:")) screens++;
+      if (id.startsWith("endpoint:")) endpoints++;
+    }
+    const hasView = /\.(tsx|jsx|vue|svelte|astro)$/.test(file);
     let d = dirname(file);
     for (;;) {
       const s = touch(d);
+      s.screens += screens;
+      s.endpoints += endpoints;
+      s.hasView ||= hasView;
       if (!src.gen) {
         s.loc += src.loc;
         s.files += 1;
@@ -45,11 +55,6 @@ export function computeAreas({ sources, pkgIndex }) {
     return p;
   };
   const level = (d) => segCount(d) - segCount(anchorOf(d));
-  const collapse = (d) => {
-    while (d !== "" && level(d) > MAX_LEVEL) d = dirname(d);
-    return d;
-  };
-
   const isArea = (d) => {
     if (d === "") return true;
     if (level(d) > MAX_LEVEL) return false;
@@ -57,15 +62,15 @@ export function computeAreas({ sources, pkgIndex }) {
     return !!s && (s.files >= 3 || s.loc >= 100);
   };
 
+  const areaDirs = new Set([""]);
+  for (const d of stat.keys()) if (d !== "" && isArea(d)) areaDirs.add(d);
   const areaOfFile = new Map();
   for (const file of sources.keys()) {
-    let d = collapse(dirname(file));
-    while (d !== "" && !isArea(d)) d = dirname(d);
+    let d = dirname(file);
+    while (!areaDirs.has(d)) d = dirname(d);
     areaOfFile.set(file, d);
   }
 
-  const areaDirs = new Set([""]);
-  for (const d of stat.keys()) if (d !== "" && isArea(d)) areaDirs.add(d);
   const areas = new Map();
   for (const d of areaDirs) {
     let parent = null;
@@ -74,8 +79,11 @@ export function computeAreas({ sources, pkgIndex }) {
       while (!areaDirs.has(q)) q = dirname(q);
       parent = q;
     }
-    const s = stat.get(d) || { loc: 0, files: 0 };
-    areas.set(d, { dir: d, loc: s.loc, fileCount: s.files, leaf: false, pkg: pkgIndex.pkgOfDir(d), parent, children: [] });
+    const s = stat.get(d);
+    // A routes folder with equally many screens and endpoints uses view files to break the tie.
+    const pages = s.screens === s.endpoints ? s.hasView : s.screens > s.endpoints;
+    const routeHint = pages ? "pages" : "requests";
+    areas.set(d, { dir: d, routeHint, loc: s.loc, fileCount: s.files, leaf: false, pkg: pkgIndex.pkgOfDir(d), parent, children: [] });
   }
   for (const a of areas.values()) if (a.parent != null) areas.get(a.parent).children.push(a.dir);
   for (const a of areas.values()) a.children.sort(cmp);
@@ -130,17 +138,16 @@ export function computeAreas({ sources, pkgIndex }) {
   return { areaOfFile, areas };
 }
 
-export function areaFacts(areas, repoName, hintFor) {
+export function areaFacts(areas, repoName) {
   return [...areas.values()]
     .map((a) => ({
       id: areaId(a.dir),
       kind: "area",
-      name: areaName(a.dir, repoName, hintFor ? () => hintFor(a.dir) : undefined),
+      name: areaName(a.dir, repoName, a.routeHint),
       files: [],
       loc: a.loc,
       meta: { fileCount: a.fileCount, leaf: a.leaf, package: pub(a.pkg) },
-    }))
-    .sort((x, y) => cmp(x.id, y.id));
+    }));
 }
 
 export { areaId };

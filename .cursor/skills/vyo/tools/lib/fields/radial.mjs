@@ -29,7 +29,7 @@ export function radialRows(region, parts, opts) {
   }).filter((s) => s.runs.length);
   const counts = rowsPerPart(parts, slots.length);
   const rows = parts.flatMap((p, i) => Array(counts[i]).fill(p)).slice(0, slots.length);
-  const cw = Math.round(measure("M", size) * 20) / 20;
+  const cw = measure("M", size);
   const tones = toneSet(theme, frame);
   const out = [];
   rows.forEach((p, i) => {

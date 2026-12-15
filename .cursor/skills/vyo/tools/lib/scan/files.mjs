@@ -24,7 +24,7 @@ const ALWAYS_EXCLUDED_DIRS = new Set([
 // repo root or a package root. `internal/build/b.go` is source; `dist/` and `apps/web/dist/` are not.
 const OUTPUT_DIRS = new Set(["dist", "build", "_build", "out", "coverage", "vendor", "public", "static", "assets"]);
 // Output directories that are build output only for specific toolchains (e.g., Rust Cargo / Java Maven `target/`).
-const TOOLCHAIN_OUTPUT_DIRS = { target: new Set(["Cargo.toml", "pom.xml"]) };
+const TARGET_MANIFESTS = new Set(["Cargo.toml", "pom.xml"]);
 
 export const MANIFESTS = new Set([
   "package.json", "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", "Pipfile", "go.mod",
@@ -38,16 +38,15 @@ const NEVER_WALK = new Set(["node_modules", ".git", "__pycache__", "site-package
 // The repo root and every directory holding a manifest: where an output folder is plausibly output.
 export function packageRoots(paths) {
   const roots = new Set([""]);
-  const byDir = new Map();
+  const targetRoots = new Set();
   for (const p of paths) {
     const b = basename(p);
     if (!MANIFESTS.has(b)) continue;
     const d = dirname(p);
     roots.add(d);
-    if (!byDir.has(d)) byDir.set(d, new Set());
-    byDir.get(d).add(b);
+    if (TARGET_MANIFESTS.has(b)) targetRoots.add(d);
   }
-  roots.manifestsByDir = byDir;
+  roots.targetRoots = targetRoots;
   return roots;
 }
 
@@ -68,11 +67,8 @@ export function excludeReason(rel, roots) {
     const s = segs[i];
     if (s.startsWith(".")) return `${segs.slice(0, i + 1).join("/")}/ (hidden)`;
     if (ALWAYS_EXCLUDED_DIRS.has(s)) return `${s}/`;
-    const parent = segs.slice(0, i).join("/");
-    if (OUTPUT_DIRS.has(s) && roots.has(parent)) return `${s}/`;
-    if (TOOLCHAIN_OUTPUT_DIRS[s] && roots.manifestsByDir?.get(parent)) {
-      for (const m of TOOLCHAIN_OUTPUT_DIRS[s]) if (roots.manifestsByDir.get(parent).has(m)) return `${s}/`;
-    }
+    if (OUTPUT_DIRS.has(s) && roots.has(segs.slice(0, i).join("/"))) return `${s}/`;
+    if (s === "target" && roots.targetRoots?.has(segs.slice(0, i).join("/"))) return "target/";
   }
   if (file.startsWith(".")) return "dotfiles";
   if (
@@ -95,14 +91,13 @@ function gitOutput(dir, args) {
   );
 }
 
-// List every file in the repo (unfiltered), sorted. Uses git when `dir` is a work-tree root, else walks.
+// List every file in the repo (unfiltered), sorted. Uses git within a work tree, else walks.
 export function listFiles(dir, { useGit = true } = {}) {
   if (useGit) {
     try {
-      const prefix = gitOutput(dir, ["rev-parse", "--show-prefix"]).trim();
       const inside = gitOutput(dir, ["rev-parse", "--is-inside-work-tree"]).trim() === "true";
-      if (inside && prefix === "") {
-        const raw = gitOutput(dir, ["ls-files", "-co", "--exclude-standard", "-z"]);
+      if (inside) {
+        const raw = gitOutput(dir, ["ls-files", "-co", "--exclude-standard", "-z", "--", "."]);
         const paths = raw.split("\0").filter(Boolean);
         return { paths: [...new Set(paths)].sort(cmp), git: true };
       }
@@ -139,7 +134,8 @@ const GEN_HEAD = /@generated|auto-?generated|automatically generated|do not edit
 // Generated files keep their place in `files` but never count toward LOC or kit detection.
 export function detectGen(rel, text) {
   if (GEN_NAME.test(basename(rel)) || GEN_DIR.test(dirname(rel) + "/") || MIGRATION_DIR.test(dirname(rel) + "/")) return true;
-  if (rel.endsWith(".mdx")) return false; // prose: markdown headings start with "#", paragraphs are long lines
+  const ext = extname(rel);
+  if (ext === ".mdx" || ext === ".md") return false; // prose: markdown headings start with "#", paragraphs are long lines
   const head = text
     .slice(0, 700)
     .split("\n")
@@ -162,6 +158,11 @@ export function detectGen(rel, text) {
   if (run > longest) longest = run;
   return longest > 20000 || (lim > 8000 && lim / lines > 400);
 }
+
+const SKILL_REPO_SIGNAL = /(^|\/)(skills\/.*\.md|SKILL\.md)$/i;
+const SKILL_MD_PATH = /(^|\/)(skills\/.*\.md|SKILL\.md)$/i;
+const SKILL_EXTRA_MD_PATH = /(^|\/)(docs|examples)\/.*\.md$/i;
+const SKILL_BOILERPLATE_MD = /^(readme|license|changelog|release-notes)\.md$/i;
 
 // Read the kept source files. Skips files over MAX_BYTES, binary files and anything unreadable.
 // Returns { files: Map<rel,{text,loc,gen}>, skipped: {big,binary,unreadable,capped},
@@ -198,6 +199,29 @@ export function readSourceFiles(dir, paths) {
     by.lines += lines;
     excluded.files++;
     excluded.lines += lines;
+  }
+  const traditionalCount = candidates.length;
+  let isSkillsRepo = false;
+  let hasRootSkill = false;
+  for (const rel of paths) {
+    if (extname(rel) !== ".md" || excludeReason(rel, roots)) continue;
+    if (SKILL_REPO_SIGNAL.test(rel)) {
+      isSkillsRepo = true;
+      if (/^skill\.md$/i.test(rel)) hasRootSkill = true;
+    }
+  }
+  if (isSkillsRepo) {
+    const includeExtraDocs = traditionalCount < 5;
+    for (const rel of paths) {
+      if (extname(rel) !== ".md" || excludeReason(rel, roots)) continue;
+      if (SKILL_BOILERPLATE_MD.test(basename(rel))) continue;
+      const keep =
+        SKILL_MD_PATH.test(rel) ||
+        (hasRootSkill && /^references\/.*\.md$/i.test(rel)) ||
+        (includeExtraDocs && SKILL_EXTRA_MD_PATH.test(rel));
+      if (keep) candidates.push(rel);
+    }
+    candidates.sort(cmp);
   }
   if (candidates.length > MAX_FILES) {
     skipped.capped = candidates.length - MAX_FILES;

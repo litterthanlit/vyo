@@ -156,6 +156,7 @@ test("vyo sketch runs every check that needs no browser: a legend and a fits tha
     fs.writeFileSync(file, JSON.stringify(spec));
     const out = vyo("sketch", file);
     assert.equal(out.status, 0);
+    assert.equal(vyo("sketch", file, "--strict").status, 1);
     assert.match(out.stdout, /^✗ legend: must say what the picture encodes; name the accent part \("the plan"\) and the measure/m);
     assert.match(out.stdout, /^✗ fits: region shape: fits must say why a shape matches the product's story/m);
   } finally {
@@ -241,4 +242,66 @@ test("CLI edge cases: cover --split works, bad --repo and malformed specs fail c
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("the CLI rejects stale scans and impossible drafts before writing output", async (t) => {
+  const { spawnSync } = await import("node:child_process");
+  const { tmpdir } = await import("node:os");
+  const dir = fs.mkdtempSync(path.join(tmpdir(), "vyo-cli-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const cli = (...args) => spawnSync(process.execPath, [path.join(HERE, "..", "vyo.mjs"), ...args], { encoding: "utf8" });
+  const app = path.join(dir, "app");
+  const facts = path.join(dir, "app-facts.json");
+  const out = path.join(dir, "app-poster.json");
+  fs.mkdirSync(app);
+  const scan = () => assert.equal(cli("scan", app, "--out", facts).status, 0);
+  fs.writeFileSync(path.join(app, "main.go"), "");
+  scan();
+  for (const field of ["wave", "terrain"]) {
+    const r = cli("compose", facts, "--field", field);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /no parts to draw/);
+  }
+  fs.writeFileSync(path.join(app, "main.go"), "package main");
+  scan();
+  const cover = cli("compose", facts, "--frame", "cover");
+  assert.equal(cover.status, 1);
+  assert.match(cover.stderr, /40%.*--from hourglass/);
+  assert.equal(fs.existsSync(out), false);
+  assert.match(cli("show", facts).stdout, /draw the project by code size/);
+  const edited = JSON.parse(fs.readFileSync(facts));
+  edited.files["main.go"].loc *= 10;
+  fs.writeFileSync(facts, JSON.stringify(edited));
+  const stale = cli("compose", facts, "--field", "shape");
+  assert.equal(stale.status, 1);
+  assert.match(stale.stderr, /hash does not match/);
+  assert.equal(fs.existsSync(out), false);
+});
+
+test("parts previews the chosen shape style and cover implies shape for splits", async (t) => {
+  const { spawnSync } = await import("node:child_process");
+  const { tmpdir } = await import("node:os");
+  const dir = fs.mkdtempSync(path.join(tmpdir(), "vyo-styles-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const cli = (...args) => spawnSync(process.execPath, [path.join(HERE, "..", "vyo.mjs"), ...args], { encoding: "utf8" });
+  const facts = path.join(dir, "app-facts.json");
+  const app = path.join(dir, "app");
+  for (let i = 0; i < 14; i++) {
+    const part = path.join(app, "feature" + i);
+    fs.mkdirSync(part, { recursive: true });
+    for (const file of ["a", "b", "c"]) fs.writeFileSync(path.join(part, file + ".go"), "package main");
+  }
+  assert.equal(cli("scan", app, "--out", facts).status, 0);
+  for (const style of ["rings", "symbols", "relief"]) {
+    const parts = cli("parts", facts, "--style", style);
+    const ids = parts.stdout.split("\n").filter((line) => line.startsWith("area:")).map((line) => line.split(" ")[0]);
+    assert.equal(ids.length, style === "relief" ? 14 : 12);
+    const out = path.join(dir, style + ".json");
+    const result = cli("compose", facts, "--style", style, "--accent", ids.at(-1), "--out", out);
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(out)).figure.regions[0].names), ids);
+  }
+  const cover = cli("compose", facts, "--frame", "cover", "--split", "area:feature1");
+  assert.equal(cover.status, 0, cover.stderr);
+  assert.ok(JSON.parse(fs.readFileSync(path.join(dir, "app-poster.json"))).figure.regions[0].split.includes("area:feature1"));
 });

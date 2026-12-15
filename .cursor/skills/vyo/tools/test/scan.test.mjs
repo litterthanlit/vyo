@@ -8,6 +8,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { stableStringify, factsHash } from "../lib/hash.mjs";
 import { scanRepo } from "../lib/scan/index.mjs";
+import { detectHttpUses } from "../lib/scan/http-uses.mjs";
 import { draftParts } from "../lib/scan/draft.mjs";
 import { showFacts } from "../lib/scan/show.mjs";
 import { matchGlob, selectIds } from "../lib/scan/glob.mjs";
@@ -329,7 +330,11 @@ describe("output rules", () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "scan-copy-"));
     try {
       fs.cpSync(path.join(FIX, "recipe"), path.join(tmp, "recipe"), { recursive: true });
-      const snap = () => execFileSync("find", [path.join(tmp, "recipe"), "-type", "f", "-printf", "%p %s %T@\\n"], { encoding: "utf8" });
+      const dir = path.join(tmp, "recipe");
+      const snap = () => fs.readdirSync(dir, { recursive: true }).sort().flatMap((rel) => {
+        const stat = fs.statSync(path.join(dir, rel));
+        return stat.isFile() ? [[rel, stat.size, stat.mtimeMs]] : [];
+      });
       const before = snap();
       const bad = spawnSync("node", [CLI, "scan", path.join(tmp, "recipe"), "--out", path.join(tmp, "recipe", "facts.json")], { encoding: "utf8" });
       assert.equal(bad.status, 1);
@@ -337,7 +342,7 @@ describe("output rules", () => {
       assert.ok(!fs.existsSync(path.join(tmp, "recipe", "facts.json")));
       const ok = spawnSync("node", [CLI, "scan", path.join(tmp, "recipe"), "--out", path.join(tmp, "facts.json")], { encoding: "utf8" });
       assert.equal(ok.status, 0, ok.stderr);
-      assert.equal(snap(), before, "nothing in the scanned repo changed");
+      assert.deepEqual(snap(), before, "nothing in the scanned repo changed");
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
@@ -384,7 +389,24 @@ describe("show and draft", () => {
     assert.match(text, /components\/ui\/button\.tsx/);
     assert.match(text, /TOP CROSS-AREA IMPORTS/);
     assert.match(text, /area:app\/api -> area:lib\/recipes/);
-    assert.match(showFacts(empty), /too small or too unusual/);
+    assert.doesNotMatch(text, /LARGEST SOURCE FILES/);
+    assert.match(showFacts(empty), /No code to draw/);
+
+    const nonWeb = {
+      ...empty,
+      empty: true,
+      files: {
+        "src/expire.c": { loc: 920, area: "area:src" },
+        "src/server.c": { loc: 6400, area: "area:src" },
+        "src/gen.c": { loc: 9000, area: "area:src", gen: 1 },
+      },
+      facts: [{ id: "area:src", kind: "area", name: "Source", loc: 7320, files: ["src/expire.c", "src/server.c"], meta: { leaf: true, fileCount: 2 } }],
+    };
+    const nonWebText = showFacts(nonWeb);
+    assert.match(nonWebText, /LARGEST SOURCE FILES \(top 2/);
+    assert.match(nonWebText, /src\/server\.c {2,}6400 LOC/);
+    assert.match(nonWebText, /src\/expire\.c {2,}920 LOC/);
+    assert.doesNotMatch(nonWebText, /src\/gen\.c/);
   });
 
   test("CLI show reads a facts file", () => {
@@ -1119,6 +1141,25 @@ describe("real-world edges", () => {
     fs.writeFileSync(path.join(root, rel), text);
   };
 
+  test("schedules ignore excluded configs and only replace the owning package's endpoint", (t) => {
+    const root = mk();
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    for (const [app, method] of [["a", "GET"], ["b", "POST"]]) {
+      write(root, `${app}/package.json`, JSON.stringify({ name: app, dependencies: { next: "14" } }));
+      write(root, `${app}/app/api/feed/route.ts`, `export function ${method}() {}`);
+    }
+    write(root, "a/vercel.json", '{"crons":[{"path":"/api/feed"}]}');
+    write(root, "test/fixture/vercel.json", '{"crons":[{"path":"/fake"}]}');
+    write(root, ".history/netlify.toml", '[functions.hidden]\nschedule = "@daily"');
+    const f = scanRepo(root);
+    assert.deepEqual(ids(f, "job"), ["job:/api/feed"]);
+    assert.deepEqual(fact(f, "job:/api/feed").files, ["a/app/api/feed/route.ts"]);
+    const ep = fact(f, "endpoint:/api/feed");
+    assert.deepEqual(ep.files, ["b/app/api/feed/route.ts"]);
+    assert.deepEqual(ep.meta.methods, ["POST"]);
+    assert.equal(ep.meta.package, "b");
+  });
+
   test("huge, binary and garbage files never throw", async () => {
     const root = mk();
     try {
@@ -1157,7 +1198,9 @@ describe("real-world edges", () => {
       write(root, "app/page.tsx", "export default function P(){ return null }\n");
       write(root, "app/ignored-page/page.tsx", "export default function Q(){ return null }\n");
       write(root, "ignored/app/page.tsx", "export default function R(){ return null }\n");
+      write(root, "app/ignored/cache.ts", "const cache = true;");
       execFileSync("git", ["init", "-q"], { cwd: root });
+      assert.deepEqual(Object.keys(scanRepo(path.join(root, "app")).files), ["ignored-page/page.tsx", "page.tsx"]);
       const facts = await scanRepo(root);
       assert.ok(!Object.keys(facts.files).some((f) => f.startsWith("ignored/")), "ignored/ is left out");
       assert.ok(facts.files["app/page.tsx"]);
@@ -1324,5 +1367,110 @@ describe("exclusions drop nothing silently", () => {
     const out = showFacts(facts);
     assert.doesNotMatch(out, /too small or too unusual/);
     assert.match(out, /No screens, endpoints, tables, services, AI or jobs were found/);
+  });
+});
+
+describe("Agent Skills repositories", () => {
+  const md = (title, n = 60) => `# ${title}\n\n${Array.from({ length: n }, (_, i) => `Step ${i + 1}: do the thing.`).join("\n")}\n`;
+
+  test("skills/**/*.md plus docs/ and examples/ (when <5 traditional source files) are scanned cleanly; boilerplate markdown is skipped", () => {
+    const { facts } = scanTree({
+      "README.md": md("Repo"),
+      "LICENSE.md": "MIT\n",
+      "CHANGELOG.md": md("Changes"),
+      "RELEASE-NOTES.md": md("Notes"),
+      "skills/README.md": md("Skills index"),
+      "skills/audit/SKILL.md": md("Audit skill"),
+      "skills/audit/references/playbook.md": md("Audit playbook"),
+      "docs/guide.md": md("Guide"),
+      "examples/001-plan.md": md("Example plan"),
+    });
+    assert.deepEqual(Object.keys(facts.files), [
+      "docs/guide.md",
+      "examples/001-plan.md",
+      "skills/audit/SKILL.md",
+      "skills/audit/references/playbook.md",
+    ]);
+    for (const f of Object.values(facts.files)) {
+      assert.ok(f.loc > 0);
+      assert.equal(f.gen, undefined);
+    }
+    assert.ok(ids(facts, "area").includes("area:skills/audit"));
+    assert.deepEqual(facts.unresolved, {});
+  });
+
+  test("a repo with only README.md (or only hidden .cursor/skills/) still scans empty with 0 files", () => {
+    const plain = scanTree({ "README.md": "# Empty\n\nJust a readme.\n" }).facts;
+    assert.equal(plain.empty, true);
+    assert.deepEqual(Object.keys(plain.files), []);
+
+    const hiddenSkill = scanTree({
+      "README.md": "# App\n",
+      ".cursor/skills/vyo/SKILL.md": md("Hidden skill"),
+    }).facts;
+    assert.equal(hiddenSkill.empty, true);
+    assert.deepEqual(Object.keys(hiddenSkill.files), []);
+  });
+
+  test("with >=5 traditional source files, skills/**/*.md is included while docs/ and examples/ markdown stay out", () => {
+    const { facts } = scanTree({
+      "src/a.ts": "export const a = 1;\n",
+      "src/b.ts": "export const b = 2;\n",
+      "src/c.ts": "export const c = 3;\n",
+      "src/d.ts": "export const d = 4;\n",
+      "src/e.ts": "export const e = 5;\n",
+      "skills/audit/SKILL.md": md("Audit"),
+      "skills/audit/references/playbook.md": md("Playbook"),
+      "docs/design.md": md("Design"),
+      "examples/sample.md": md("Sample"),
+    });
+    assert.deepEqual(Object.keys(facts.files), [
+      "skills/audit/SKILL.md",
+      "skills/audit/references/playbook.md",
+      "src/a.ts",
+      "src/b.ts",
+      "src/c.ts",
+      "src/d.ts",
+      "src/e.ts",
+    ]);
+  });
+});
+
+describe("indexed HTTP references", () => {
+  function matches(paths, facts) {
+    const sources = new Map(paths.map((path, i) => [`client${i}.js`, scanJs(`fetch("${path}")`)]));
+    const hits = new Map([...sources.keys()].map((file) => [file, []]));
+    detectHttpUses(sources, facts, (file, id) => hits.get(file).push(id));
+    return [...hits.values()].map((ids) => ids.sort());
+  }
+
+  test("matches exhaustive suffix scoring across lengths, wildcards and ties", () => {
+    const paths = [""];
+    for (let depth = 0; depth < 3; depth++) {
+      const level = paths.filter((p) => p.split("/").length === depth + 1);
+      for (const prefix of level) for (const s of ["a", "b", "[id]"]) paths.push(prefix + "/" + s);
+    }
+    const requests = paths.map((p) => p || "/");
+    for (const group of [paths, paths.filter((p) => p.includes("a")), paths.filter((p) => p.endsWith("[id]"))]) {
+      const facts = group.map((p) => ({ kind: "endpoint", id: "endpoint:" + (p || "/"), files: [] }));
+      const expected = requests.map((path) => {
+        const scores = group.map((p) => segSuffixMatch(matchSegs(path), matchSegs(p)) ?? Infinity);
+        const best = Math.min(...scores);
+        return facts.filter((_, i) => best < Infinity && scores[i] === best).map((f) => f.id).sort();
+      });
+      assert.deepEqual(matches(requests, facts), expected);
+    }
+  });
+
+  test("filters self references and screen conflicts before ranking package-specific endpoints", () => {
+    const facts = [
+      { kind: "endpoint", id: "endpoint:/users/me", files: ["client0.js"] },
+      { kind: "endpoint", id: "endpoint:/users/[id]#one", files: [] },
+      { kind: "endpoint", id: "endpoint:/users/[id]#two", files: [] },
+      { kind: "screen", id: "screen:/users/[id]#web", files: [] },
+    ];
+    const both = ["endpoint:/users/[id]#one", "endpoint:/users/[id]#two"];
+    assert.deepEqual(matches(["/users/me", "/users/me", "/users/:id?q=1", "/users/:other"], facts),
+      [both, ["endpoint:/users/me"], both, []]);
   });
 });

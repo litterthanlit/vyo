@@ -45,6 +45,32 @@ export const ROLES = {
   cover: {
     legend: { size: [11.5, 11.5, 11.5], lh: () => 14.5, count: [1, 1], max: 180, sentences: 2, em: 0.55 },
   },
+  // A plate uses the same fixed gallery layouts as a cover: the engine prints the record, the headline, the series
+  // mark and the name, and places every block. The agent writes the legend's words only.
+  plate: {
+    legend: { size: [11.5, 11.5, 11.5], lh: () => 14.5, count: [1, 1], max: 180, sentences: 2, em: 0.55 },
+  },
+  // Luminous optical mosaic: bespoke soft-lit SVG refracted through real codebase strata on a 7px lattice,
+  // paired with Vyo's frameless Swiss-Japanese typography and zone-anchored micro-type.
+  luminous: {
+    legend: { size: [11, 11, 11], lh: () => 15, count: [1, 1], max: 140, sentences: 2, em: 0.6, mono: true },
+  },
+};
+export const LUMINOUS_THEMES = ["obsidian", "alabaster"];
+export const LUMINOUS_CORE_STYLES = ["obsidian", "alabaster", "optics", "riso", "contour"];
+export const LUMINOUS_OPT_IN_STYLES = ["raster", "collage"];
+export const LUMINOUS_STYLES = [...LUMINOUS_CORE_STYLES, ...LUMINOUS_OPT_IN_STYLES];
+export const LUMINOUS_CORE_PALETTES = ["crimson", "pine", "abyss", "vermilion", "cobalt"];
+export const LUMINOUS_OPT_IN_PALETTES = ["straw", "prism"];
+export const LUMINOUS_PALETTES = [...LUMINOUS_CORE_PALETTES, ...LUMINOUS_OPT_IN_PALETTES];
+export const LUMINOUS_PALETTE_WORDS = {
+  crimson: "crimson",
+  pine: "amber",
+  abyss: "cyan",
+  vermilion: "vermilion",
+  cobalt: "cobalt",
+  straw: "indigo",
+  prism: "prism",
 };
 export const FRAMES = Object.keys(ROLES);
 /** Frames that draw a record line instead of the swiss footer. */
