@@ -471,8 +471,10 @@
     }
 
     let sourceIsDark = fallbackDark;
+    let usedFallback = true;
     if (borderOpaque >= Math.max(12, borderTotal * 0.18)) {
       sourceIsDark = borderLumSum / borderOpaque < 0.35;
+      usedFallback = false;
     } else {
       // Transparent background SVG (no <rect> ground): inspect outer translucent fade stops & bright highlights
       let fringeCount = 0;
@@ -498,8 +500,10 @@
       }
       if (fringeCount >= 40) {
         sourceIsDark = fringeLumSum / fringeCount < 0.48;
+        usedFallback = false;
       } else if (opqCount > 0) {
         sourceIsDark = brightSpec / opqCount > 0.12 || opqLumSum / opqCount > 0.52;
+        usedFallback = false;
       }
     }
 
@@ -532,7 +536,7 @@
       }
     }
 
-    return { sourceIsDark, rgba, intensity, accent };
+    return { sourceIsDark, usedFallback, rgba, intensity, accent };
   }
 
   // =========================================================================
@@ -2998,13 +3002,69 @@
   }
 
   // =========================================================================
-  // 11. ASYNC BOOTSTRAP ENTRYPOINT
+  // 11. SUBJECT PREP CACHE, TREATMENT DISPATCH & REUSABLE ENTRYPOINT
   // =========================================================================
-  async function boot() {
+  const subjectCache = new Map();
+  const refractCache = new Map();
+  const MAX_CACHE = 8;
+
+  function cacheSet(map, key, val) {
+    if (map.size >= MAX_CACHE) map.delete(map.keys().next().value);
+    map.set(key, val);
+  }
+
+  async function prepareSubject(svgText, fallbackDark) {
+    const autoKey = `auto:${svgText}`;
+    if (subjectCache.has(autoKey)) return subjectCache.get(autoKey);
+    const fbKey = `${fallbackDark ? "1" : "0"}:${svgText}`;
+    if (subjectCache.has(fbKey)) return subjectCache.get(fbKey);
+
+    const norm = await rasterizeAndNormalizeSubject(svgText, fallbackDark);
+    const tonalRichness = measureTonalRichness(norm);
+    const entry = { norm, tonalRichness, cacheKey: norm.usedFallback ? fbKey : autoKey };
+    cacheSet(subjectCache, entry.cacheKey, entry);
+    return entry;
+  }
+
+  async function prepareShearMask(prep, refractMaskSvg, refractStrength) {
+    const key = `${prep.cacheKey}\0${refractMaskSvg || ""}\0${refractStrength ?? ""}`;
+    if (refractCache.has(key)) return refractCache.get(key);
+    const maskRgba = refractMaskSvg ? await rasterizeSvg(refractMaskSvg, "#000000") : null;
+    const shearMask = buildRefractMask(prep.norm, maskRgba, refractStrength);
+    cacheSet(refractCache, key, shearMask);
+    return shearMask;
+  }
+
+  const treatmentHelpers = {
+    W,
+    H,
+    DPR,
+    W2,
+    H2,
+    mulberry32,
+    smoothstep,
+    clamp,
+    lerp,
+    sanctuaryKeepAt,
+    measureTrackedWidth,
+    drawTrackedText,
+    wrapTrackedLines,
+  };
+
+  async function renderLuminousPayload(cfg) {
+    window.__vyoLuminousDone = false;
+    window.__vyoLuminousError = null;
+    window.drawn = false;
     try {
       if (window.fontsReady) await window.fontsReady;
-      const cfg = window.__VYO_LUMINOUS__;
       if (!cfg) throw new Error("missing window.__VYO_LUMINOUS__ payload");
+
+      if (cfg.ground) {
+        const root = document.documentElement.style;
+        if (cfg.ground.paper) root.setProperty("--paper", cfg.ground.paper);
+        if (cfg.ground.ink) root.setProperty("--ink", cfg.ground.ink);
+        if (cfg.ground.hot) root.setProperty("--hot", cfg.ground.hot);
+      }
 
       const canvas = document.getElementById("luminous");
       canvas.width = W2;
@@ -3013,59 +3073,66 @@
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
       const style = cfg.style || (cfg.theme === "alabaster" ? "alabaster" : "obsidian");
-      const defaultLight = style === "alabaster" || style === "riso" || (style === "contour" && cfg.theme === "alabaster");
-      const palName = cfg.palette && PALETTES[cfg.palette] ? cfg.palette : defaultLight ? "vermilion" : "crimson";
+      const defaultLight = style === "alabaster" || style === "riso" || style === "raster" || (style === "contour" && cfg.theme === "alabaster");
       const fallbackDark = cfg.theme !== "alabaster";
 
-      const norm = await rasterizeAndNormalizeSubject(cfg.subject.svg, fallbackDark);
-      const maskRgba = cfg.subject.refractMaskSvg
-        ? await rasterizeSvg(cfg.subject.refractMaskSvg, "#000000")
+      const prep = await prepareSubject(cfg.subject.svg, fallbackDark);
+      const { norm, tonalRichness } = prep;
+      const sanctuary = resolveSanctuary(cfg, norm.sourceIsDark);
+
+      const customTreatment = window.__VYO_TREATMENTS__ && typeof window.__VYO_TREATMENTS__[style] === "function"
+        ? window.__VYO_TREATMENTS__[style]
         : null;
 
-      const tonalRichness = measureTonalRichness(norm);
-      const shearMask = buildRefractMask(norm, maskRgba, cfg.subject.refractStrength);
-
-      const sanctuary = resolveSanctuary(cfg, norm.sourceIsDark);
-      const typo = layoutFramelessTypography(ctx, cfg, sanctuary);
-
+      let palName;
       let stats;
       let sliceCount = 0;
 
-      if (style === "optics") {
-        stats = renderOptics(ctx, norm, shearMask, cfg, sanctuary, typo, palName);
+      if (customTreatment) {
+        palName = cfg.palette || (style === "raster" ? "straw" : style === "collage" ? "prism" : "crimson");
+        stats = customTreatment(ctx, norm, cfg, sanctuary, palName, treatmentHelpers);
         sliceCount = stats.slices;
-      } else if (style === "riso") {
-        stats = renderRiso(ctx, norm, shearMask, cfg, sanctuary, typo, palName);
-        sliceCount = stats.slices;
-      } else if (style === "contour") {
-        stats = renderContour(ctx, norm, shearMask, cfg, sanctuary, typo, palName);
-        sliceCount = stats.slices;
-      } else if (style === "alabaster") {
-        const dayField = extractLightField(norm, cfg.strata);
-        const { gridRGB, slices } = refractFieldToGrid(dayField, norm.accent, cfg.strata, cfg.seed, shearMask, {
-          shearScale: 0.85,
-          dispScale: 0.70,
-          streakScale: 0.78,
-          streakMix: 0.32,
-          upperStreakMix: 0.14,
-          couplingAdaptive: true,
-          cyanPairedDisp: false,
-        });
-        sliceCount = slices.length;
-        stats = renderAlabasterMosaic(ctx, gridRGB, cfg, sanctuary, typo, palName);
       } else {
-        const hdrField = extractDarkField(norm, cfg.strata, palName);
-        const { gridRGB, gridAcc, slices } = refractFieldToGrid(hdrField, norm.accent, cfg.strata, cfg.seed, shearMask, {
-          shearScale: 1.0,
-          dispScale: 1.0,
-          streakScale: 1.0,
-          streakMix: 0.44,
-          upperStreakMix: 0.16,
-          couplingAdaptive: true,
-          cyanPairedDisp: true,
-        });
-        sliceCount = slices.length;
-        stats = renderObsidianMosaic(ctx, gridRGB, gridAcc, cfg, sanctuary, typo, palName);
+        palName = cfg.palette && PALETTES[cfg.palette] ? cfg.palette : defaultLight ? "vermilion" : "crimson";
+        const shearMask = await prepareShearMask(prep, cfg.subject.refractMaskSvg, cfg.subject.refractStrength);
+        const typo = layoutFramelessTypography(ctx, cfg, sanctuary);
+
+        if (style === "optics") {
+          stats = renderOptics(ctx, norm, shearMask, cfg, sanctuary, typo, palName);
+          sliceCount = stats.slices;
+        } else if (style === "riso") {
+          stats = renderRiso(ctx, norm, shearMask, cfg, sanctuary, typo, palName);
+          sliceCount = stats.slices;
+        } else if (style === "contour") {
+          stats = renderContour(ctx, norm, shearMask, cfg, sanctuary, typo, palName);
+          sliceCount = stats.slices;
+        } else if (style === "alabaster") {
+          const dayField = extractLightField(norm, cfg.strata);
+          const { gridRGB, slices } = refractFieldToGrid(dayField, norm.accent, cfg.strata, cfg.seed, shearMask, {
+            shearScale: 0.85,
+            dispScale: 0.70,
+            streakScale: 0.78,
+            streakMix: 0.32,
+            upperStreakMix: 0.14,
+            couplingAdaptive: true,
+            cyanPairedDisp: false,
+          });
+          sliceCount = slices.length;
+          stats = renderAlabasterMosaic(ctx, gridRGB, cfg, sanctuary, typo, palName);
+        } else {
+          const hdrField = extractDarkField(norm, cfg.strata, palName);
+          const { gridRGB, gridAcc, slices } = refractFieldToGrid(hdrField, norm.accent, cfg.strata, cfg.seed, shearMask, {
+            shearScale: 1.0,
+            dispScale: 1.0,
+            streakScale: 1.0,
+            streakMix: 0.44,
+            upperStreakMix: 0.16,
+            couplingAdaptive: true,
+            cyanPairedDisp: true,
+          });
+          sliceCount = slices.length;
+          stats = renderObsidianMosaic(ctx, gridRGB, gridAcc, cfg, sanctuary, typo, palName);
+        }
       }
 
       window.__vyoLuminousMetrics = {
@@ -3083,6 +3150,7 @@
       };
       window.__vyoLuminousDone = true;
       window.drawn = true;
+      return window.__vyoLuminousMetrics;
     } catch (e) {
       window.__vyoLuminousError = e && e.message ? e.message : String(e);
       window.__vyoLuminousDone = true;
@@ -3090,5 +3158,9 @@
     }
   }
 
-  boot();
+  window.__vyoRenderLuminous = renderLuminousPayload;
+
+  if (!window.__VYO_LUMINOUS_DEFER__) {
+    renderLuminousPayload(window.__VYO_LUMINOUS__);
+  }
 })();

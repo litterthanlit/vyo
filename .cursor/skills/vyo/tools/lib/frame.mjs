@@ -57,9 +57,21 @@ export const ROLES = {
   },
 };
 export const LUMINOUS_THEMES = ["obsidian", "alabaster"];
-export const LUMINOUS_STYLES = ["obsidian", "alabaster", "optics", "riso", "contour"];
-export const LUMINOUS_PALETTES = ["crimson", "pine", "abyss", "vermilion", "cobalt"];
-export const LUMINOUS_PALETTE_WORDS = { crimson: "crimson", pine: "amber", abyss: "cyan", vermilion: "vermilion", cobalt: "cobalt" };
+export const LUMINOUS_CORE_STYLES = ["obsidian", "alabaster", "optics", "riso", "contour"];
+export const LUMINOUS_OPT_IN_STYLES = ["raster", "collage"];
+export const LUMINOUS_STYLES = [...LUMINOUS_CORE_STYLES, ...LUMINOUS_OPT_IN_STYLES];
+export const LUMINOUS_CORE_PALETTES = ["crimson", "pine", "abyss", "vermilion", "cobalt"];
+export const LUMINOUS_OPT_IN_PALETTES = ["straw", "prism"];
+export const LUMINOUS_PALETTES = [...LUMINOUS_CORE_PALETTES, ...LUMINOUS_OPT_IN_PALETTES];
+export const LUMINOUS_PALETTE_WORDS = {
+  crimson: "crimson",
+  pine: "amber",
+  abyss: "cyan",
+  vermilion: "vermilion",
+  cobalt: "cobalt",
+  straw: "indigo",
+  prism: "prism",
+};
 export const FRAMES = Object.keys(ROLES);
 /** Frames that draw a record line instead of the swiss footer. */
 export const RECORD_FRAMES = ["loose", "signal"];

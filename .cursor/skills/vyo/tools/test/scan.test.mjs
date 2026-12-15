@@ -389,7 +389,24 @@ describe("show and draft", () => {
     assert.match(text, /components\/ui\/button\.tsx/);
     assert.match(text, /TOP CROSS-AREA IMPORTS/);
     assert.match(text, /area:app\/api -> area:lib\/recipes/);
+    assert.doesNotMatch(text, /LARGEST SOURCE FILES/);
     assert.match(showFacts(empty), /No code to draw/);
+
+    const nonWeb = {
+      ...empty,
+      empty: true,
+      files: {
+        "src/expire.c": { loc: 920, area: "area:src" },
+        "src/server.c": { loc: 6400, area: "area:src" },
+        "src/gen.c": { loc: 9000, area: "area:src", gen: 1 },
+      },
+      facts: [{ id: "area:src", kind: "area", name: "Source", loc: 7320, files: ["src/expire.c", "src/server.c"], meta: { leaf: true, fileCount: 2 } }],
+    };
+    const nonWebText = showFacts(nonWeb);
+    assert.match(nonWebText, /LARGEST SOURCE FILES \(top 2/);
+    assert.match(nonWebText, /src\/server\.c {2,}6400 LOC/);
+    assert.match(nonWebText, /src\/expire\.c {2,}920 LOC/);
+    assert.doesNotMatch(nonWebText, /src\/gen\.c/);
   });
 
   test("CLI show reads a facts file", () => {

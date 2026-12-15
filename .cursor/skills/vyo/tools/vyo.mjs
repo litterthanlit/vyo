@@ -16,14 +16,15 @@ import { coverSketchLines, coverSketchFindings, coverSketchImage } from "./lib/c
 import { COVER_LIMITS, coverWindow } from "./lib/cover-report.mjs";
 import { coverOf } from "./lib/cover-render.mjs";
 import { plateSketchLines, plateSketchImage } from "./lib/plate-render.mjs";
-import { luminousSketchText } from "./lib/luminous-render.mjs";
+import { luminousSketchText, resolveLuminousStyle } from "./lib/luminous-render.mjs";
 import { COVER_GROUNDS, COVER_LOOKS, COVER_CROPS, COVER_LAYOUTS, COVER_FINISHES, coverLegend } from "./lib/cover.mjs";
 import { PLATES, PLATE_NAMES } from "./lib/plates/index.mjs";
 import { SILHOUETTES, SILHOUETTE_NAMES } from "./lib/silhouettes.mjs";
 import { SHAPE_KEYS, GRID, ADVANCE, SHEET, FORMAT_NAMES } from "./lib/geometry.mjs";
 import { SHAPE_KINDS, SHAPE_ROOM } from "./lib/mask.mjs";
-import { buildPage, renderPage, renderLuminousSketch, GifFailure, PAPERS, floorFor, FLOOR_STEP, fieldSpace } from "./lib/render.mjs";
-import { ROLES, FRAMES, RECORD_FRAMES, LUMINOUS_THEMES, LUMINOUS_STYLES, LUMINOUS_PALETTES, LUMINOUS_PALETTE_WORDS, scaffoldPlaces } from "./lib/frame.mjs";
+import { buildPage, renderPage, renderLuminousSketch, renderLuminousBatch, withBrowser, GifFailure, PAPERS, floorFor, FLOOR_STEP, fieldSpace } from "./lib/render.mjs";
+import { paletteError, palettesForStyle } from "./lib/luminous/palettes.mjs";
+import { ROLES, FRAMES, RECORD_FRAMES, LUMINOUS_THEMES, LUMINOUS_STYLES, LUMINOUS_OPT_IN_STYLES, LUMINOUS_PALETTES, LUMINOUS_PALETTE_WORDS, scaffoldPlaces } from "./lib/frame.mjs";
 import { cornersLine } from "./lib/geometry.mjs";
 import { runChecks, CHECKS } from "./lib/check.mjs";
 import { NoBrowser } from "./lib/browser.mjs";
@@ -522,12 +523,13 @@ function composeLuminous(factsFile, opt, seed) {
   if (opt.palette !== undefined && !LUMINOUS_PALETTES.includes(opt.palette)) {
     throw new Usage(`--palette ${opt.palette} is not a luminous palette; use ${LUMINOUS_PALETTES.join(", ")}`);
   }
-  const style = opt.style ?? (opt.theme === "alabaster" ? "alabaster" : "obsidian");
-  const defaultLight = style === "alabaster" || style === "riso" || (style === "contour" && opt.theme === "alabaster");
-  const palette = opt.palette ?? (defaultLight ? "vermilion" : "crimson");
-  const isLight = style === "alabaster" || style === "riso" || (style === "contour" && (palette === "vermilion" || palette === "cobalt"));
-  const theme = opt.theme ?? (isLight ? "alabaster" : "obsidian");
+  const resolved = resolveLuminousStyle({ style: opt.style, palette: opt.palette, theme: opt.theme });
+  const { style, palette, isLight } = resolved;
+  const problem = paletteError(style, palette);
+  if (problem) throw new Usage(`--palette ${problem}`);
+  const theme = opt.theme ?? resolved.theme;
   const accentWord = LUMINOUS_PALETTE_WORDS[palette] ?? (isLight ? "vermilion" : "crimson");
+  const isOptIn = LUMINOUS_OPT_IN_STYLES.includes(style);
 
   const facts = readFacts(factsFile);
   const commit = opt.repo ? git(opt.repo, "%h") : undefined;
@@ -566,20 +568,28 @@ function composeLuminous(factsFile, opt, seed) {
   const around = (p) => aroundProduct(p.id);
   const width = Math.max(...parts.map((p) => p.id.length));
   const sanctuaryNote = isLight
-    ? "top-left sanctuary (x 0..540, y 0..252) stays calm for the frameless headline (or left-middle if drawing on dark ground)"
-    : "left-middle sanctuary (x 0..396, y 392..742) stays quiet for the frameless headline";
+    ? "top-left sanctuary (x 0..540, y 0..252) stays calm for the quiet typography (or set subject.sanctuary)"
+    : "left-middle sanctuary (x 0..396, y 392..742) stays quiet for the typography (or set subject.sanctuary)";
   const needsFactsFlag = path.dirname(path.resolve(out)) !== path.dirname(path.resolve(factsFile))
     || path.basename(factsFile) !== `${facts.repo.name}-facts.json`;
   const factsFlag = needsFactsFlag ? ` --facts ${factsFile}` : "";
+  const subjectLine = style === "raster"
+    ? `subject.svg: draw one tonally rich subject (viewBox="0 0 840 1190") with broad dark masses, sharp cutouts and internal gradients. Keep the silhouette legible across 93 strokes and reserve a clear pocket for copy.`
+    : style === "collage"
+      ? `subject.svg: draw bold, distinct tonal clusters on black (viewBox="0 0 840 1190") separated by deep negative space; the engine packs them into colorful cutout fragments.`
+      : `subject.svg: draw one evocative soft-lit visual metaphor (viewBox="0 0 840 1190") using <radialGradient>, <linearGradient>, <feGaussianBlur>, carved shadow valleys, and a red focal point. The palette prints it in ${accentWord}.`;
+  const microLine = isOptIn
+    ? `microType: omit or leave [] for ${style}. Choose a core style to print labels.`
+    : `microType: write 18 to 28 plain phrases ({ text, u, v, style: "core" | "part" | "whisper", source? }). Anchor them to the drawing. Cite supporting files by exact facts.files key.`;
   const lines = [
-    `Wrote ${out} (luminous ${style} style, ${palette} palette; ${theme} theme). Replace every value that starts with "…" to author your bespoke soft-lit poster.`,
+    `Wrote ${out} (luminous ${style} style, ${palette} palette; ${theme} theme). Replace every value that starts with "…" to author your bespoke poster.`,
     `parts (id, share of the code, scanned name). * marks a good accent candidate; - marks code around the product.`,
     ...parts.map((p) => `  ${around(p) ? "-" : share(p) >= 0.05 && share(p) <= 0.45 ? "*" : " "} ${p.id.padEnd(width)} ${pct(share(p)).padStart(4)}  ${p.name}${around(p) ? `  ${around(p)}` : ""}`),
-    `styles: ${LUMINOUS_STYLES.join(", ")}. palettes: ${LUMINOUS_PALETTES.join(", ")}. One soft-lit SVG renders natively in all 5 styles.`,
-    `subject.svg: draw one evocative soft-lit visual metaphor (viewBox="0 0 840 1190") using <radialGradient>, <linearGradient>, <feGaussianBlur>, carved shadow valleys, and a red focal point. The palette prints it in ${accentWord}.`,
+    `styles: ${LUMINOUS_STYLES.join(", ")}. palettes for ${style}: ${palettesForStyle(style).join(", ")}. One SVG renders natively across styles.`,
+    subjectLine,
     `sanctuary: ${sanctuaryNote}.`,
     `Trace a real input, decision and outcome in the code. Draw that action in one object. Keep type and labels outside the SVG.`,
-    `microType: write 18 to 28 plain phrases ({ text, u, v, style: "core" | "part" | "whisper", source? }). Anchor them to the drawing. Cite supporting files by exact facts.files key.`,
+    microLine,
     `Then: vyo sketch ${out}${factsFlag}, inspect the sketch PNG, act on every finding, then vyo render ${out}${factsFlag}.`,
   ];
   process.stdout.write(lines.join("\n") + "\n");
@@ -984,8 +994,7 @@ async function cmdSeries(argv) {
     const pngs = [];
     const mp4s = [];
     const pad = String(files.length).padStart(2, "0");
-    for (let i = 0; i < files.length; i++) {
-      const specFile = files[i];
+    const prepared = files.map((specFile, i) => {
       const spec = readJson(specFile, "poster spec");
       const facts = factsFor(specFile, spec, {});
       if ((spec.frame === "cover" || spec.frame === "plate") && !spec.series) spec.series = `${String(i + 1).padStart(2, "0")}/${pad}`;
@@ -995,11 +1004,38 @@ async function cmdSeries(argv) {
       fs.writeFileSync(tmpSpec, JSON.stringify(spec, null, 2));
       const tmpFacts = path.join(subDir, `${spec.product.repo}-facts.json`);
       fs.writeFileSync(tmpFacts, JSON.stringify(facts));
-      const { fails } = await poster(tmpSpec, { facts: tmpFacts }, subDir, { png: true, pdf: false, gif: !!opt.gif, paper: "fit" });
-      if (fails) return 1;
       const stem = outputStem(tmpSpec, spec);
-      pngs.push(path.join(subDir, `${stem}.png`));
-      if (opt.gif) mp4s.push(path.join(subDir, `${stem}.mp4`));
+      return { spec, facts, subDir, tmpSpec, tmpFacts, base: path.join(subDir, stem) };
+    });
+
+    const allLuminous = !opt.gif && prepared.every((p) => p.spec.frame === "luminous");
+    if (allLuminous) {
+      const presets = loadPresets();
+      for (const p of prepared) {
+        const specFails = report(runChecks("spec", { spec: p.spec, facts: p.facts, presets }));
+        if (specFails) return 1;
+      }
+      const pages = await renderLuminousBatch(
+        prepared.map((p) => ({ spec: p.spec, facts: p.facts, base: p.base })),
+        { png: true, pdf: false, paper: "fit" },
+      );
+      for (let i = 0; i < prepared.length; i++) {
+        const p = prepared[i];
+        const fails = report(runChecks("page", { spec: p.spec, facts: p.facts, presets, page: pages[i] }));
+        if (fails) return 1;
+        pngs.push(`${p.base}.png`);
+      }
+    } else {
+      const ok = await withBrowser(async (browser) => {
+        for (const p of prepared) {
+          const { fails } = await poster(p.tmpSpec, { facts: p.tmpFacts }, p.subDir, { png: true, pdf: false, gif: !!opt.gif, paper: "fit", browser });
+          if (fails) return false;
+          pngs.push(`${p.base}.png`);
+          if (opt.gif) mp4s.push(`${p.base}.mp4`);
+        }
+        return true;
+      });
+      if (!ok) return 1;
     }
     const base = path.resolve(opt.out.replace(/\.png$/i, ""));
     fs.mkdirSync(path.dirname(base), { recursive: true });

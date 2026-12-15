@@ -8,7 +8,8 @@ import { RINGS } from "./fields/shape-rings.mjs";
 import { SHAPE_KINDS, opKind, shapeMask } from "./mask.mjs";
 // Loads a traced shape's image for shapeMask, in Node.
 import "./png-mask.mjs";
-import { ROLES as FRAME_ROLES, FRAMES, RECORD_FRAMES, LUMINOUS_THEMES, LUMINOUS_STYLES, LUMINOUS_PALETTES, LUMINOUS_PALETTE_WORDS, frameOf, sizeRange, LIST } from "./frame.mjs";
+import { paletteError, resolveLuminousStyle } from "./luminous/palettes.mjs";
+import { ROLES as FRAME_ROLES, FRAMES, RECORD_FRAMES, LUMINOUS_THEMES, LUMINOUS_STYLES, LUMINOUS_OPT_IN_STYLES, LUMINOUS_PALETTES, LUMINOUS_PALETTE_WORDS, frameOf, sizeRange, LIST } from "./frame.mjs";
 import { SILHOUETTES, SILHOUETTE_NAMES } from "./silhouettes.mjs";
 import { COVER_GROUNDS, COVER_STRATA, COVER_LOOKS, COVER_CROPS, COVER_SOLID_KINDS, COVER_LAYOUTS, COVER_FINISHES, coverLegend } from "./cover.mjs";
 import { PLATES, PLATE_NAMES } from "./plates/index.mjs";
@@ -460,7 +461,8 @@ function checkSafeSvg(where, svg, err) {
   if (/https?:\/\//i.test(stripped)) err(`${where}: external http/https URLs are not allowed in SVG`);
 }
 
-function checkLuminous(f, r, err, copy) {
+function checkLuminous(f, r, err, copy, style) {
+  const optInStyle = LUMINOUS_OPT_IN_STYLES.includes(style);
   if (isPlaceholder(r.accent)) err(`${f}.accent: still the placeholder; write the id of the part the product is about (compose and vyo parts list the ids)`);
   else if (r.accent !== undefined) {
     const okId = (id) => isStr(id) && /^area:\S+$/.test(id);
@@ -504,6 +506,12 @@ function checkLuminous(f, r, err, copy) {
   }
 
   const [mLo, mHi] = LIMITS.microType;
+  if (optInStyle) {
+    if (r.microType !== undefined && !(Array.isArray(r.microType) && !r.microType.length)) {
+      err(`${f}.microType: ${style} does not print labels. Omit microType, use [], or choose a core style to keep the labels.`);
+    }
+    return;
+  }
   if (!Array.isArray(r.microType)) err(`${f}.microType: a list of ${mLo} to ${mHi} entries { text, u, v, style? }`);
   else if (r.microType.some((m) => isObj(m) && isPlaceholder(m.text))) {
     err(`${f}.microType: still has placeholder entries; write ${mLo} to ${mHi} plain-language phrases anchored at { text, u, v, style }`);
@@ -573,7 +581,7 @@ function checkText(f, t, err, copy, frame, placed) {
   if (t.align !== undefined && !["left", "right", "center"].includes(t.align)) err(`${f}.align: left, right or center`);
 }
 
-function checkFigure(fig, err, copy, frame) {
+function checkFigure(fig, err, copy, frame, style) {
   if (!isObj(fig)) return err("figure: must be { fits, regions, texts }");
   unknownKeys(fig, KEYS.figure, "figure.", err);
   if (frame === "plate" || frame === "luminous") {
@@ -608,7 +616,7 @@ function checkFigure(fig, err, copy, frame) {
         checkPlate(f, r, err, copy);
       } else if (r.kind === "luminous") {
         if (frame !== "luminous") err(`${f}.kind: a luminous region draws only in the luminous frame; set frame to luminous`);
-        checkLuminous(f, r, err, copy);
+        checkLuminous(f, r, err, copy, style);
       } else checkField(f, r, err, copy, frame);
       for (const [k, list] of [["words", r.words], ["lines", r.lines]]) if (Array.isArray(list) && !list.some(isPlaceholder)) list.forEach((w, j) => isStr(w) && copy.push([`${f}.${k}[${j}]`, w]));
     });
@@ -628,7 +636,9 @@ function checkFigure(fig, err, copy, frame) {
     err("figure.regions: the signal frame draws a field or a fill; add one, or set frame to swiss");
   }
 
-  if (!Array.isArray(fig.texts) || fig.texts.length < 1 || fig.texts.length > LIMITS.texts) return err(`figure.texts: 1 to ${LIMITS.texts} texts`);
+  const optInLuminous = frame === "luminous" && LUMINOUS_OPT_IN_STYLES.includes(style);
+  const minTexts = optInLuminous ? 0 : 1;
+  if (!Array.isArray(fig.texts) || fig.texts.length < minTexts || fig.texts.length > LIMITS.texts) return err(`figure.texts: ${minTexts} to ${LIMITS.texts} texts`);
   const placed = RECORD_FRAMES.includes(frame) && Array.isArray(fig.regions) && fig.regions.some((r) => isObj(r) && r.kind === "field" && r.field === "shape");
   fig.texts.forEach((t, i) => {
     const f = `figure.texts[${i}]`;
@@ -641,8 +651,9 @@ function checkFigure(fig, err, copy, frame) {
     checkText(f, t, err, copy, frame, placed && t.role !== "mark");
   });
   for (const [role, { count: [lo, hi] }] of Object.entries(FRAME_ROLES[frame])) {
+    const minRole = optInLuminous && role === "legend" ? 0 : lo;
     const n = fig.texts.filter((t) => isObj(t) && t.role === role).length;
-    if (n < lo || n > hi) err(`figure.texts: ${n} ${role}s; use ${lo === hi ? `exactly ${lo}` : `${lo} to ${hi}`}`);
+    if (n < minRole || n > hi) err(`figure.texts: ${n} ${role}s; use ${minRole === hi ? `exactly ${minRole}` : `${minRole} to ${hi}`}`);
   }
 }
 
@@ -721,6 +732,10 @@ export function validateSpec(spec) {
     if (spec.hot !== undefined) err("hot: a luminous poster highlights its accent through the soft-lit subject and draws no hot word; remove hot");
     if (spec.style !== undefined && !LUMINOUS_STYLES.includes(spec.style)) err(`style: "${spec.style}" is not a luminous style; use ${LUMINOUS_STYLES.join(", ")}`);
     if (spec.palette !== undefined && !LUMINOUS_PALETTES.includes(spec.palette)) err(`palette: "${spec.palette}" is not a luminous palette; use ${LUMINOUS_PALETTES.join(", ")}`);
+    else if (spec.palette !== undefined) {
+      const problem = paletteError(resolveLuminousStyle(spec).style, spec.palette);
+      if (problem) err(`palette: ${problem}`);
+    }
     if (spec.theme !== undefined && !LUMINOUS_THEMES.includes(spec.theme)) err(`theme: "${spec.theme}" is not a luminous theme; use ${LUMINOUS_THEMES.join(" or ")}`);
     else if (spec.theme === undefined && spec.style === undefined) err(`theme: "${spec.theme}" is not a luminous theme; use ${LUMINOUS_THEMES.join(" or ")}`);
   } else {
@@ -739,7 +754,7 @@ export function validateSpec(spec) {
   };
   field("headline", spec.headline, LIMITS.headline);
   const before = errors.length;
-  checkFigure(spec.figure, err, copy, frame);
+  checkFigure(spec.figure, err, copy, frame, spec.style);
   const figureOk = errors.length === before;
 
   // A field's part names come from facts.json, so its hot word, if any, is checked on the page. A plate or luminous takes none.
@@ -1009,12 +1024,18 @@ export function plateScaffold(facts, { plate = "topo", commit, date, accent, spl
  * @param {{ commit?: string, date: string, accent?: string | string[], theme?: "obsidian" | "alabaster", style?: string, palette?: string, parts?: { id: string, name: string }[], split?: string[], seed?: number }} o
  */
 export function luminousScaffold(facts, { commit, date, accent, theme, style, palette, parts = [], split, seed } = {}) {
-  const effStyle = LUMINOUS_STYLES.includes(style) ? style : theme === "alabaster" ? "alabaster" : "obsidian";
-  const defaultLight = effStyle === "alabaster" || effStyle === "riso" || (effStyle === "contour" && theme === "alabaster");
-  const effPalette = LUMINOUS_PALETTES.includes(palette) ? palette : defaultLight ? "vermilion" : "crimson";
-  const isLight = effStyle === "alabaster" || effStyle === "riso" || (effStyle === "contour" && (effPalette === "vermilion" || effPalette === "cobalt"));
+  const { style: effStyle, palette: effPalette, isLight } = resolveLuminousStyle({ style, palette, theme });
   const effTheme = LUMINOUS_THEMES.includes(theme) ? theme : isLight ? "alabaster" : "obsidian";
   const accentWord = LUMINOUS_PALETTE_WORDS[effPalette] ?? (isLight ? "vermilion" : "crimson");
+  const isOptIn = LUMINOUS_OPT_IN_STYLES.includes(effStyle);
+  const svgHint = effStyle === "raster"
+    ? `self-contained continuous-tone <svg viewBox="0 0 840 1190"> with soft chiaroscuro gradients on a clean ground; dark values become thick vertical ${accentWord} strokes and pale areas stay open straw`
+    : effStyle === "collage"
+      ? `self-contained bold <svg viewBox="0 0 840 1190"> on a black ground with distinct tonal clusters separated by dramatic negative space; the engine packs them into colorful cutout fragments`
+      : `self-contained soft-lit <svg viewBox="0 0 840 1190"> with radialGradient/linearGradient, feGaussianBlur, carved shadow valleys, and one red focal point that prints in ${accentWord}`;
+  const legendHint = isOptIn
+    ? `one short plain sentence explaining what happens in the drawing, at most ${FRAME_ROLES.luminous.legend.max} characters`
+    : `${accentWord} marks <the accent's plain name>; one short plain line, at most ${FRAME_ROLES.luminous.legend.max} characters`;
   return {
     version: 3,
     frame: "luminous",
@@ -1034,20 +1055,22 @@ export function luminousScaffold(facts, { commit, date, accent, theme, style, pa
           ...(seed !== undefined ? { seed } : {}),
           subject: {
             concept: hold("one plain sentence describing the bespoke visual metaphor you are drawing for this product"),
-            svg: hold(`self-contained soft-lit <svg viewBox="0 0 840 1190"> with radialGradient/linearGradient, feGaussianBlur, carved shadow valleys, and one red focal point that prints in ${accentWord}`),
+            svg: hold(svgHint),
           },
-          microType: [
-            { text: hold("plain phrase for the glowing accent heart"), u: 0.64, v: 0.32, style: "core" },
-            { text: hold("plain phrase for a major zone of the metaphor"), u: 0.72, v: 0.56, style: "part" },
-            { text: hold("short quiet whisper beside the lit edge"), u: 0.48, v: 0.74, style: "whisper" },
-          ],
+          microType: isOptIn
+            ? []
+            : [
+                { text: hold("plain phrase for the glowing accent heart"), u: 0.64, v: 0.32, style: "core" },
+                { text: hold("plain phrase for a major zone of the metaphor"), u: 0.72, v: 0.56, style: "part" },
+                { text: hold("short quiet whisper beside the lit edge"), u: 0.48, v: 0.74, style: "whisper" },
+              ],
         },
       ],
       texts: [
         {
           role: "legend",
           id: "legend",
-          text: hold(`${accentWord} marks <the accent's plain name>; one short plain line, at most ${FRAME_ROLES.luminous.legend.max} characters`),
+          text: hold(legendHint),
         },
       ],
     },
