@@ -65,7 +65,7 @@ export function showFacts(facts) {
   const hidden = hiddenCodeHint(facts);
   if (hidden) out.push("", hidden);
   if (facts.empty) out.push("", totalLoc
-    ? "No application features detected. You can still draw the project by code size."
+    ? "No screens, endpoints, tables, services, AI or jobs were found. You can still draw the project by code size."
     : "No code to draw. Use a fill preset with vyo compose --from <preset>.");
 
   const grouped = (list, kind, render) => {

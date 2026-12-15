@@ -347,6 +347,8 @@ function cmdShapes(argv) {
 function composeCover(factsFile, opt) {
   for (const k of ["from", "style", "palette", "theme", "seed", "plate"]) if (opt[k] !== undefined) throw new Usage(`--${k} has no place on a cover; ${k === "theme" ? `set ground in the spec (${Object.keys(COVER_GROUNDS).join(", ")})` : `leave out --${k}`}`);
   if (opt.field !== undefined && opt.field !== "shape") throw new Usage("a cover draws a shape; leave out --field");
+  if (opt.repo && (!fs.existsSync(opt.repo) || !fs.statSync(opt.repo).isDirectory())) throw new Failure(`--repo ${opt.repo} is not a directory`);
+
   const look = opt.look ?? "living";
   if (!COVER_LOOKS.includes(look)) throw new Usage(`--look ${look} is not a cover look; use ${COVER_LOOKS.join(", ")}`);
   const ground = opt.ground ?? (look === "xerox" ? "paper" : look === "spin" ? "acid" : "navy");
@@ -396,7 +398,7 @@ function composeCover(factsFile, opt) {
     }
   })();
   const logFile = opt["shapes-log"] ?? path.join(path.dirname(path.resolve(out)), "recent-shapes.json");
-  const readme = opt.repo ? fs.readdirSync(opt.repo).find((f) => /^readme/i.test(f)) : undefined;
+  const readme = opt.repo ? fs.readdirSync(opt.repo).find((f) => /^readme/i.test(f) && fs.statSync(path.join(opt.repo, f)).isFile()) : undefined;
   const text = readme ? fs.readFileSync(path.join(opt.repo, readme), "utf8").slice(0, 6000) : "";
   const hashKey = parseInt(String(facts.hash).slice(0, 8), 16) || 0;
   const pick = SILHOUETTES[earlier] ? { name: earlier, matched: null } : pickSilhouette(SILHOUETTES, text, readRecent(logFile).shapes, hashKey);
@@ -653,6 +655,7 @@ function cmdCompose(argv) {
   let commit;
   let date;
   if (opt.repo) {
+    if (!fs.existsSync(opt.repo) || !fs.statSync(opt.repo).isDirectory()) throw new Failure(`--repo ${opt.repo} is not a directory`);
     commit = git(opt.repo, "%h");
     date = git(opt.repo, "%cs");
     if (!commit) warn(`${opt.repo} has no git history; the ${RECORD_FRAMES.includes(frame) ? "record line" : "footer"} will show no commit`);
@@ -734,7 +737,7 @@ function coverSketch(file, spec, opt, print) {
         : `✗ record: product has no ${p.commit === undefined ? "commit" : "date"}, which compose wrote; run git -C <repo> log -1 --format=%h and --format=%cs and set them as "commit" and "date" in product\n`,
     );
   }
-  const drawable =!errors.some((e) => /^(version|frame|product|ground|figure\.regions(\[0\])?(:|\.(kind|field|shape|strata|solid|turn|split|accent))|figure\.texts(:|\[\d+\]\.role))/.test(e) && !/\.names\[/.test(e));
+  const drawable = !errors.some((e) => /^(version|frame|product|ground|figure:|figure\.regions(\[0\])?(:|\.(kind|field|shape|strata|solid|turn|split|accent))|figure\.texts(:|\[\d+\]\.role))/.test(e) && !/\.names\[/.test(e));
   for (const e of errors) print(`✗ spec: ${e}\n`);
   if (!drawable) {
     print("Fix the ✗ spec lines above, then sketch again: the cover cannot be drawn until its shape, ground and parts are valid.\n");
@@ -903,7 +906,9 @@ async function cmdSketch(argv) {
   }
   // Placeholder words and copy rules wait for render; the sketch needs the geometry, the texts and the notes count.
   // A drawn shape is geometry too, so its placeholder blocks the sketch.
-  const blocking = validateSpec(spec).filter((e) => /^(figure\.(regions|texts)|figure:|notes:|version|product)/.test(e) && (/\.shape/.test(e) || !/still the placeholder|: (jargon|a file path|a "01|a middle dot)/.test(e)));
+  const blocking = validateSpec(spec).filter(
+    (e) => /^(spec:|frame:|theme:|figure\.(regions|texts)|figure:|notes:|notBuilt:|version|product|headline: missing)/.test(e) && (/\.shape/.test(e) || !/still the placeholder|: (jargon|a file path|a "01|a middle dot|a typed )/.test(e)),
+  );
   if (blocking.length) {
     for (const e of blocking) fail(`spec: ${e}`);
     return 1;
@@ -969,10 +974,10 @@ async function cmdRender(argv) {
   const { fails, base } = await poster(pos[0], opt, outDir, { png: !opt["no-png"], pdf: !opt["no-pdf"], gif: !!opt.gif, paper: opt.paper });
   const code = fails ? 1 : 0;
   const made = base ? [".html", ...(opt["no-png"] ? [] : [".png", "-thumb.png"]), ...(opt["no-pdf"] ? [] : [".pdf"]), ...(opt.gif ? [".gif", ".mp4"] : [])]
-    .map((suffix) => base + suffix) : [];
+    .map((suffix) => base + suffix).filter(fs.existsSync) : [];
   if (made.length) process.stdout.write(`${code ? "Wrote, with failures" : "Wrote"}: ${made.join(", ")}\n`);
   if (!code) process.stdout.write("PASS\n");
-  else err(`POSTER NOT FINISHED: fix the ${fails} ✗ line${fails === 1 ? "" : "s"} above, then run vyo render again. Any files written above are a failed draft, not the result.`);
+  else err(`POSTER NOT FINISHED: fix the ${fails} ✗ line${fails === 1 ? "" : "s"} above, then run vyo render again.${made.length ? " Any files written above are a failed draft, not the result." : ""}`);
   return code;
 }
 
