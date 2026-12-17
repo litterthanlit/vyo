@@ -557,6 +557,10 @@ test("animated Collage loops deterministically with a stationary caption", async
     const spec = filledLuminousSpec({ style: "collage" });
     spec.figure.regions[0].microType = [];
     spec.motion.effect = effect;
+    if (effect === "flight") {
+      // Include a lower-left red shape to confirm frame 0 has no highlight pop against the loop end.
+      spec.figure.regions[0].subject.svg = spec.figure.regions[0].subject.svg.replace("</svg>", '<rect x="60" y="700" width="120" height="120" fill="#ff2020"/></svg>');
+    }
     const page = await browser.newPage({ reducedMotion: "reduce" });
     await page.setContent(buildPage(spec, recipe));
     await page.waitForFunction(() => window.__vyoLuminousDone);
@@ -568,15 +572,59 @@ test("animated Collage loops deterministically with a stationary caption", async
       window.collageFrame(0.45);
       const moved = start !== canvas.toDataURL();
       const next = footer();
+      // Test just before wrap so phase % 1 exercises the actual end-of-loop return branch.
+      window.collageFrame(1 - 1e-12);
+      const endMatches = start === canvas.toDataURL();
       window.collageFrame(1);
-      return { moved, fixed: caption.every((v, i) => v === next[i]), loop: start === canvas.toDataURL() };
+      return { moved, fixed: caption.every((v, i) => v === next[i]), loop: endMatches && start === canvas.toDataURL() };
     });
     assert.deepEqual(result, { moved: true, fixed: true, loop: true }, effect);
     await page.close();
   }
 });
 
-test("bare compose starts an agent-authored animated Collage", t => {
+test("animated Collage keeps a max-length legend and its accent bar below the animation clip", async t => {
+  const { launchChromium } = await import("../lib/browser.mjs");
+  const browser = await launchChromium();
+  t.after(() => browser.close());
+  const spec = filledLuminousSpec({ style: "collage" });
+  spec.figure.regions[0].microType = [];
+  spec.figure.texts[0].text = "Background workers watch incoming requests, match each address against registered routes, and hand finished responses back to the browser.";
+  assert.deepEqual(validateSpec(spec), []);
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  await page.setContent(buildPage(spec, recipe));
+  await page.waitForFunction(() => window.__vyoLuminousDone);
+  const redPx = await page.evaluate(() => {
+    window.collageFrame(0.45);
+    const canvas = document.querySelector("#luminous");
+    const ctx = canvas.getContext("2d");
+    const data = ctx.getImageData(1050, 1800, 80, 340).data;
+    let count = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i] > 220 && data[i + 1] < 100 && data[i + 2] < 80) count++;
+    }
+    return count;
+  });
+  assert.ok(redPx >= 200, `expected intact red legend rule below y=900, found ${redPx} red pixels`);
+  await page.close();
+});
+
+test("animated Collage exports MP4 and GIF via renderPage --gif", async t => {
+  const ff = spawnSync("ffmpeg", ["-version"], { encoding: "utf8" });
+  if (ff.error || ff.status !== 0) return t.skip("ffmpeg not available");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vyo-collage-gif-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const spec = filledLuminousSpec({ style: "collage" });
+  spec.figure.regions[0].microType = [];
+  spec.motion = { kind: "collage", effect: "flight", seconds: 4 };
+  const base = path.join(dir, "loop");
+  const report = await renderPage({ html: buildPage(spec, recipe), base, png: false, pdf: false, gif: true, motion: spec.motion });
+  assert.deepEqual(report.loop, { frames: 120, fps: 30 });
+  assert.ok(fs.statSync(`${base}.mp4`).size > 1024, "MP4 written");
+  assert.ok(fs.statSync(`${base}.gif`).size > 1024, "GIF written");
+});
+
+test("bare compose starts an agent-authored animated Collage and routes flags cleanly", t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vyo-lead-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const facts = path.join(dir, "recipe-facts.json");
@@ -589,6 +637,44 @@ test("bare compose starts an agent-authored animated Collage", t => {
   assert.equal(spec.style, "collage");
   assert.equal(spec.palette, "prism");
   assert.deepEqual(spec.motion, { kind: "collage", effect: "flight", seconds: 8 });
+
+  // --accent and --split keep the default animated Collage frame rather than falling back to loose.
+  const accentOut = path.join(dir, "accent.json");
+  const accented = vyo("compose", facts, "--accent", "area:lib/plan", "--split", "area:lib/plan", "--out", accentOut);
+  assert.equal(accented.status, 0, accented.stderr);
+  const accentSpec = JSON.parse(fs.readFileSync(accentOut, "utf8"));
+  assert.equal(accentSpec.frame, "luminous");
+  assert.equal(accentSpec.style, "collage");
+  assert.equal(accentSpec.figure.regions[0].accent, "area:lib/plan");
+  assert.deepEqual(accentSpec.figure.regions[0].split, ["area:lib/plan"]);
+  assert.deepEqual(accentSpec.motion, { kind: "collage", effect: "flight", seconds: 8 });
+
+  // Cover/plate flags keep their frame guidance instead of misrouting into luminous.
+  const look = vyo("compose", facts, "--look", "xerox", "--out", path.join(dir, "look.json"));
+  assert.equal(look.status, 2);
+  assert.match(look.stderr, /--look is for --frame cover or --frame plate/);
+
+  // Malformed motion stops vyo sketch before printing motion text or launching Chromium.
+  const badSpec = filledLuminousSpec({ style: "collage" });
+  badSpec.figure.regions[0].microType = [];
+  badSpec.motion = "flight";
+  const badPath = path.join(dir, "bad-motion.json");
+  fs.writeFileSync(badPath, JSON.stringify(badSpec));
+  const badSketch = vyo("sketch", badPath, "--facts", facts);
+  assert.equal(badSketch.status, 1);
+  assert.match(badSketch.stdout, /✗ spec: motion:/);
+  assert.doesNotMatch(badSketch.stdout, /undefined/);
+
+  // Static Collage rendered with --gif points to Collage motion rather than { kind, frames, fps }.
+  const staticSpec = filledLuminousSpec({ style: "collage" });
+  staticSpec.figure.regions[0].microType = [];
+  delete staticSpec.motion;
+  const staticPath = path.join(dir, "static-collage.json");
+  fs.writeFileSync(staticPath, JSON.stringify(staticSpec));
+  const noGif = vyo("render", staticPath, "--facts", facts, "--gif", "--no-png", "--no-pdf");
+  assert.equal(noGif.status, 1);
+  assert.match(noGif.stderr, /kind: 'collage'/);
+
   fs.writeFileSync(facts, JSON.stringify(emptyScan));
   const empty = vyo("compose", facts, "--out", path.join(dir, "empty.json"));
   assert.equal(empty.status, 1);

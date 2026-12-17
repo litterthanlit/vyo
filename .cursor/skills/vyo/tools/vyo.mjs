@@ -639,7 +639,7 @@ function cmdCompose(argv) {
     seed = Number(opt.seed);
   }
   if (preset && opt.style !== undefined) throw new Usage("--style requires a shape field, so leave out --from");
-  const luminous = opt.style === "collage" || (!preset && !opt.field && !opt.style && !opt.theme && !opt.split && !opt.accent && !opt.palette && !opt["shapes-log"]);
+  const luminous = opt.style === "collage" || (!preset && !opt.field && !opt.style && !opt.theme && !opt.palette && !opt["shapes-log"] && !opt.look && !opt.ground && !opt.layout && !opt.finish && !opt.format && !opt.crop);
   const frame = opt.frame ?? (opt.plate !== undefined ? "plate" : luminous ? "luminous" : preset?.frame ?? "loose");
   if (!FRAMES.includes(frame)) throw new Usage(`--frame ${frame} is not a frame; use ${FRAMES.join(" or ")}`);
   if (frame === "luminous") return composeLuminous(pos[0], opt, seed);
@@ -817,7 +817,7 @@ async function luminousSketch(file, spec, opt, print) {
   for (const e of errors) print(`✗ spec: ${e}\n`);
 
   const region = spec?.figure?.regions?.find((r) => r && r.kind === "luminous");
-  const structBad = errors.some((e) => /^(version|frame|theme|style|palette|product\.repo|figure(:|\.regions(\[0\])?(:|\.kind)))/.test(e));
+  const structBad = errors.some((e) => /^(version|frame|theme|style|palette|motion\b|product\.repo|figure(:|\.regions(\[0\])?(:|\.kind)))/.test(e));
   if (structBad || !region) {
     print("Fix the ✗ spec lines above, then sketch again.\n");
     return 1;
@@ -953,7 +953,13 @@ async function poster(specFile, opt, outDir, files) {
   const input = { spec, facts, presets: loadPresets() };
   const specFails = report(runChecks("spec", input));
   if (specFails) return { fails: specFails };
-  if (files.gif && !spec.motion) throw new Failure("render --gif needs motion on the spec: { kind, frames, fps }");
+  if (files.gif && !spec.motion) {
+    throw new Failure(
+      spec.frame === "luminous"
+        ? "render --gif needs motion on the spec: { kind: 'collage', effect: 'flight', seconds: 8 } (Collage only)"
+        : "render --gif needs motion on the spec: { kind, frames, fps }",
+    );
+  }
   const base = path.join(outDir, outputStem(specFile, spec));
   let html;
   try {

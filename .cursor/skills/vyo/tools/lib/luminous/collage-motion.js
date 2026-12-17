@@ -135,11 +135,11 @@
 
   function caption(ctx, cfg, pal) {
     const wrap = window.__VYO_SERIF__.wrapSerifBalanced;
-    function fit(text, font, max, min, width, count) {
+    function fit(text, font, max, min, width, count, ok = () => true) {
       for (let size = max; size >= min; size--) {
         ctx.font = font(size);
         const lines = wrap(ctx, text, width);
-        if (lines.length <= count && lines.every(l => ctx.measureText(l).width <= width)) {
+        if (lines.length <= count && lines.every(l => ctx.measureText(l).width <= width) && ok(lines, size)) {
           return { lines, size };
         }
       }
@@ -152,7 +152,8 @@
     const headline = fit(cfg.headline, s => '600 ' + s + 'px "Inter Display"', 22, 16, 728, 2);
     headline.lines.forEach((line, i) => ctx.fillText(line, 55, 1112 + i * 27));
     if (cfg.legend) {
-      const body = fit(cfg.legend, serif, 23, 15, 258, 7);
+      const topOf = (lines, size) => 1070 - (lines.length - 1) * Math.round(size * 1.18) - 34;
+      const body = fit(cfg.legend, serif, 23, 15, 258, 7, (lines, size) => topOf(lines, size) >= ART_HEIGHT + 8);
       const leading = Math.round(body.size * 1.18);
       const start = 1070 - (body.lines.length - 1) * leading;
       ctx.fillStyle = "#ff4026";
@@ -189,7 +190,7 @@
           x -= trail * 193;
           y += trail * 113;
         }
-        if (hot) light = Math.exp(-(((along - 1.25 + t * 1.25) / 0.16) ** 2));
+        if (hot) light = Math.min(1, t * 8) * Math.exp(-(((along - 1.25 + t * 1.25) / 0.16) ** 2));
       } else if (effect === "dissolve") {
         const start = 1 + (1 - y / ART_HEIGHT) * 2.65 + delay * 0.54;
         const d = ease((t - start) / 1.1);
