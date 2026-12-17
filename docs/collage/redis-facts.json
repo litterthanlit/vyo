@@ -1,0 +1,3116 @@
+{
+ "empty": false,
+ "excluded": {
+  "by": {
+   "test/": {
+    "files": 184,
+    "lines": 27967
+   },
+   "tests/": {
+    "files": 91,
+    "lines": 18952
+   }
+  },
+  "files": 275,
+  "lines": 46919
+ },
+ "facts": [
+  {
+   "files": [],
+   "id": "area:.",
+   "kind": "area",
+   "loc": 327536,
+   "meta": {
+    "fileCount": 659,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Redis"
+  },
+  {
+   "files": [],
+   "id": "area:deps",
+   "kind": "area",
+   "loc": 123076,
+   "meta": {
+    "fileCount": 399,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Deps"
+  },
+  {
+   "files": [],
+   "id": "area:deps/croaring",
+   "kind": "area",
+   "loc": 29503,
+   "meta": {
+    "fileCount": 51,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Croaring"
+  },
+  {
+   "files": [],
+   "id": "area:deps/croaring/include",
+   "kind": "area",
+   "loc": 10030,
+   "meta": {
+    "fileCount": 28,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Include"
+  },
+  {
+   "files": [],
+   "id": "area:deps/croaring/src",
+   "kind": "area",
+   "loc": 19473,
+   "meta": {
+    "fileCount": 23,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Main app"
+  },
+  {
+   "files": [],
+   "id": "area:deps/fpconv",
+   "kind": "area",
+   "loc": 456,
+   "meta": {
+    "fileCount": 3,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Fpconv"
+  },
+  {
+   "files": [],
+   "id": "area:deps/hdr_histogram",
+   "kind": "area",
+   "loc": 511,
+   "meta": {
+    "fileCount": 2,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Hdr histogram"
+  },
+  {
+   "files": [],
+   "id": "area:deps/hiredis",
+   "kind": "area",
+   "loc": 12033,
+   "meta": {
+    "fileCount": 54,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Hiredis"
+  },
+  {
+   "files": [],
+   "id": "area:deps/hiredis/adapters",
+   "kind": "area",
+   "loc": 1487,
+   "meta": {
+    "fileCount": 12,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Adapters"
+  },
+  {
+   "files": [],
+   "id": "area:deps/hiredis/examples",
+   "kind": "area",
+   "loc": 1118,
+   "meta": {
+    "fileCount": 17,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Examples"
+  },
+  {
+   "files": [],
+   "id": "area:deps/jemalloc",
+   "kind": "area",
+   "loc": 46868,
+   "meta": {
+    "fileCount": 192,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Jemalloc"
+  },
+  {
+   "files": [],
+   "id": "area:deps/jemalloc/include",
+   "kind": "area",
+   "loc": 17550,
+   "meta": {
+    "fileCount": 122,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Include"
+  },
+  {
+   "files": [],
+   "id": "area:deps/jemalloc/msvc",
+   "kind": "area",
+   "loc": 97,
+   "meta": {
+    "fileCount": 3,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Msvc"
+  },
+  {
+   "files": [],
+   "id": "area:deps/jemalloc/scripts",
+   "kind": "area",
+   "loc": 355,
+   "meta": {
+    "fileCount": 2,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Helper scripts"
+  },
+  {
+   "files": [],
+   "id": "area:deps/jemalloc/src",
+   "kind": "area",
+   "loc": 28866,
+   "meta": {
+    "fileCount": 65,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Main app"
+  },
+  {
+   "files": [],
+   "id": "area:deps/linenoise",
+   "kind": "area",
+   "loc": 1508,
+   "meta": {
+    "fileCount": 3,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Linenoise"
+  },
+  {
+   "files": [],
+   "id": "area:deps/lua",
+   "kind": "area",
+   "loc": 17507,
+   "meta": {
+    "fileCount": 68,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Lua"
+  },
+  {
+   "files": [],
+   "id": "area:deps/lua/etc",
+   "kind": "area",
+   "loc": 155,
+   "meta": {
+    "fileCount": 5,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Etc"
+  },
+  {
+   "files": [],
+   "id": "area:deps/lua/src",
+   "kind": "area",
+   "loc": 17352,
+   "meta": {
+    "fileCount": 63,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Main app"
+  },
+  {
+   "files": [],
+   "id": "area:deps/tre",
+   "kind": "area",
+   "loc": 7801,
+   "meta": {
+    "fileCount": 24,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Tre"
+  },
+  {
+   "files": [],
+   "id": "area:deps/tre/lib",
+   "kind": "area",
+   "loc": 7470,
+   "meta": {
+    "fileCount": 21,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Inner workings"
+  },
+  {
+   "files": [],
+   "id": "area:deps/tre/local_includes",
+   "kind": "area",
+   "loc": 331,
+   "meta": {
+    "fileCount": 3,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Local includes"
+  },
+  {
+   "files": [],
+   "id": "area:deps/xxhash",
+   "kind": "area",
+   "loc": 6889,
+   "meta": {
+    "fileCount": 2,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Xxhash"
+  },
+  {
+   "files": [],
+   "id": "area:modules",
+   "kind": "area",
+   "loc": 8143,
+   "meta": {
+    "fileCount": 15,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Features"
+  },
+  {
+   "files": [],
+   "id": "area:modules/vector-sets",
+   "kind": "area",
+   "loc": 8143,
+   "meta": {
+    "fileCount": 15,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Vector sets"
+  },
+  {
+   "files": [],
+   "id": "area:modules/vector-sets/examples",
+   "kind": "area",
+   "loc": 298,
+   "meta": {
+    "fileCount": 4,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Examples"
+  },
+  {
+   "files": [],
+   "id": "area:src",
+   "kind": "area",
+   "loc": 193681,
+   "meta": {
+    "fileCount": 227,
+    "leaf": true,
+    "package": "."
+   },
+   "name": "Main app"
+  },
+  {
+   "files": [],
+   "id": "area:src/modules",
+   "kind": "area",
+   "loc": 1416,
+   "meta": {
+    "fileCount": 8,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Features"
+  },
+  {
+   "files": [],
+   "id": "area:tools",
+   "kind": "area",
+   "loc": 714,
+   "meta": {
+    "fileCount": 2,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Helper scripts"
+  },
+  {
+   "files": [],
+   "id": "area:utils",
+   "kind": "area",
+   "loc": 1922,
+   "meta": {
+    "fileCount": 16,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Helpers"
+  },
+  {
+   "files": [],
+   "id": "area:utils/hyperloglog",
+   "kind": "area",
+   "loc": 115,
+   "meta": {
+    "fileCount": 2,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Hyperloglog"
+  },
+  {
+   "files": [],
+   "id": "area:utils/lru",
+   "kind": "area",
+   "loc": 330,
+   "meta": {
+    "fileCount": 2,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Lru"
+  },
+  {
+   "files": [
+    "modules/vector-sets/examples/cli-tool/cli.py",
+    "modules/vector-sets/examples/glove-100/insert.py",
+    "modules/vector-sets/examples/glove-100/recall.py",
+    "modules/vector-sets/examples/movies/insert.py",
+    "modules/vector-sets/test.py",
+    "utils/req-res-log-validator.py"
+   ],
+   "id": "service:fast-cache",
+   "kind": "service",
+   "meta": {
+    "vendor": [
+     "redis"
+    ]
+   },
+   "name": "Fast cache"
+  }
+ ],
+ "files": {
+  "deps/croaring/include/roaring/array_util.h": {
+   "area": "area:deps/croaring/include",
+   "loc": 312
+  },
+  "deps/croaring/include/roaring/art/art.h": {
+   "area": "area:deps/croaring/include",
+   "loc": 202
+  },
+  "deps/croaring/include/roaring/bitset/bitset.h": {
+   "area": "area:deps/croaring/include",
+   "loc": 267
+  },
+  "deps/croaring/include/roaring/bitset_util.h": {
+   "area": "area:deps/croaring/include",
+   "loc": 681
+  },
+  "deps/croaring/include/roaring/containers/array.h": {
+   "area": "area:deps/croaring/include",
+   "loc": 496
+  },
+  "deps/croaring/include/roaring/containers/bitset.h": {
+   "area": "area:deps/croaring/include",
+   "loc": 441
+  },
+  "deps/croaring/include/roaring/containers/container_defs.h": {
+   "area": "area:deps/croaring/include",
+   "loc": 88
+  },
+  "deps/croaring/include/roaring/containers/containers.h": {
+   "area": "area:deps/croaring/include",
+   "loc": 2451
+  },
+  "deps/croaring/include/roaring/containers/convert.h": {
+   "area": "area:deps/croaring/include",
+   "loc": 67
+  },
+  "deps/croaring/include/roaring/containers/mixed_andnot.h": {
+   "area": "area:deps/croaring/include",
+   "loc": 153
+  },
+  "deps/croaring/include/roaring/containers/mixed_equal.h": {
+   "area": "area:deps/croaring/include",
+   "loc": 35
+  },
+  "deps/croaring/include/roaring/containers/mixed_intersection.h": {
+   "area": "area:deps/croaring/include",
+   "loc": 93
+  },
+  "deps/croaring/include/roaring/containers/mixed_negation.h": {
+   "area": "area:deps/croaring/include",
+   "loc": 133
+  },
+  "deps/croaring/include/roaring/containers/mixed_subset.h": {
+   "area": "area:deps/croaring/include",
+   "loc": 51
+  },
+  "deps/croaring/include/roaring/containers/mixed_union.h": {
+   "area": "area:deps/croaring/include",
+   "loc": 109
+  },
+  "deps/croaring/include/roaring/containers/mixed_xor.h": {
+   "area": "area:deps/croaring/include",
+   "loc": 146
+  },
+  "deps/croaring/include/roaring/containers/perfparameters.h": {
+   "area": "area:deps/croaring/include",
+   "loc": 50
+  },
+  "deps/croaring/include/roaring/containers/run.h": {
+   "area": "area:deps/croaring/include",
+   "loc": 642
+  },
+  "deps/croaring/include/roaring/isadetection.h": {
+   "area": "area:deps/croaring/include",
+   "loc": 49
+  },
+  "deps/croaring/include/roaring/memory.h": {
+   "area": "area:deps/croaring/include",
+   "loc": 43
+  },
+  "deps/croaring/include/roaring/misc/configreport.h": {
+   "area": "area:deps/croaring/include",
+   "loc": 279
+  },
+  "deps/croaring/include/roaring/portability.h": {
+   "area": "area:deps/croaring/include",
+   "loc": 669
+  },
+  "deps/croaring/include/roaring/roaring.h": {
+   "area": "area:deps/croaring/include",
+   "loc": 1251
+  },
+  "deps/croaring/include/roaring/roaring64.h": {
+   "area": "area:deps/croaring/include",
+   "loc": 805
+  },
+  "deps/croaring/include/roaring/roaring64_internal.h": {
+   "area": "area:deps/croaring/include",
+   "loc": 45
+  },
+  "deps/croaring/include/roaring/roaring_array.h": {
+   "area": "area:deps/croaring/include",
+   "loc": 265
+  },
+  "deps/croaring/include/roaring/roaring_types.h": {
+   "area": "area:deps/croaring/include",
+   "loc": 130
+  },
+  "deps/croaring/include/roaring/roaring_version.h": {
+   "area": "area:deps/croaring/include",
+   "gen": 1,
+   "loc": 12
+  },
+  "deps/croaring/include/roaring/utilasm.h": {
+   "area": "area:deps/croaring/include",
+   "loc": 77
+  },
+  "deps/croaring/src/array_util.c": {
+   "area": "area:deps/croaring/src",
+   "loc": 2083
+  },
+  "deps/croaring/src/art/art.c": {
+   "area": "area:deps/croaring/src",
+   "loc": 2216
+  },
+  "deps/croaring/src/bitset.c": {
+   "area": "area:deps/croaring/src",
+   "loc": 457
+  },
+  "deps/croaring/src/bitset_util.c": {
+   "area": "area:deps/croaring/src",
+   "loc": 1100
+  },
+  "deps/croaring/src/containers/array.c": {
+   "area": "area:deps/croaring/src",
+   "loc": 529
+  },
+  "deps/croaring/src/containers/bitset.c": {
+   "area": "area:deps/croaring/src",
+   "loc": 1211
+  },
+  "deps/croaring/src/containers/containers.c": {
+   "area": "area:deps/croaring/src",
+   "loc": 1072
+  },
+  "deps/croaring/src/containers/convert.c": {
+   "area": "area:deps/croaring/src",
+   "loc": 322
+  },
+  "deps/croaring/src/containers/mixed_andnot.c": {
+   "area": "area:deps/croaring/src",
+   "loc": 461
+  },
+  "deps/croaring/src/containers/mixed_equal.c": {
+   "area": "area:deps/croaring/src",
+   "loc": 78
+  },
+  "deps/croaring/src/containers/mixed_intersection.c": {
+   "area": "area:deps/croaring/src",
+   "loc": 334
+  },
+  "deps/croaring/src/containers/mixed_negation.c": {
+   "area": "area:deps/croaring/src",
+   "loc": 306
+  },
+  "deps/croaring/src/containers/mixed_subset.c": {
+   "area": "area:deps/croaring/src",
+   "loc": 138
+  },
+  "deps/croaring/src/containers/mixed_union.c": {
+   "area": "area:deps/croaring/src",
+   "loc": 352
+  },
+  "deps/croaring/src/containers/mixed_xor.c": {
+   "area": "area:deps/croaring/src",
+   "loc": 341
+  },
+  "deps/croaring/src/containers/run.c": {
+   "area": "area:deps/croaring/src",
+   "loc": 1079
+  },
+  "deps/croaring/src/isadetection.c": {
+   "area": "area:deps/croaring/src",
+   "loc": 303
+  },
+  "deps/croaring/src/license-comment.h": {
+   "area": "area:deps/croaring/src",
+   "loc": 52
+  },
+  "deps/croaring/src/memory.c": {
+   "area": "area:deps/croaring/src",
+   "loc": 52
+  },
+  "deps/croaring/src/roaring.c": {
+   "area": "area:deps/croaring/src",
+   "loc": 3260
+  },
+  "deps/croaring/src/roaring64.c": {
+   "area": "area:deps/croaring/src",
+   "loc": 2747
+  },
+  "deps/croaring/src/roaring_array.c": {
+   "area": "area:deps/croaring/src",
+   "loc": 751
+  },
+  "deps/croaring/src/roaring_priority_queue.c": {
+   "area": "area:deps/croaring/src",
+   "loc": 229
+  },
+  "deps/fpconv/fpconv_dtoa.c": {
+   "area": "area:deps/fpconv",
+   "loc": 295
+  },
+  "deps/fpconv/fpconv_dtoa.h": {
+   "area": "area:deps/fpconv",
+   "loc": 41
+  },
+  "deps/fpconv/fpconv_powers.h": {
+   "area": "area:deps/fpconv",
+   "loc": 120
+  },
+  "deps/hdr_histogram/hdr_histogram.c": {
+   "area": "area:deps/hdr_histogram",
+   "gen": 1,
+   "loc": 1571
+  },
+  "deps/hdr_histogram/hdr_histogram.h": {
+   "area": "area:deps/hdr_histogram",
+   "loc": 500
+  },
+  "deps/hdr_histogram/hdr_redis_malloc.h": {
+   "area": "area:deps/hdr_histogram",
+   "loc": 11
+  },
+  "deps/hiredis/adapters/ae.h": {
+   "area": "area:deps/hiredis/adapters",
+   "loc": 113
+  },
+  "deps/hiredis/adapters/glib.h": {
+   "area": "area:deps/hiredis/adapters",
+   "loc": 130
+  },
+  "deps/hiredis/adapters/ivykis.h": {
+   "area": "area:deps/hiredis/adapters",
+   "loc": 67
+  },
+  "deps/hiredis/adapters/libev.h": {
+   "area": "area:deps/hiredis/adapters",
+   "loc": 165
+  },
+  "deps/hiredis/adapters/libevent.h": {
+   "area": "area:deps/hiredis/adapters",
+   "loc": 149
+  },
+  "deps/hiredis/adapters/libhv.h": {
+   "area": "area:deps/hiredis/adapters",
+   "loc": 100
+  },
+  "deps/hiredis/adapters/libsdevent.h": {
+   "area": "area:deps/hiredis/adapters",
+   "loc": 142
+  },
+  "deps/hiredis/adapters/libuv.h": {
+   "area": "area:deps/hiredis/adapters",
+   "loc": 133
+  },
+  "deps/hiredis/adapters/macosx.h": {
+   "area": "area:deps/hiredis/adapters",
+   "loc": 89
+  },
+  "deps/hiredis/adapters/poll.h": {
+   "area": "area:deps/hiredis/adapters",
+   "loc": 167
+  },
+  "deps/hiredis/adapters/qt.h": {
+   "area": "area:deps/hiredis/adapters",
+   "loc": 115
+  },
+  "deps/hiredis/adapters/redismoduleapi.h": {
+   "area": "area:deps/hiredis/adapters",
+   "loc": 117
+  },
+  "deps/hiredis/alloc.c": {
+   "area": "area:deps/hiredis",
+   "loc": 76
+  },
+  "deps/hiredis/alloc.h": {
+   "area": "area:deps/hiredis",
+   "loc": 78
+  },
+  "deps/hiredis/async.c": {
+   "area": "area:deps/hiredis",
+   "loc": 884
+  },
+  "deps/hiredis/async.h": {
+   "area": "area:deps/hiredis",
+   "loc": 129
+  },
+  "deps/hiredis/async_private.h": {
+   "area": "area:deps/hiredis",
+   "loc": 68
+  },
+  "deps/hiredis/dict.c": {
+   "area": "area:deps/hiredis",
+   "loc": 297
+  },
+  "deps/hiredis/dict.h": {
+   "area": "area:deps/hiredis",
+   "loc": 108
+  },
+  "deps/hiredis/examples/example-ae.c": {
+   "area": "area:deps/hiredis/examples",
+   "loc": 50
+  },
+  "deps/hiredis/examples/example-glib.c": {
+   "area": "area:deps/hiredis/examples",
+   "loc": 60
+  },
+  "deps/hiredis/examples/example-ivykis.c": {
+   "area": "area:deps/hiredis/examples",
+   "loc": 48
+  },
+  "deps/hiredis/examples/example-libev.c": {
+   "area": "area:deps/hiredis/examples",
+   "loc": 46
+  },
+  "deps/hiredis/examples/example-libevent-ssl.c": {
+   "area": "area:deps/hiredis/examples",
+   "loc": 74
+  },
+  "deps/hiredis/examples/example-libevent.c": {
+   "area": "area:deps/hiredis/examples",
+   "loc": 57
+  },
+  "deps/hiredis/examples/example-libhv.c": {
+   "area": "area:deps/hiredis/examples",
+   "loc": 59
+  },
+  "deps/hiredis/examples/example-libsdevent.c": {
+   "area": "area:deps/hiredis/examples",
+   "loc": 72
+  },
+  "deps/hiredis/examples/example-libuv.c": {
+   "area": "area:deps/hiredis/examples",
+   "loc": 68
+  },
+  "deps/hiredis/examples/example-macosx.c": {
+   "area": "area:deps/hiredis/examples",
+   "loc": 51
+  },
+  "deps/hiredis/examples/example-poll.c": {
+   "area": "area:deps/hiredis/examples",
+   "loc": 51
+  },
+  "deps/hiredis/examples/example-push.c": {
+   "area": "area:deps/hiredis/examples",
+   "loc": 131
+  },
+  "deps/hiredis/examples/example-qt.cpp": {
+   "area": "area:deps/hiredis/examples",
+   "loc": 30
+  },
+  "deps/hiredis/examples/example-qt.h": {
+   "area": "area:deps/hiredis/examples",
+   "loc": 22
+  },
+  "deps/hiredis/examples/example-redismoduleapi.c": {
+   "area": "area:deps/hiredis/examples",
+   "loc": 87
+  },
+  "deps/hiredis/examples/example-ssl.c": {
+   "area": "area:deps/hiredis/examples",
+   "loc": 94
+  },
+  "deps/hiredis/examples/example.c": {
+   "area": "area:deps/hiredis/examples",
+   "loc": 118
+  },
+  "deps/hiredis/fmacros.h": {
+   "area": "area:deps/hiredis",
+   "loc": 11
+  },
+  "deps/hiredis/fuzzing/format_command_fuzzer.c": {
+   "area": "area:deps/hiredis",
+   "loc": 49
+  },
+  "deps/hiredis/hiredis.c": {
+   "area": "area:deps/hiredis",
+   "loc": 1034
+  },
+  "deps/hiredis/hiredis.h": {
+   "area": "area:deps/hiredis",
+   "loc": 308
+  },
+  "deps/hiredis/hiredis_ssl.h": {
+   "area": "area:deps/hiredis",
+   "loc": 141
+  },
+  "deps/hiredis/net.c": {
+   "area": "area:deps/hiredis",
+   "loc": 664
+  },
+  "deps/hiredis/net.h": {
+   "area": "area:deps/hiredis",
+   "loc": 51
+  },
+  "deps/hiredis/read.c": {
+   "area": "area:deps/hiredis",
+   "loc": 682
+  },
+  "deps/hiredis/read.h": {
+   "area": "area:deps/hiredis",
+   "loc": 110
+  },
+  "deps/hiredis/sds.c": {
+   "area": "area:deps/hiredis",
+   "loc": 1178
+  },
+  "deps/hiredis/sds.h": {
+   "area": "area:deps/hiredis",
+   "loc": 261
+  },
+  "deps/hiredis/sdsalloc.h": {
+   "area": "area:deps/hiredis",
+   "loc": 41
+  },
+  "deps/hiredis/sdscompat.h": {
+   "area": "area:deps/hiredis",
+   "loc": 88
+  },
+  "deps/hiredis/sockcompat.c": {
+   "area": "area:deps/hiredis",
+   "loc": 253
+  },
+  "deps/hiredis/sockcompat.h": {
+   "area": "area:deps/hiredis",
+   "loc": 88
+  },
+  "deps/hiredis/ssl.c": {
+   "area": "area:deps/hiredis",
+   "loc": 532
+  },
+  "deps/hiredis/test.c": {
+   "area": "area:deps/hiredis",
+   "loc": 2255
+  },
+  "deps/hiredis/win32.h": {
+   "area": "area:deps/hiredis",
+   "loc": 42
+  },
+  "deps/jemalloc/include/jemalloc/internal/activity_callback.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 21
+  },
+  "deps/jemalloc/include/jemalloc/internal/arena_externs.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 109
+  },
+  "deps/jemalloc/include/jemalloc/internal/arena_inlines_a.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 19
+  },
+  "deps/jemalloc/include/jemalloc/internal/arena_inlines_b.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 478
+  },
+  "deps/jemalloc/include/jemalloc/internal/arena_stats.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 97
+  },
+  "deps/jemalloc/include/jemalloc/internal/arena_structs.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 88
+  },
+  "deps/jemalloc/include/jemalloc/internal/arena_types.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 43
+  },
+  "deps/jemalloc/include/jemalloc/internal/assert.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 51
+  },
+  "deps/jemalloc/include/jemalloc/internal/atomic.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 91
+  },
+  "deps/jemalloc/include/jemalloc/internal/atomic_c11.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 90
+  },
+  "deps/jemalloc/include/jemalloc/internal/atomic_gcc_atomic.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 120
+  },
+  "deps/jemalloc/include/jemalloc/internal/atomic_gcc_sync.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 185
+  },
+  "deps/jemalloc/include/jemalloc/internal/atomic_msvc.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 145
+  },
+  "deps/jemalloc/include/jemalloc/internal/background_thread_externs.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 29
+  },
+  "deps/jemalloc/include/jemalloc/internal/background_thread_inlines.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 40
+  },
+  "deps/jemalloc/include/jemalloc/internal/background_thread_structs.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 57
+  },
+  "deps/jemalloc/include/jemalloc/internal/base.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 91
+  },
+  "deps/jemalloc/include/jemalloc/internal/bin.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 70
+  },
+  "deps/jemalloc/include/jemalloc/internal/bin_info.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 41
+  },
+  "deps/jemalloc/include/jemalloc/internal/bin_stats.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 46
+  },
+  "deps/jemalloc/include/jemalloc/internal/bin_types.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 12
+  },
+  "deps/jemalloc/include/jemalloc/internal/bit_util.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 374
+  },
+  "deps/jemalloc/include/jemalloc/internal/bitmap.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 333
+  },
+  "deps/jemalloc/include/jemalloc/internal/buf_writer.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 27
+  },
+  "deps/jemalloc/include/jemalloc/internal/cache_bin.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 600
+  },
+  "deps/jemalloc/include/jemalloc/internal/ckh.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 81
+  },
+  "deps/jemalloc/include/jemalloc/internal/counter.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 29
+  },
+  "deps/jemalloc/include/jemalloc/internal/ctl.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 137
+  },
+  "deps/jemalloc/include/jemalloc/internal/decay.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 168
+  },
+  "deps/jemalloc/include/jemalloc/internal/div.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 35
+  },
+  "deps/jemalloc/include/jemalloc/internal/ecache.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 47
+  },
+  "deps/jemalloc/include/jemalloc/internal/edata.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 598
+  },
+  "deps/jemalloc/include/jemalloc/internal/edata_cache.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 39
+  },
+  "deps/jemalloc/include/jemalloc/internal/ehooks.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 376
+  },
+  "deps/jemalloc/include/jemalloc/internal/emap.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 317
+  },
+  "deps/jemalloc/include/jemalloc/internal/emitter.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 458
+  },
+  "deps/jemalloc/include/jemalloc/internal/eset.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 63
+  },
+  "deps/jemalloc/include/jemalloc/internal/exp_grow.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 44
+  },
+  "deps/jemalloc/include/jemalloc/internal/extent.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 127
+  },
+  "deps/jemalloc/include/jemalloc/internal/extent_dss.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 20
+  },
+  "deps/jemalloc/include/jemalloc/internal/extent_mmap.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 7
+  },
+  "deps/jemalloc/include/jemalloc/internal/fb.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 337
+  },
+  "deps/jemalloc/include/jemalloc/internal/fxp.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 113
+  },
+  "deps/jemalloc/include/jemalloc/internal/hash.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 254
+  },
+  "deps/jemalloc/include/jemalloc/internal/hook.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 141
+  },
+  "deps/jemalloc/include/jemalloc/internal/hpa.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 159
+  },
+  "deps/jemalloc/include/jemalloc/internal/hpa_hooks.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 14
+  },
+  "deps/jemalloc/include/jemalloc/internal/hpa_opts.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 64
+  },
+  "deps/jemalloc/include/jemalloc/internal/hpdata.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 349
+  },
+  "deps/jemalloc/include/jemalloc/internal/inspect.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 34
+  },
+  "deps/jemalloc/include/jemalloc/internal/jemalloc_internal_decls.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 104
+  },
+  "deps/jemalloc/include/jemalloc/internal/jemalloc_internal_externs.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 64
+  },
+  "deps/jemalloc/include/jemalloc/internal/jemalloc_internal_includes.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 74
+  },
+  "deps/jemalloc/include/jemalloc/internal/jemalloc_internal_inlines_a.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 103
+  },
+  "deps/jemalloc/include/jemalloc/internal/jemalloc_internal_inlines_b.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 87
+  },
+  "deps/jemalloc/include/jemalloc/internal/jemalloc_internal_inlines_c.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 354
+  },
+  "deps/jemalloc/include/jemalloc/internal/jemalloc_internal_macros.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 98
+  },
+  "deps/jemalloc/include/jemalloc/internal/jemalloc_internal_types.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 111
+  },
+  "deps/jemalloc/include/jemalloc/internal/large_externs.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 20
+  },
+  "deps/jemalloc/include/jemalloc/internal/lockedint.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 186
+  },
+  "deps/jemalloc/include/jemalloc/internal/log.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 100
+  },
+  "deps/jemalloc/include/jemalloc/internal/malloc_io.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 96
+  },
+  "deps/jemalloc/include/jemalloc/internal/mpsc_queue.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 128
+  },
+  "deps/jemalloc/include/jemalloc/internal/mutex.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 288
+  },
+  "deps/jemalloc/include/jemalloc/internal/mutex_prof.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 102
+  },
+  "deps/jemalloc/include/jemalloc/internal/nstime.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 59
+  },
+  "deps/jemalloc/include/jemalloc/internal/pa.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 212
+  },
+  "deps/jemalloc/include/jemalloc/internal/pac.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 152
+  },
+  "deps/jemalloc/include/jemalloc/internal/pages.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 106
+  },
+  "deps/jemalloc/include/jemalloc/internal/pai.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 83
+  },
+  "deps/jemalloc/include/jemalloc/internal/peak.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 31
+  },
+  "deps/jemalloc/include/jemalloc/internal/peak_event.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 20
+  },
+  "deps/jemalloc/include/jemalloc/internal/ph.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 482
+  },
+  "deps/jemalloc/include/jemalloc/internal/prng.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 134
+  },
+  "deps/jemalloc/include/jemalloc/internal/prof_data.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 29
+  },
+  "deps/jemalloc/include/jemalloc/internal/prof_externs.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 78
+  },
+  "deps/jemalloc/include/jemalloc/internal/prof_hook.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 17
+  },
+  "deps/jemalloc/include/jemalloc/internal/prof_inlines.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 220
+  },
+  "deps/jemalloc/include/jemalloc/internal/prof_log.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 16
+  },
+  "deps/jemalloc/include/jemalloc/internal/prof_recent.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 18
+  },
+  "deps/jemalloc/include/jemalloc/internal/prof_stats.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 13
+  },
+  "deps/jemalloc/include/jemalloc/internal/prof_structs.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 182
+  },
+  "deps/jemalloc/include/jemalloc/internal/prof_sys.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 26
+  },
+  "deps/jemalloc/include/jemalloc/internal/prof_types.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 63
+  },
+  "deps/jemalloc/include/jemalloc/internal/psset.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 114
+  },
+  "deps/jemalloc/include/jemalloc/internal/ql.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 171
+  },
+  "deps/jemalloc/include/jemalloc/internal/qr.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 128
+  },
+  "deps/jemalloc/include/jemalloc/internal/quantum.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 83
+  },
+  "deps/jemalloc/include/jemalloc/internal/rb.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 1834
+  },
+  "deps/jemalloc/include/jemalloc/internal/rtree.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 499
+  },
+  "deps/jemalloc/include/jemalloc/internal/rtree_tsd.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 52
+  },
+  "deps/jemalloc/include/jemalloc/internal/safety_check.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 25
+  },
+  "deps/jemalloc/include/jemalloc/internal/san.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 161
+  },
+  "deps/jemalloc/include/jemalloc/internal/san_bump.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 41
+  },
+  "deps/jemalloc/include/jemalloc/internal/sc.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 335
+  },
+  "deps/jemalloc/include/jemalloc/internal/sec.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 107
+  },
+  "deps/jemalloc/include/jemalloc/internal/sec_opts.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 54
+  },
+  "deps/jemalloc/include/jemalloc/internal/seq.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 51
+  },
+  "deps/jemalloc/include/jemalloc/internal/slab_data.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 9
+  },
+  "deps/jemalloc/include/jemalloc/internal/smoothstep.h": {
+   "area": "area:deps/jemalloc/include",
+   "gen": 1,
+   "loc": 228
+  },
+  "deps/jemalloc/include/jemalloc/internal/spin.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 33
+  },
+  "deps/jemalloc/include/jemalloc/internal/stats.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 45
+  },
+  "deps/jemalloc/include/jemalloc/internal/sz.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 323
+  },
+  "deps/jemalloc/include/jemalloc/internal/tcache_externs.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 65
+  },
+  "deps/jemalloc/include/jemalloc/internal/tcache_inlines.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 170
+  },
+  "deps/jemalloc/include/jemalloc/internal/tcache_structs.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 59
+  },
+  "deps/jemalloc/include/jemalloc/internal/tcache_types.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 27
+  },
+  "deps/jemalloc/include/jemalloc/internal/test_hooks.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 19
+  },
+  "deps/jemalloc/include/jemalloc/internal/thread_event.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 261
+  },
+  "deps/jemalloc/include/jemalloc/internal/ticker.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 156
+  },
+  "deps/jemalloc/include/jemalloc/internal/tsd.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 464
+  },
+  "deps/jemalloc/include/jemalloc/internal/tsd_generic.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 160
+  },
+  "deps/jemalloc/include/jemalloc/internal/tsd_malloc_thread_cleanup.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 52
+  },
+  "deps/jemalloc/include/jemalloc/internal/tsd_tls.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 51
+  },
+  "deps/jemalloc/include/jemalloc/internal/tsd_types.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 7
+  },
+  "deps/jemalloc/include/jemalloc/internal/tsd_win.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 123
+  },
+  "deps/jemalloc/include/jemalloc/internal/typed_list.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 52
+  },
+  "deps/jemalloc/include/jemalloc/internal/util.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 106
+  },
+  "deps/jemalloc/include/jemalloc/internal/witness.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 314
+  },
+  "deps/jemalloc/include/msvc_compat/C99/stdbool.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 15
+  },
+  "deps/jemalloc/include/msvc_compat/C99/stdint.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 207
+  },
+  "deps/jemalloc/include/msvc_compat/strings.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 49
+  },
+  "deps/jemalloc/include/msvc_compat/windows_extra.h": {
+   "area": "area:deps/jemalloc/include",
+   "loc": 4
+  },
+  "deps/jemalloc/msvc/test_threads/test_threads.cpp": {
+   "area": "area:deps/jemalloc/msvc",
+   "loc": 86
+  },
+  "deps/jemalloc/msvc/test_threads/test_threads.h": {
+   "area": "area:deps/jemalloc/msvc",
+   "loc": 2
+  },
+  "deps/jemalloc/msvc/test_threads/test_threads_main.cpp": {
+   "area": "area:deps/jemalloc/msvc",
+   "loc": 9
+  },
+  "deps/jemalloc/scripts/gen_run_tests.py": {
+   "area": "area:deps/jemalloc/scripts",
+   "loc": 111
+  },
+  "deps/jemalloc/scripts/gen_travis.py": {
+   "area": "area:deps/jemalloc/scripts",
+   "loc": 244
+  },
+  "deps/jemalloc/src/arena.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 1647
+  },
+  "deps/jemalloc/src/background_thread.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 731
+  },
+  "deps/jemalloc/src/base.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 475
+  },
+  "deps/jemalloc/src/bin.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 59
+  },
+  "deps/jemalloc/src/bin_info.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 26
+  },
+  "deps/jemalloc/src/bitmap.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 100
+  },
+  "deps/jemalloc/src/buf_writer.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 134
+  },
+  "deps/jemalloc/src/cache_bin.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 86
+  },
+  "deps/jemalloc/src/ckh.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 492
+  },
+  "deps/jemalloc/src/counter.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 25
+  },
+  "deps/jemalloc/src/ctl.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 3914
+  },
+  "deps/jemalloc/src/decay.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 262
+  },
+  "deps/jemalloc/src/div.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 49
+  },
+  "deps/jemalloc/src/ecache.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 29
+  },
+  "deps/jemalloc/src/edata.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 5
+  },
+  "deps/jemalloc/src/edata_cache.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 138
+  },
+  "deps/jemalloc/src/ehooks.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 244
+  },
+  "deps/jemalloc/src/emap.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 335
+  },
+  "deps/jemalloc/src/eset.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 250
+  },
+  "deps/jemalloc/src/exp_grow.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 7
+  },
+  "deps/jemalloc/src/extent.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 1175
+  },
+  "deps/jemalloc/src/extent_dss.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 242
+  },
+  "deps/jemalloc/src/extent_mmap.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 35
+  },
+  "deps/jemalloc/src/fxp.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 110
+  },
+  "deps/jemalloc/src/hook.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 176
+  },
+  "deps/jemalloc/src/hpa.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 924
+  },
+  "deps/jemalloc/src/hpa_hooks.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 53
+  },
+  "deps/jemalloc/src/hpdata.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 288
+  },
+  "deps/jemalloc/src/inspect.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 68
+  },
+  "deps/jemalloc/src/jemalloc.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 4027
+  },
+  "deps/jemalloc/src/jemalloc_cpp.cpp": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 207
+  },
+  "deps/jemalloc/src/large.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 275
+  },
+  "deps/jemalloc/src/log.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 69
+  },
+  "deps/jemalloc/src/malloc_io.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 645
+  },
+  "deps/jemalloc/src/mutex.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 203
+  },
+  "deps/jemalloc/src/nstime.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 235
+  },
+  "deps/jemalloc/src/pa.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 241
+  },
+  "deps/jemalloc/src/pa_extra.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 170
+  },
+  "deps/jemalloc/src/pac.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 522
+  },
+  "deps/jemalloc/src/pages.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 734
+  },
+  "deps/jemalloc/src/pai.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 29
+  },
+  "deps/jemalloc/src/peak_event.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 69
+  },
+  "deps/jemalloc/src/prof.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 670
+  },
+  "deps/jemalloc/src/prof_data.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 1268
+  },
+  "deps/jemalloc/src/prof_log.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 600
+  },
+  "deps/jemalloc/src/prof_recent.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 534
+  },
+  "deps/jemalloc/src/prof_stats.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 49
+  },
+  "deps/jemalloc/src/prof_sys.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 582
+  },
+  "deps/jemalloc/src/psset.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 339
+  },
+  "deps/jemalloc/src/rtree.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 235
+  },
+  "deps/jemalloc/src/safety_check.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 29
+  },
+  "deps/jemalloc/src/san.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 179
+  },
+  "deps/jemalloc/src/san_bump.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 88
+  },
+  "deps/jemalloc/src/sc.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 284
+  },
+  "deps/jemalloc/src/sec.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 379
+  },
+  "deps/jemalloc/src/stats.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 1703
+  },
+  "deps/jemalloc/src/sz.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 101
+  },
+  "deps/jemalloc/src/tcache.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 963
+  },
+  "deps/jemalloc/src/test_hooks.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 10
+  },
+  "deps/jemalloc/src/thread_event.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 300
+  },
+  "deps/jemalloc/src/ticker.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 30
+  },
+  "deps/jemalloc/src/ticker.py": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 13
+  },
+  "deps/jemalloc/src/tsd.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 493
+  },
+  "deps/jemalloc/src/witness.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 108
+  },
+  "deps/jemalloc/src/zone.c": {
+   "area": "area:deps/jemalloc/src",
+   "loc": 404
+  },
+  "deps/linenoise/example.c": {
+   "area": "area:deps/linenoise",
+   "loc": 70
+  },
+  "deps/linenoise/linenoise.c": {
+   "area": "area:deps/linenoise",
+   "loc": 1370
+  },
+  "deps/linenoise/linenoise.h": {
+   "area": "area:deps/linenoise",
+   "loc": 68
+  },
+  "deps/lua/etc/all.c": {
+   "area": "area:deps/lua/etc",
+   "loc": 34
+  },
+  "deps/lua/etc/lua.hpp": {
+   "area": "area:deps/lua/etc",
+   "loc": 8
+  },
+  "deps/lua/etc/min.c": {
+   "area": "area:deps/lua/etc",
+   "loc": 35
+  },
+  "deps/lua/etc/noparser.c": {
+   "area": "area:deps/lua/etc",
+   "loc": 44
+  },
+  "deps/lua/etc/strict.lua": {
+   "area": "area:deps/lua/etc",
+   "loc": 34
+  },
+  "deps/lua/src/fpconv.c": {
+   "area": "area:deps/lua/src",
+   "loc": 172
+  },
+  "deps/lua/src/fpconv.h": {
+   "area": "area:deps/lua/src",
+   "loc": 18
+  },
+  "deps/lua/src/lapi.c": {
+   "area": "area:deps/lua/src",
+   "loc": 911
+  },
+  "deps/lua/src/lapi.h": {
+   "area": "area:deps/lua/src",
+   "loc": 10
+  },
+  "deps/lua/src/lauxlib.c": {
+   "area": "area:deps/lua/src",
+   "loc": 521
+  },
+  "deps/lua/src/lauxlib.h": {
+   "area": "area:deps/lua/src",
+   "loc": 117
+  },
+  "deps/lua/src/lbaselib.c": {
+   "area": "area:deps/lua/src",
+   "loc": 553
+  },
+  "deps/lua/src/lcode.c": {
+   "area": "area:deps/lua/src",
+   "loc": 710
+  },
+  "deps/lua/src/lcode.h": {
+   "area": "area:deps/lua/src",
+   "loc": 61
+  },
+  "deps/lua/src/ldblib.c": {
+   "area": "area:deps/lua/src",
+   "loc": 337
+  },
+  "deps/lua/src/ldebug.c": {
+   "area": "area:deps/lua/src",
+   "loc": 555
+  },
+  "deps/lua/src/ldebug.h": {
+   "area": "area:deps/lua/src",
+   "loc": 23
+  },
+  "deps/lua/src/ldo.c": {
+   "area": "area:deps/lua/src",
+   "loc": 452
+  },
+  "deps/lua/src/ldo.h": {
+   "area": "area:deps/lua/src",
+   "loc": 39
+  },
+  "deps/lua/src/ldump.c": {
+   "area": "area:deps/lua/src",
+   "loc": 145
+  },
+  "deps/lua/src/lfunc.c": {
+   "area": "area:deps/lua/src",
+   "loc": 145
+  },
+  "deps/lua/src/lfunc.h": {
+   "area": "area:deps/lua/src",
+   "loc": 24
+  },
+  "deps/lua/src/lgc.c": {
+   "area": "area:deps/lua/src",
+   "loc": 624
+  },
+  "deps/lua/src/lgc.h": {
+   "area": "area:deps/lua/src",
+   "loc": 82
+  },
+  "deps/lua/src/linit.c": {
+   "area": "area:deps/lua/src",
+   "loc": 29
+  },
+  "deps/lua/src/liolib.c": {
+   "area": "area:deps/lua/src",
+   "loc": 450
+  },
+  "deps/lua/src/llex.c": {
+   "area": "area:deps/lua/src",
+   "loc": 411
+  },
+  "deps/lua/src/llex.h": {
+   "area": "area:deps/lua/src",
+   "loc": 61
+  },
+  "deps/lua/src/llimits.h": {
+   "area": "area:deps/lua/src",
+   "loc": 77
+  },
+  "deps/lua/src/lmathlib.c": {
+   "area": "area:deps/lua/src",
+   "loc": 216
+  },
+  "deps/lua/src/lmem.c": {
+   "area": "area:deps/lua/src",
+   "loc": 67
+  },
+  "deps/lua/src/lmem.h": {
+   "area": "area:deps/lua/src",
+   "loc": 34
+  },
+  "deps/lua/src/loadlib.c": {
+   "area": "area:deps/lua/src",
+   "loc": 531
+  },
+  "deps/lua/src/lobject.c": {
+   "area": "area:deps/lua/src",
+   "loc": 187
+  },
+  "deps/lua/src/lobject.h": {
+   "area": "area:deps/lua/src",
+   "loc": 278
+  },
+  "deps/lua/src/lopcodes.c": {
+   "area": "area:deps/lua/src",
+   "loc": 91
+  },
+  "deps/lua/src/lopcodes.h": {
+   "area": "area:deps/lua/src",
+   "loc": 191
+  },
+  "deps/lua/src/loslib.c": {
+   "area": "area:deps/lua/src",
+   "loc": 207
+  },
+  "deps/lua/src/lparser.c": {
+   "area": "area:deps/lua/src",
+   "loc": 1161
+  },
+  "deps/lua/src/lparser.h": {
+   "area": "area:deps/lua/src",
+   "loc": 66
+  },
+  "deps/lua/src/lstate.c": {
+   "area": "area:deps/lua/src",
+   "loc": 183
+  },
+  "deps/lua/src/lstate.h": {
+   "area": "area:deps/lua/src",
+   "loc": 132
+  },
+  "deps/lua/src/lstring.c": {
+   "area": "area:deps/lua/src",
+   "loc": 96
+  },
+  "deps/lua/src/lstring.h": {
+   "area": "area:deps/lua/src",
+   "loc": 20
+  },
+  "deps/lua/src/lstrlib.c": {
+   "area": "area:deps/lua/src",
+   "loc": 829
+  },
+  "deps/lua/src/ltable.c": {
+   "area": "area:deps/lua/src",
+   "loc": 501
+  },
+  "deps/lua/src/ltable.h": {
+   "area": "area:deps/lua/src",
+   "loc": 29
+  },
+  "deps/lua/src/ltablib.c": {
+   "area": "area:deps/lua/src",
+   "loc": 248
+  },
+  "deps/lua/src/ltm.c": {
+   "area": "area:deps/lua/src",
+   "loc": 60
+  },
+  "deps/lua/src/ltm.h": {
+   "area": "area:deps/lua/src",
+   "loc": 41
+  },
+  "deps/lua/src/lua.c": {
+   "area": "area:deps/lua/src",
+   "loc": 331
+  },
+  "deps/lua/src/lua.h": {
+   "area": "area:deps/lua/src",
+   "loc": 284
+  },
+  "deps/lua/src/lua_bit.c": {
+   "area": "area:deps/lua/src",
+   "loc": 175
+  },
+  "deps/lua/src/lua_cjson.c": {
+   "area": "area:deps/lua/src",
+   "loc": 1231
+  },
+  "deps/lua/src/lua_cmsgpack.c": {
+   "area": "area:deps/lua/src",
+   "loc": 871
+  },
+  "deps/lua/src/lua_struct.c": {
+   "area": "area:deps/lua/src",
+   "loc": 372
+  },
+  "deps/lua/src/luac.c": {
+   "area": "area:deps/lua/src",
+   "loc": 183
+  },
+  "deps/lua/src/luaconf.h": {
+   "area": "area:deps/lua/src",
+   "loc": 607
+  },
+  "deps/lua/src/lualib.h": {
+   "area": "area:deps/lua/src",
+   "loc": 32
+  },
+  "deps/lua/src/lundump.c": {
+   "area": "area:deps/lua/src",
+   "loc": 206
+  },
+  "deps/lua/src/lundump.h": {
+   "area": "area:deps/lua/src",
+   "loc": 26
+  },
+  "deps/lua/src/lvm.c": {
+   "area": "area:deps/lua/src",
+   "loc": 713
+  },
+  "deps/lua/src/lvm.h": {
+   "area": "area:deps/lua/src",
+   "loc": 26
+  },
+  "deps/lua/src/lzio.c": {
+   "area": "area:deps/lua/src",
+   "loc": 66
+  },
+  "deps/lua/src/lzio.h": {
+   "area": "area:deps/lua/src",
+   "loc": 42
+  },
+  "deps/lua/src/print.c": {
+   "area": "area:deps/lua/src",
+   "loc": 213
+  },
+  "deps/lua/src/strbuf.c": {
+   "area": "area:deps/lua/src",
+   "loc": 156
+  },
+  "deps/lua/src/strbuf.h": {
+   "area": "area:deps/lua/src",
+   "loc": 123
+  },
+  "deps/tre/lib/regcomp.c": {
+   "area": "area:deps/tre/lib",
+   "loc": 162
+  },
+  "deps/tre/lib/regerror.c": {
+   "area": "area:deps/tre/lib",
+   "loc": 73
+  },
+  "deps/tre/lib/regexec.c": {
+   "area": "area:deps/tre/lib",
+   "loc": 508
+  },
+  "deps/tre/lib/tre-ast.c": {
+   "area": "area:deps/tre/lib",
+   "loc": 198
+  },
+  "deps/tre/lib/tre-ast.h": {
+   "area": "area:deps/tre/lib",
+   "loc": 104
+  },
+  "deps/tre/lib/tre-compile.c": {
+   "area": "area:deps/tre/lib",
+   "loc": 2398
+  },
+  "deps/tre/lib/tre-compile.h": {
+   "area": "area:deps/tre/lib",
+   "loc": 20
+  },
+  "deps/tre/lib/tre-filter.c": {
+   "area": "area:deps/tre/lib",
+   "loc": 63
+  },
+  "deps/tre/lib/tre-filter.h": {
+   "area": "area:deps/tre/lib",
+   "loc": 12
+  },
+  "deps/tre/lib/tre-internal.h": {
+   "area": "area:deps/tre/lib",
+   "loc": 267
+  },
+  "deps/tre/lib/tre-match-backtrack.c": {
+   "area": "area:deps/tre/lib",
+   "loc": 618
+  },
+  "deps/tre/lib/tre-match-parallel.c": {
+   "area": "area:deps/tre/lib",
+   "loc": 479
+  },
+  "deps/tre/lib/tre-match-utils.h": {
+   "area": "area:deps/tre/lib",
+   "loc": 190
+  },
+  "deps/tre/lib/tre-mem.c": {
+   "area": "area:deps/tre/lib",
+   "loc": 135
+  },
+  "deps/tre/lib/tre-mem.h": {
+   "area": "area:deps/tre/lib",
+   "loc": 47
+  },
+  "deps/tre/lib/tre-parse.c": {
+   "area": "area:deps/tre/lib",
+   "loc": 1618
+  },
+  "deps/tre/lib/tre-parse.h": {
+   "area": "area:deps/tre/lib",
+   "loc": 45
+  },
+  "deps/tre/lib/tre-stack.c": {
+   "area": "area:deps/tre/lib",
+   "loc": 106
+  },
+  "deps/tre/lib/tre-stack.h": {
+   "area": "area:deps/tre/lib",
+   "loc": 58
+  },
+  "deps/tre/lib/xmalloc.c": {
+   "area": "area:deps/tre/lib",
+   "loc": 307
+  },
+  "deps/tre/lib/xmalloc.h": {
+   "area": "area:deps/tre/lib",
+   "loc": 62
+  },
+  "deps/tre/local_includes/regex.h": {
+   "area": "area:deps/tre/local_includes",
+   "loc": 40
+  },
+  "deps/tre/local_includes/tre-config.h": {
+   "area": "area:deps/tre/local_includes",
+   "loc": 12
+  },
+  "deps/tre/local_includes/tre.h": {
+   "area": "area:deps/tre/local_includes",
+   "loc": 279
+  },
+  "deps/xxhash/xxhash.c": {
+   "area": "area:deps/xxhash",
+   "loc": 39
+  },
+  "deps/xxhash/xxhash.h": {
+   "area": "area:deps/xxhash",
+   "loc": 6850
+  },
+  "modules/vector-sets/examples/cli-tool/cli.py": {
+   "area": "area:modules/vector-sets/examples",
+   "loc": 137
+  },
+  "modules/vector-sets/examples/glove-100/insert.py": {
+   "area": "area:modules/vector-sets/examples",
+   "loc": 45
+  },
+  "modules/vector-sets/examples/glove-100/recall.py": {
+   "area": "area:modules/vector-sets/examples",
+   "loc": 70
+  },
+  "modules/vector-sets/examples/movies/insert.py": {
+   "area": "area:modules/vector-sets/examples",
+   "loc": 46
+  },
+  "modules/vector-sets/expr.c": {
+   "area": "area:modules/vector-sets",
+   "loc": 846
+  },
+  "modules/vector-sets/fastjson.c": {
+   "area": "area:modules/vector-sets",
+   "loc": 385
+  },
+  "modules/vector-sets/fastjson_test.c": {
+   "area": "area:modules/vector-sets",
+   "loc": 338
+  },
+  "modules/vector-sets/hnsw.c": {
+   "area": "area:modules/vector-sets",
+   "loc": 2915
+  },
+  "modules/vector-sets/hnsw.h": {
+   "area": "area:modules/vector-sets",
+   "loc": 173
+  },
+  "modules/vector-sets/mixer.h": {
+   "area": "area:modules/vector-sets",
+   "loc": 91
+  },
+  "modules/vector-sets/test.py": {
+   "area": "area:modules/vector-sets",
+   "loc": 248
+  },
+  "modules/vector-sets/vset.c": {
+   "area": "area:modules/vector-sets",
+   "loc": 2328
+  },
+  "modules/vector-sets/vset_config.c": {
+   "area": "area:modules/vector-sets",
+   "loc": 43
+  },
+  "modules/vector-sets/vset_config.h": {
+   "area": "area:modules/vector-sets",
+   "loc": 18
+  },
+  "modules/vector-sets/w2v.c": {
+   "area": "area:modules/vector-sets",
+   "loc": 460
+  },
+  "src/acl.c": {
+   "area": "area:src",
+   "loc": 3112
+  },
+  "src/adlist.c": {
+   "area": "area:src",
+   "loc": 351
+  },
+  "src/adlist.h": {
+   "area": "area:src",
+   "loc": 69
+  },
+  "src/ae.c": {
+   "area": "area:src",
+   "loc": 479
+  },
+  "src/ae.h": {
+   "area": "area:src",
+   "loc": 103
+  },
+  "src/ae_epoll.c": {
+   "area": "area:src",
+   "loc": 100
+  },
+  "src/ae_evport.c": {
+   "area": "area:src",
+   "loc": 267
+  },
+  "src/ae_kqueue.c": {
+   "area": "area:src",
+   "loc": 154
+  },
+  "src/ae_select.c": {
+   "area": "area:src",
+   "loc": 74
+  },
+  "src/anet.c": {
+   "area": "area:src",
+   "loc": 720
+  },
+  "src/anet.h": {
+   "area": "area:src",
+   "loc": 50
+  },
+  "src/aof.c": {
+   "area": "area:src",
+   "loc": 3719
+  },
+  "src/asciilogo.h": {
+   "area": "area:src",
+   "loc": 26
+  },
+  "src/atomicvar.h": {
+   "area": "area:src",
+   "loc": 208
+  },
+  "src/bio.c": {
+   "area": "area:src",
+   "loc": 400
+  },
+  "src/bio.h": {
+   "area": "area:src",
+   "loc": 42
+  },
+  "src/bitops.c": {
+   "area": "area:src",
+   "loc": 2751
+  },
+  "src/bitroar.c": {
+   "area": "area:src",
+   "loc": 1722
+  },
+  "src/bitroar.h": {
+   "area": "area:src",
+   "loc": 99
+  },
+  "src/bless.c": {
+   "area": "area:src",
+   "loc": 248
+  },
+  "src/blocked.c": {
+   "area": "area:src",
+   "loc": 773
+  },
+  "src/call_reply.c": {
+   "area": "area:src",
+   "loc": 486
+  },
+  "src/call_reply.h": {
+   "area": "area:src",
+   "loc": 35
+  },
+  "src/childinfo.c": {
+   "area": "area:src",
+   "loc": 141
+  },
+  "src/chk.c": {
+   "area": "area:src",
+   "loc": 667
+  },
+  "src/chk.h": {
+   "area": "area:src",
+   "loc": 68
+  },
+  "src/cli_commands.c": {
+   "area": "area:src",
+   "loc": 11
+  },
+  "src/cli_commands.h": {
+   "area": "area:src",
+   "loc": 39
+  },
+  "src/cli_common.c": {
+   "area": "area:src",
+   "loc": 540
+  },
+  "src/cli_common.h": {
+   "area": "area:src",
+   "loc": 83
+  },
+  "src/client_comp.c": {
+   "area": "area:src",
+   "loc": 747
+  },
+  "src/client_comp.h": {
+   "area": "area:src",
+   "loc": 62
+  },
+  "src/cluster.c": {
+   "area": "area:src",
+   "loc": 2224
+  },
+  "src/cluster.h": {
+   "area": "area:src",
+   "loc": 336
+  },
+  "src/cluster_asm.c": {
+   "area": "area:src",
+   "loc": 3676
+  },
+  "src/cluster_asm.h": {
+   "area": "area:src",
+   "loc": 61
+  },
+  "src/cluster_legacy.c": {
+   "area": "area:src",
+   "loc": 6126
+  },
+  "src/cluster_legacy.h": {
+   "area": "area:src",
+   "loc": 344
+  },
+  "src/cluster_slot_stats.c": {
+   "area": "area:src",
+   "loc": 338
+  },
+  "src/cluster_slot_stats.h": {
+   "area": "area:src",
+   "loc": 28
+  },
+  "src/commands.c": {
+   "area": "area:src",
+   "loc": 11
+  },
+  "src/commands.h": {
+   "area": "area:src",
+   "loc": 35
+  },
+  "src/config.c": {
+   "area": "area:src",
+   "loc": 4338
+  },
+  "src/config.h": {
+   "area": "area:src",
+   "loc": 350
+  },
+  "src/connection.c": {
+   "area": "area:src",
+   "loc": 165
+  },
+  "src/connection.h": {
+   "area": "area:src",
+   "loc": 404
+  },
+  "src/connhelpers.h": {
+   "area": "area:src",
+   "loc": 58
+  },
+  "src/crc16.c": {
+   "area": "area:src",
+   "loc": 84
+  },
+  "src/crc16_slottable.h": {
+   "area": "area:src",
+   "loc": 831
+  },
+  "src/crc64.c": {
+   "area": "area:src",
+   "loc": 522
+  },
+  "src/crc64.h": {
+   "area": "area:src",
+   "loc": 11
+  },
+  "src/crccombine.c": {
+   "area": "area:src",
+   "loc": 223
+  },
+  "src/crccombine.h": {
+   "area": "area:src",
+   "loc": 6
+  },
+  "src/crcspeed.c": {
+   "area": "area:src",
+   "loc": 350
+  },
+  "src/crcspeed.h": {
+   "area": "area:src",
+   "loc": 54
+  },
+  "src/db.c": {
+   "area": "area:src",
+   "loc": 3688
+  },
+  "src/debug.c": {
+   "area": "area:src",
+   "loc": 2963
+  },
+  "src/debugmacro.h": {
+   "area": "area:src",
+   "loc": 23
+  },
+  "src/defrag.c": {
+   "area": "area:src",
+   "loc": 2093
+  },
+  "src/dict.c": {
+   "area": "area:src",
+   "loc": 3788
+  },
+  "src/dict.h": {
+   "area": "area:src",
+   "loc": 330
+  },
+  "src/ebuckets.c": {
+   "area": "area:src",
+   "loc": 2323
+  },
+  "src/ebuckets.h": {
+   "area": "area:src",
+   "loc": 261
+  },
+  "src/endianconv.c": {
+   "area": "area:src",
+   "loc": 91
+  },
+  "src/endianconv.h": {
+   "area": "area:src",
+   "loc": 60
+  },
+  "src/estore.c": {
+   "area": "area:src",
+   "loc": 418
+  },
+  "src/estore.h": {
+   "area": "area:src",
+   "loc": 67
+  },
+  "src/eval.c": {
+   "area": "area:src",
+   "loc": 1638
+  },
+  "src/eventnotifier.c": {
+   "area": "area:src",
+   "loc": 86
+  },
+  "src/eventnotifier.h": {
+   "area": "area:src",
+   "loc": 28
+  },
+  "src/evict.c": {
+   "area": "area:src",
+   "loc": 746
+  },
+  "src/expire.c": {
+   "area": "area:src",
+   "loc": 867
+  },
+  "src/fast_float_strtod.c": {
+   "area": "area:src",
+   "loc": 981
+  },
+  "src/fast_float_strtod.h": {
+   "area": "area:src",
+   "loc": 8
+  },
+  "src/fmacros.h": {
+   "area": "area:src",
+   "loc": 46
+  },
+  "src/fmtargs.h": {
+   "area": "area:src",
+   "loc": 204
+  },
+  "src/function_lua.c": {
+   "area": "area:src",
+   "loc": 450
+  },
+  "src/functions.c": {
+   "area": "area:src",
+   "loc": 1019
+  },
+  "src/functions.h": {
+   "area": "area:src",
+   "loc": 107
+  },
+  "src/fwtree.c": {
+   "area": "area:src",
+   "loc": 199
+  },
+  "src/fwtree.h": {
+   "area": "area:src",
+   "loc": 57
+  },
+  "src/gcra.c": {
+   "area": "area:src",
+   "loc": 256
+  },
+  "src/geo.c": {
+   "area": "area:src",
+   "loc": 914
+  },
+  "src/geo.h": {
+   "area": "area:src",
+   "loc": 18
+  },
+  "src/geohash.c": {
+   "area": "area:src",
+   "loc": 244
+  },
+  "src/geohash.h": {
+   "area": "area:src",
+   "loc": 121
+  },
+  "src/geohash_helper.c": {
+   "area": "area:src",
+   "loc": 253
+  },
+  "src/geohash_helper.h": {
+   "area": "area:src",
+   "loc": 58
+  },
+  "src/hash_entry.c": {
+   "area": "area:src",
+   "loc": 343
+  },
+  "src/hash_entry.h": {
+   "area": "area:src",
+   "loc": 121
+  },
+  "src/hotkeys.c": {
+   "area": "area:src",
+   "loc": 583
+  },
+  "src/hyperloglog.c": {
+   "area": "area:src",
+   "loc": 1928
+  },
+  "src/hyperloglog.h": {
+   "area": "area:src",
+   "loc": 19
+  },
+  "src/intset.c": {
+   "area": "area:src",
+   "loc": 497
+  },
+  "src/intset.h": {
+   "area": "area:src",
+   "loc": 53
+  },
+  "src/iothread.c": {
+   "area": "area:src",
+   "loc": 973
+  },
+  "src/keymeta.c": {
+   "area": "area:src",
+   "loc": 841
+  },
+  "src/keymeta.h": {
+   "area": "area:src",
+   "loc": 136
+  },
+  "src/kvstore.c": {
+   "area": "area:src",
+   "loc": 1036
+  },
+  "src/kvstore.h": {
+   "area": "area:src",
+   "loc": 142
+  },
+  "src/latency.c": {
+   "area": "area:src",
+   "loc": 630
+  },
+  "src/latency.h": {
+   "area": "area:src",
+   "loc": 73
+  },
+  "src/lazyfree.c": {
+   "area": "area:src",
+   "loc": 366
+  },
+  "src/listpack.c": {
+   "area": "area:src",
+   "loc": 3320
+  },
+  "src/listpack.h": {
+   "area": "area:src",
+   "loc": 93
+  },
+  "src/listpack_malloc.h": {
+   "area": "area:src",
+   "loc": 27
+  },
+  "src/localtime.c": {
+   "area": "area:src",
+   "loc": 89
+  },
+  "src/logreqres.c": {
+   "area": "area:src",
+   "loc": 300
+  },
+  "src/lolwut.c": {
+   "area": "area:src",
+   "loc": 153
+  },
+  "src/lolwut.h": {
+   "area": "area:src",
+   "loc": 29
+  },
+  "src/lolwut5.c": {
+   "area": "area:src",
+   "loc": 145
+  },
+  "src/lolwut6.c": {
+   "area": "area:src",
+   "loc": 167
+  },
+  "src/lolwut8.c": {
+   "area": "area:src",
+   "loc": 156
+  },
+  "src/lzf.h": {
+   "area": "area:src",
+   "loc": 102
+  },
+  "src/lzfP.h": {
+   "area": "area:src",
+   "loc": 168
+  },
+  "src/lzf_c.c": {
+   "area": "area:src",
+   "loc": 287
+  },
+  "src/lzf_d.c": {
+   "area": "area:src",
+   "loc": 178
+  },
+  "src/lzf_d_2.c": {
+   "area": "area:src",
+   "loc": 374
+  },
+  "src/memory_prefetch.c": {
+   "area": "area:src",
+   "loc": 319
+  },
+  "src/memory_prefetch.h": {
+   "area": "area:src",
+   "loc": 34
+  },
+  "src/memtest.c": {
+   "area": "area:src",
+   "loc": 312
+  },
+  "src/modules/helloacl.c": {
+   "area": "area:src/modules",
+   "loc": 157
+  },
+  "src/modules/helloblock.c": {
+   "area": "area:src/modules",
+   "loc": 169
+  },
+  "src/modules/hellocluster.c": {
+   "area": "area:src/modules",
+   "loc": 83
+  },
+  "src/modules/hellodict.c": {
+   "area": "area:src/modules",
+   "loc": 95
+  },
+  "src/modules/hellohook.c": {
+   "area": "area:src/modules",
+   "loc": 64
+  },
+  "src/modules/hellotimer.c": {
+   "area": "area:src/modules",
+   "loc": 47
+  },
+  "src/modules/hellotype.c": {
+   "area": "area:src/modules",
+   "loc": 293
+  },
+  "src/modules/helloworld.c": {
+   "area": "area:src/modules",
+   "loc": 508
+  },
+  "src/monotonic.c": {
+   "area": "area:src",
+   "loc": 402
+  },
+  "src/monotonic.h": {
+   "area": "area:src",
+   "loc": 56
+  },
+  "src/mstr.c": {
+   "area": "area:src",
+   "loc": 449
+  },
+  "src/mstr.h": {
+   "area": "area:src",
+   "loc": 201
+  },
+  "src/mt19937-64.c": {
+   "area": "area:src",
+   "loc": 156
+  },
+  "src/mt19937-64.h": {
+   "area": "area:src",
+   "loc": 66
+  },
+  "src/multi.c": {
+   "area": "area:src",
+   "loc": 481
+  },
+  "src/networking.c": {
+   "area": "area:src",
+   "loc": 5632
+  },
+  "src/notify.c": {
+   "area": "area:src",
+   "loc": 274
+  },
+  "src/object.c": {
+   "area": "area:src",
+   "loc": 1804
+  },
+  "src/object.h": {
+   "area": "area:src",
+   "loc": 207
+  },
+  "src/pqsort.c": {
+   "area": "area:src",
+   "loc": 164
+  },
+  "src/pqsort.h": {
+   "area": "area:src",
+   "loc": 17
+  },
+  "src/pubsub.c": {
+   "area": "area:src",
+   "loc": 927
+  },
+  "src/quicklist.c": {
+   "area": "area:src",
+   "loc": 3259
+  },
+  "src/quicklist.h": {
+   "area": "area:src",
+   "loc": 197
+  },
+  "src/rand.c": {
+   "area": "area:src",
+   "loc": 86
+  },
+  "src/rand.h": {
+   "area": "area:src",
+   "loc": 14
+  },
+  "src/rax.c": {
+   "area": "area:src",
+   "loc": 2904
+  },
+  "src/rax.h": {
+   "area": "area:src",
+   "loc": 255
+  },
+  "src/rax_malloc.h": {
+   "area": "area:src",
+   "loc": 26
+  },
+  "src/rdb.c": {
+   "area": "area:src",
+   "loc": 5296
+  },
+  "src/rdb.h": {
+   "area": "area:src",
+   "loc": 179
+  },
+  "src/redis-benchmark.c": {
+   "area": "area:src",
+   "loc": 1980
+  },
+  "src/redis-check-aof.c": {
+   "area": "area:src",
+   "loc": 524
+  },
+  "src/redis-check-rdb.c": {
+   "area": "area:src",
+   "loc": 442
+  },
+  "src/redis-cli.c": {
+   "area": "area:src",
+   "loc": 10762
+  },
+  "src/redis-trib.rb": {
+   "area": "area:src",
+   "loc": 116
+  },
+  "src/redisassert.c": {
+   "area": "area:src",
+   "loc": 55
+  },
+  "src/redisassert.h": {
+   "area": "area:src",
+   "loc": 29
+  },
+  "src/redismodule.h": {
+   "area": "area:src",
+   "loc": 1809
+  },
+  "src/release.c": {
+   "area": "area:src",
+   "loc": 40
+  },
+  "src/replication.c": {
+   "area": "area:src",
+   "loc": 5055
+  },
+  "src/resp_parser.c": {
+   "area": "area:src",
+   "loc": 188
+  },
+  "src/resp_parser.h": {
+   "area": "area:src",
+   "loc": 52
+  },
+  "src/rio.c": {
+   "area": "area:src",
+   "loc": 643
+  },
+  "src/rio.h": {
+   "area": "area:src",
+   "loc": 183
+  },
+  "src/script.c": {
+   "area": "area:src",
+   "loc": 591
+  },
+  "src/script.h": {
+   "area": "area:src",
+   "loc": 85
+  },
+  "src/script_lua.c": {
+   "area": "area:src",
+   "loc": 1568
+  },
+  "src/script_lua.h": {
+   "area": "area:src",
+   "loc": 61
+  },
+  "src/sds.c": {
+   "area": "area:src",
+   "loc": 1447
+  },
+  "src/sds.h": {
+   "area": "area:src",
+   "loc": 312
+  },
+  "src/sdsalloc.h": {
+   "area": "area:src",
+   "loc": 33
+  },
+  "src/sentinel.c": {
+   "area": "area:src",
+   "loc": 5064
+  },
+  "src/server.c": {
+   "area": "area:src",
+   "loc": 7894
+  },
+  "src/server.h": {
+   "area": "area:src",
+   "loc": 4838
+  },
+  "src/set_entry.c": {
+   "area": "area:src",
+   "loc": 219
+  },
+  "src/set_entry.h": {
+   "area": "area:src",
+   "loc": 124
+  },
+  "src/setcpuaffinity.c": {
+   "area": "area:src",
+   "loc": 135
+  },
+  "src/setproctitle.c": {
+   "area": "area:src",
+   "loc": 265
+  },
+  "src/sha1.c": {
+   "area": "area:src",
+   "loc": 208
+  },
+  "src/sha1.h": {
+   "area": "area:src",
+   "loc": 24
+  },
+  "src/sha256.c": {
+   "area": "area:src",
+   "loc": 145
+  },
+  "src/sha256.h": {
+   "area": "area:src",
+   "loc": 28
+  },
+  "src/siphash.c": {
+   "area": "area:src",
+   "loc": 323
+  },
+  "src/slowlog.c": {
+   "area": "area:src",
+   "loc": 323
+  },
+  "src/slowlog.h": {
+   "area": "area:src",
+   "loc": 39
+  },
+  "src/socket.c": {
+   "area": "area:src",
+   "loc": 391
+  },
+  "src/solarisfixes.h": {
+   "area": "area:src",
+   "loc": 28
+  },
+  "src/sort.c": {
+   "area": "area:src",
+   "loc": 701
+  },
+  "src/sparkline.c": {
+   "area": "area:src",
+   "loc": 143
+  },
+  "src/sparkline.h": {
+   "area": "area:src",
+   "loc": 33
+  },
+  "src/sparsearray.c": {
+   "area": "area:src",
+   "loc": 1838
+  },
+  "src/sparsearray.h": {
+   "area": "area:src",
+   "loc": 269
+  },
+  "src/stream.h": {
+   "area": "area:src",
+   "loc": 241
+  },
+  "src/strl.c": {
+   "area": "area:src",
+   "loc": 73
+  },
+  "src/syncio.c": {
+   "area": "area:src",
+   "loc": 110
+  },
+  "src/syscheck.c": {
+   "area": "area:src",
+   "loc": 312
+  },
+  "src/syscheck.h": {
+   "area": "area:src",
+   "loc": 22
+  },
+  "src/t_array.c": {
+   "area": "area:src",
+   "loc": 1781
+  },
+  "src/t_hash.c": {
+   "area": "area:src",
+   "loc": 6037
+  },
+  "src/t_list.c": {
+   "area": "area:src",
+   "loc": 1553
+  },
+  "src/t_set.c": {
+   "area": "area:src",
+   "loc": 4026
+  },
+  "src/t_stream.c": {
+   "area": "area:src",
+   "loc": 6423
+  },
+  "src/t_string.c": {
+   "area": "area:src",
+   "loc": 1518
+  },
+  "src/t_zset.c": {
+   "area": "area:src",
+   "loc": 5608
+  },
+  "src/testhelp.h": {
+   "area": "area:src",
+   "loc": 41
+  },
+  "src/threads_mngr.c": {
+   "area": "area:src",
+   "loc": 134
+  },
+  "src/threads_mngr.h": {
+   "area": "area:src",
+   "loc": 40
+  },
+  "src/timeout.c": {
+   "area": "area:src",
+   "loc": 172
+  },
+  "src/tls.c": {
+   "area": "area:src",
+   "loc": 1364
+  },
+  "src/tlshelpers.h": {
+   "area": "area:src",
+   "loc": 94
+  },
+  "src/tracking.c": {
+   "area": "area:src",
+   "loc": 696
+  },
+  "src/unix.c": {
+   "area": "area:src",
+   "loc": 190
+  },
+  "src/util.c": {
+   "area": "area:src",
+   "loc": 1670
+  },
+  "src/util.h": {
+   "area": "area:src",
+   "loc": 126
+  },
+  "src/vector.c": {
+   "area": "area:src",
+   "loc": 195
+  },
+  "src/vector.h": {
+   "area": "area:src",
+   "loc": 106
+  },
+  "src/version.h": {
+   "area": "area:src",
+   "loc": 2
+  },
+  "src/ziplist.c": {
+   "area": "area:src",
+   "loc": 2374
+  },
+  "src/ziplist.h": {
+   "area": "area:src",
+   "loc": 68
+  },
+  "src/zipmap.c": {
+   "area": "area:src",
+   "loc": 465
+  },
+  "src/zipmap.h": {
+   "area": "area:src",
+   "loc": 30
+  },
+  "src/zmalloc.c": {
+   "area": "area:src",
+   "loc": 1146
+  },
+  "src/zmalloc.h": {
+   "area": "area:src",
+   "loc": 153
+  },
+  "src/zset_btree.c": {
+   "area": "area:src",
+   "loc": 5970
+  },
+  "src/zset_btree.h": {
+   "area": "area:src",
+   "loc": 146
+  },
+  "tools/array-bench.py": {
+   "area": "area:tools",
+   "loc": 392
+  },
+  "tools/bitroar-intarray-bench.py": {
+   "area": "area:tools",
+   "loc": 322
+  },
+  "utils/corrupt_rdb.c": {
+   "area": "area:utils",
+   "loc": 43
+  },
+  "utils/generate-command-code.py": {
+   "area": "area:utils",
+   "loc": 531
+  },
+  "utils/generate-commands-json.py": {
+   "area": "area:utils",
+   "loc": 158
+  },
+  "utils/generate-fmtargs.py": {
+   "area": "area:utils",
+   "loc": 15
+  },
+  "utils/generate-module-api-doc.rb": {
+   "area": "area:utils",
+   "loc": 181
+  },
+  "utils/hyperloglog/hll-err.rb": {
+   "area": "area:utils/hyperloglog",
+   "loc": 28
+  },
+  "utils/hyperloglog/hll-gnuplot-graph.rb": {
+   "area": "area:utils/hyperloglog",
+   "loc": 87
+  },
+  "utils/lru/lfu-simulation.c": {
+   "area": "area:utils/lru",
+   "loc": 136
+  },
+  "utils/lru/test-lru.rb": {
+   "area": "area:utils/lru",
+   "loc": 194
+  },
+  "utils/redis-copy.rb": {
+   "area": "area:utils",
+   "loc": 35
+  },
+  "utils/redis-sha1.rb": {
+   "area": "area:utils",
+   "loc": 52
+  },
+  "utils/reply_schema_linter.js": {
+   "area": "area:utils",
+   "loc": 30
+  },
+  "utils/req-res-log-validator.py": {
+   "area": "area:utils",
+   "loc": 309
+  },
+  "utils/srandmember/showdist.rb": {
+   "area": "area:utils",
+   "loc": 30
+  },
+  "utils/srandmember/showfreq.rb": {
+   "area": "area:utils",
+   "loc": 21
+  },
+  "utils/tracking_collisions.c": {
+   "area": "area:utils",
+   "loc": 72
+  }
+ },
+ "hash": "1f1af2027476",
+ "imports": [],
+ "repo": {
+  "name": "redis",
+  "packages": [
+   "."
+  ]
+ },
+ "unresolved": {},
+ "uses": [
+  [
+   "modules/vector-sets/examples/cli-tool/cli.py",
+   "service:fast-cache",
+   "package"
+  ],
+  [
+   "modules/vector-sets/examples/glove-100/insert.py",
+   "service:fast-cache",
+   "package"
+  ],
+  [
+   "modules/vector-sets/examples/glove-100/recall.py",
+   "service:fast-cache",
+   "package"
+  ],
+  [
+   "modules/vector-sets/examples/movies/insert.py",
+   "service:fast-cache",
+   "package"
+  ],
+  [
+   "modules/vector-sets/test.py",
+   "service:fast-cache",
+   "package"
+  ],
+  [
+   "utils/req-res-log-validator.py",
+   "service:fast-cache",
+   "package"
+  ]
+ ],
+ "version": 1
+}

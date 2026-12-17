@@ -6,12 +6,12 @@ description: >-
   codebase for someone who does not code, help someone sell or talk about their
   product, visualize the repo as a poster or cover, or draw the codebase.
   Trace a real behavior in the source and draw an original soft-lit object.
-  Vyo prints it as Obsidian, Alabaster, Optics, Riso or Contour.
+  Vyo animates it as Collage or prints it in the requested style.
 ---
 
 # vyo
 
-**Default to a Luminous poster.** Follow “Make a luminous poster” for an open-ended request. The agent invents the object and draws the light. Vyo prints it with the repository’s real line counts and imports, sets the headline and places small labels. Use another workflow only for a specific request, such as an animated cover, or a preference in `project-context.md`.
+**Lead with animated Collage.** Follow “Make an animated Collage” unless the user or project context requests another style.
 
 Run commands from the target repo. `<repo>` is the app's directory, `<name>` its folder name, and `<facts>` is `<repo>/vyo/<name>-facts.json`.
 
@@ -23,15 +23,50 @@ Render tries Playwright’s Chromium and then Google Chrome. If both fail, follo
 
 **Findings.** Use `sketch --strict` to return a failing exit code for every ✗ finding while keeping the preview. A `✗` line fails the poster and a `!` line weakens it; each names the one change to make, so make it, then run the same command again.
 
+## Make an animated Collage
+
+Run from the target repo. Use the actual folder name for `<name>`.
+
+```bash
+npx vyo scan . --out vyo/<name>-facts.json
+npx vyo show vyo/<name>-facts.json
+npx vyo compose vyo/<name>-facts.json --repo . --out vyo/<name>-poster.json
+```
+
+1. **Find a real action.** Read the README, follow one input through the source and verify the outcome in a test or example. Write a sentence someone can act out. Separate example values from product defaults. Keep the source paths for your reply.
+2. **Design the object.** Sketch two ideas mentally. Pick the object whose shape changes at the exact moment the code makes a decision. A handoff note can travel along the fold of a paper plane. What would physically move, disappear or meet in this repo? If swapping in a different product name still works, look deeper.
+3. **Study the drawings beside this skill.** Read [Hypher](collage/hypher.json) and the example closest to the action. Keep the new scan's facts and metadata. Write fresh paths. Select the motion that explains the behavior.
+
+| Action | `motion.effect` | How to draw for it |
+|---|---|---|
+| Send or hand off | `flight` | Point toward the upper right. Use a bright leading face, a shaded underside and a narrow red crease that leads to the tip. |
+| Expire or consume | `dissolve` | Erosion starts at the bottom. Put the expendable part there. [Redis](collage/redis.json) loses its teeth first. |
+| Join two sides | `join` | The two sides move apart along the long axis of the drawing. Make the central connection red so it disappears and locks back in. See [Git](collage/git.json). |
+| Route or select | `trace` | A pulse travels upward. Draw an unbroken red path from bottom to destination and keep the unused paths cool. See [Express](collage/express.json). |
+
+4. **Fill the JSON.** Keep `style: "collage"`, `palette: "prism"` and start with `"motion": {"kind":"collage","effect":"flight","seconds":8}`. Change the effect above and use 4–12 whole seconds. Set `figure.regions[0].accent` to a relevant scanned area. Describe the interpretation in `subject.concept`. Put the drawing in `subject.svg` as a string.
+   - Use a black rectangle behind one large silhouette in `viewBox="0 0 840 1190"`. Aim for 700–800 units across its longest dimension. The renderer centers it above a fixed caption. Omit sanctuary and refraction overrides. Leave `microType` empty.
+   - Cut generous holes and gaps. Shade broad planes with gradients from ice through cyan and blue to indigo. Use pure red on one meaningful seam or moving part, wide enough to survive at thumbnail size. Vyo generates the texture. Keep lettering, fine lines, chips, scripts and animation out of the SVG.
+   - Set the short product name, a one-line headline describing the action and a brief legend in `figure.texts[0].text` explaining what changes. Keep the caption readable while the drawing moves.
+5. **Inspect before sharing.** Run the commands below. Look at the thumbnail with the title covered. Can you name the object and locate the active part? If edges merge, widen the gaps. If a face disappears, lighten its gradient. Watch a full loop and check the direction, the moment of change and the return. Fix the drawing and render again when an action is unclear.
+
+```bash
+npx vyo sketch vyo/<name>-poster.json --strict
+npx vyo render vyo/<name>-poster.json
+```
+
+Share the standalone animated HTML and a PNG preview. Click or press Space on the focused poster to pause. Reduced motion starts paused. Add `--gif` to render for MP4 and GIF with ffmpeg. For the original static Collage layout remove `motion` and follow the sanctuary guidance below. For other styles compose a fresh scaffold with the desired style. Follow “Reply in chat” when delivering.
+
 ## Pick an art direction
 
-Choose one of the five Luminous styles below for a poster. The other formats are available on request.
+Keep the chosen medium when revising an existing poster.
 
 | Art direction | Command | Best for |
 |---|---|---|
-| **Luminous Print** *(flagship — bespoke per repo)* | `compose --frame luminous --style obsidian\|alabaster\|optics\|riso\|contour --palette crimson\|pine\|abyss\|vermilion\|cobalt` | Bespoke visual explanation of *whatever* the repo is: author ONE soft-lit SVG metaphor (radial/linear gradients, Gaussian blur glow, shadow cavities, one glowing focal accent heart), and vyo refracts it through real codebase LOC/import strata into any of **5 print styles** (`obsidian`, `alabaster`, `optics`, `riso`, `contour`) with zone-anchored plain-language micro-type and frameless typography |
-| **Data-as-Art Vector Plate** *(flagship)* | `compose --frame plate --plate topo\|blueprint --layout editorial\|blueprint\|macro\|classic --ground obsidian\|carbon\|abyss\|graphite\|bone` | Album-cover / gallery print driven straight from the codebase: marching-squares topographic elevation maps (`topo`) or octilinear PCB circuit schematics wired from real imports (`blueprint`), with `pulse`/`signal` looping GIFs |
-| **Studio-Lit 3D Cover** *(flagship)* | `compose --frame cover --finish studio\|halftone\|wireframe\|type --layout editorial\|classic\|blueprint\|macro --ground obsidian\|carbon\|abyss\|graphite\|bone` | Sculpted 3D product object cut by real line shares: continuous-tone studio lighting (`studio`: softbox key + Fresnel rim + distance-field AO + film grain), precision 22.5° `halftone` dot-matrix, smoked-glass `wireframe` contours, or classic 6px Commit Mono `type` relief across 22 ready silhouettes or traced PNG masks |
+| **Animated Collage** | `compose` | One action in a looping cutout illustration |
+| **Luminous Print** | `compose --frame luminous --style obsidian\|alabaster\|optics\|riso\|contour --palette crimson\|pine\|abyss\|vermilion\|cobalt` | Bespoke visual explanation of *whatever* the repo is: author ONE soft-lit SVG metaphor (radial/linear gradients, Gaussian blur glow, shadow cavities, one glowing focal accent heart), and vyo refracts it through real codebase LOC/import strata into any of **5 print styles** (`obsidian`, `alabaster`, `optics`, `riso`, `contour`) with zone-anchored plain-language micro-type and frameless typography |
+| **Data-as-Art Vector Plate** | `compose --frame plate --plate topo\|blueprint --layout editorial\|blueprint\|macro\|classic --ground obsidian\|carbon\|abyss\|graphite\|bone` | Album-cover / gallery print driven straight from the codebase: marching-squares topographic elevation maps (`topo`) or octilinear PCB circuit schematics wired from real imports (`blueprint`), with `pulse`/`signal` looping GIFs |
+| **Studio-Lit 3D Cover** | `compose --frame cover --finish studio\|halftone\|wireframe\|type --layout editorial\|classic\|blueprint\|macro --ground obsidian\|carbon\|abyss\|graphite\|bone` | Sculpted 3D product object cut by real line shares: continuous-tone studio lighting (`studio`: softbox key + Fresnel rim + distance-field AO + film grain), precision 22.5° `halftone` dot-matrix, smoked-glass `wireframe` contours, or classic 6px Commit Mono `type` relief across 22 ready silhouettes or traced PNG masks |
 | **Zine / Turntable Cover** *(opt-in looks)* | `compose --frame cover --look xerox\|spin --ground bone\|obsidian\|carbon\|<legacy>` | Expressive `xerox` 2-plate photocopy treatment (`copier` loop) or 360° kinetic `spin` turntable in `type` finish |
 | **Editorial Shape Poster** | `compose --field shape --style relief\|rings\|symbols [--frame signal]` | Custom drawn silhouette (`ops`), ready object (`like`), or traced PNG logo (`mask`) with serif (`loose`) or brutalist (`signal`) typography |
 | **Architectural Field** | `compose --field seismic\|orbit\|slabs\|river\|... [--frame loose\|signal]` | Full-sheet typographic fields driven by LOC, files, and imports across 15 field engines |
@@ -45,15 +80,15 @@ All plates and covers support 4 gallery `--layout`s (`classic`, `editorial`, `bl
 A luminous poster lets you draw **whatever the repo actually is** — one evocative, soft-lit visual metaphor — and refracts it through the codebase's real file sizes and cross-area imports across **5 signature print styles** and **5 curated palettes**, paired with Vyo's frameless typography and zone-anchored plain-language micro-type. Follow these steps in order; you need nothing else in this file except "Reply in chat".
 
 **5 core print styles (`--style`):**
-- **`obsidian`** *(default)* — deep velvety dark `7px` optical mosaic (`120×170`) with glowing chromatic strata.
+- **`obsidian`** — deep velvety dark `7px` optical mosaic (`120×170`) with glowing chromatic strata.
 - **`alabaster`** — crisp daylight `7px` mineral-slate & vermilion/cobalt screenprint mosaic.
 - **`optics`** — full-resolution continuous darkroom refraction with horizontal slice cuts, kinetic trails, cyan-paired chromatic dispersion, specular halation, and fine 35mm monochrome film grain.
 - **`riso`** — 3-plate tactile risograph on warm archival washi paper (`#F6F3EB`) with codebase-driven horizontal plate misregistration, optical `multiply` overprint, and 2-octave cotton-fiber ink grain.
 - **`contour`** — sculpted Marching Squares topographic elevation iso-lines (works on both dark carbon and warm bone grounds) with glowing accent contours, codebase fault-line ticks, and cartographic label breaks.
 
-**2 opt-in editorial treatments (`--style`):**
+**2 editorial treatments (`--style`):**
 - **`raster`** *(opt-in, default palette `straw`)* — two-ink vertical-stroke print (`#152347` deep indigo on `#EFE2BE` warm straw) built from 93 evenly spaced strokes (`18px` physical pitch = `3.0px` at `280px` thumbnail for zero moiré), unprinted straw highlights, and quiet `Newsreader` serif typography in the sanctuary pocket. Omit `microType` or leave it empty. Labels are unsupported.
-- **`collage`** *(opt-in, default palette `prism`)* — dense, colorful micro-textured cutout fragments separated by deep black space (`#050507`) whose own crisp rectangular edges sculpt the subject silhouette, paired with quiet warm-ivory `Newsreader` serif typography. Omit `microType` or leave it empty. Labels are unsupported.
+- **`collage`** *(remove motion for the classic print, default palette `prism`)* — dense, colorful micro-textured cutout fragments separated by deep black space (`#050507`) whose own crisp rectangular edges sculpt the subject silhouette, paired with quiet warm-ivory `Newsreader` serif typography. Omit `microType` or leave it empty. Labels are unsupported.
 
 **Curated palettes (`--palette`):**
 - Core dark grounds: **`crimson`** (`#090A0D` + crimson, default for dark styles), **`pine`** (`#0A1311` + molten amber), **`abyss`** (`#070C18` + electric cyan).

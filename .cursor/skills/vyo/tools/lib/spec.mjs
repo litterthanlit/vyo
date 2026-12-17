@@ -810,7 +810,21 @@ export function validateSpec(spec) {
   if (spec.audience !== undefined) field("audience", spec.audience, LIMITS.audience);
 
   if (spec.motion !== undefined) {
-    if (frame === "luminous") err("motion: a luminous poster is a high-resolution still; remove motion");
+    if (frame === "luminous") {
+      const m = spec.motion;
+      if (spec.style !== "collage") err("motion: only Collage supports Luminous motion. Remove motion for a still.");
+      else if (!isObj(m)) err("motion: use { kind: 'collage', effect: 'flight', seconds: 8 }");
+      else {
+        unknownKeys(m, ["kind", "effect", "seconds"], "motion.", err);
+        if (m.kind !== "collage") err("motion.kind: use collage");
+        if (!["flight", "dissolve", "join", "trace"].includes(m.effect)) err("motion.effect: use flight, dissolve, join or trace");
+        if (!Number.isInteger(m.seconds) || !inRange(m.seconds, 4, 12)) err("motion.seconds: a whole number from 4 to 12");
+        const subject = spec.figure?.regions?.[0]?.subject;
+        if (subject?.sanctuary || subject?.refractMaskSvg || subject?.refractStrength !== undefined) {
+          err("motion: animated Collage reserves a fixed caption. Remove sanctuary, refractMaskSvg and refractStrength.");
+        }
+      }
+    }
     else if (!isObj(spec.motion)) err("motion: must be { kind, frames, fps }");
     else {
       unknownKeys(spec.motion, KEYS.motion, "motion.", err);
@@ -1040,6 +1054,7 @@ export function plateScaffold(facts, { plate = "topo", commit, date, accent, spl
  * @param {{ commit?: string, date: string, accent?: string | string[], theme?: "obsidian" | "alabaster", style?: string, palette?: string, parts?: { id: string, name: string }[], split?: string[], seed?: number }} o
  */
 export function luminousScaffold(facts, { commit, date, accent, theme, style, palette, parts = [], split, seed } = {}) {
+  if (style === undefined && theme === undefined && palette === undefined) style = "collage";
   const { style: effStyle, palette: effPalette, isLight } = resolveLuminousStyle({ style, palette, theme });
   const effTheme = LUMINOUS_THEMES.includes(theme) ? theme : isLight ? "alabaster" : "obsidian";
   const accentWord = LUMINOUS_PALETTE_WORDS[effPalette] ?? (isLight ? "vermilion" : "crimson");
@@ -1047,7 +1062,7 @@ export function luminousScaffold(facts, { commit, date, accent, theme, style, pa
   const svgHint = effStyle === "raster"
     ? `self-contained continuous-tone <svg viewBox="0 0 840 1190"> with soft chiaroscuro gradients on a clean ground; dark values become thick vertical ${accentWord} strokes and pale areas stay open straw`
     : effStyle === "collage"
-      ? `self-contained bold <svg viewBox="0 0 840 1190"> on a black ground with distinct tonal clusters separated by dramatic negative space; the engine packs them into colorful cutout fragments`
+      ? `draw one object on black in the upper 900px of <svg viewBox="0 0 840 1190">. Use cool gradients, open negative space and a red moving part`
       : `self-contained soft-lit <svg viewBox="0 0 840 1190"> with radialGradient/linearGradient, feGaussianBlur, carved shadow valleys, and one red focal point that prints in ${accentWord}`;
   const legendHint = isOptIn
     ? `one short plain sentence explaining what happens in the drawing, at most ${FRAME_ROLES.luminous.legend.max} characters`
@@ -1060,6 +1075,7 @@ export function luminousScaffold(facts, { commit, date, accent, theme, style, pa
     theme: effTheme,
     style: effStyle,
     palette: effPalette,
+    ...(effStyle === "collage" ? { motion: { kind: "collage", effect: "flight", seconds: 8 } } : {}),
     headline: hold(`one plain sentence about what the product does for a person, at most ${LIMITS.headline} characters`),
     figure: {
       regions: [

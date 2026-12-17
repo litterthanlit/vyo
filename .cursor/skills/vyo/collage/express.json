@@ -1,0 +1,41 @@
+{
+  "version": 3,
+  "frame": "luminous",
+  "facts": "0ba3fab08263",
+  "product": {
+    "name": "Express",
+    "repo": "express",
+    "date": "2026-12-17",
+    "commit": "43fca52"
+  },
+  "theme": "obsidian",
+  "style": "collage",
+  "palette": "prism",
+  "motion": {
+    "kind": "collage",
+    "effect": "trace",
+    "seconds": 8
+  },
+  "headline": "One request takes one path.",
+  "figure": {
+    "regions": [
+      {
+        "kind": "luminous",
+        "id": "luminous",
+        "accent": "area:lib",
+        "subject": {
+          "concept": "A red track carries a request through a fork to the matching destination.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"840\" height=\"1190\" viewBox=\"0 0 840 1190\"><defs><linearGradient id=\"ice\" x2=\"95%\" y2=\"65%\"><stop offset=\"0\" stop-color=\"#efffff\"/><stop offset=\"0.3333333333333333\" stop-color=\"#6fefff\"/><stop offset=\"0.6666666666666666\" stop-color=\"#2096ff\"/><stop offset=\"1\" stop-color=\"#233ccc\"/></linearGradient><linearGradient id=\"deep\" x2=\"95%\" y2=\"65%\"><stop offset=\"0\" stop-color=\"#351480\"/><stop offset=\"0.3333333333333333\" stop-color=\"#171070\"/><stop offset=\"0.6666666666666666\" stop-color=\"#251fac\"/><stop offset=\"1\" stop-color=\"#7023d3\"/></linearGradient><linearGradient id=\"blue\" x2=\"95%\" y2=\"65%\"><stop offset=\"0\" stop-color=\"#3628c9\"/><stop offset=\"0.3333333333333333\" stop-color=\"#06cafa\"/><stop offset=\"0.6666666666666666\" stop-color=\"#0745cc\"/><stop offset=\"1\" stop-color=\"#140970\"/></linearGradient><linearGradient id=\"fire\" x2=\"95%\" y2=\"65%\"><stop offset=\"0\" stop-color=\"#ff1239\"/><stop offset=\"0.3333333333333333\" stop-color=\"#ff5231\"/><stop offset=\"0.6666666666666666\" stop-color=\"#fb0042\"/><stop offset=\"1\" stop-color=\"#eb0922\"/></linearGradient></defs><rect width=\"840\" height=\"1190\" fill=\"#000\"/><path fill=\"url(#deep)\" d=\"M326 842V595Q326 475 430 388L578 260 492 184 804 116 767 431 701 380 547 518Q505 553 505 606V842Z\"/>\n<path fill=\"url(#ice)\" d=\"M293 844V624Q293 537 229 464L136 335 43 401 31 64 358 155 268 230 414 397Q473 466 473 595V844Z\"/>\n<path fill=\"url(#fire)\" d=\"M350 844V617Q350 515 272 428L151 272 104 309 94 144 255 179 209 220 354 404Q423 494 423 608V844Z\"/>\n<path fill=\"url(#blue)\" d=\"M488 670H530V842H488Z\"/></svg>"
+        },
+        "microType": []
+      }
+    ],
+    "texts": [
+      {
+        "role": "legend",
+        "id": "legend",
+        "text": "In the example app, /users lists TJ and Tobi. The other route lists posts."
+      }
+    ]
+  }
+}

@@ -135,5 +135,5 @@
     ctx.restore();
   }
 
-  window.__VYO_SERIF__ = { layoutQuietSerif, drawQuietSerif };
+  window.__VYO_SERIF__ = { layoutQuietSerif, drawQuietSerif, wrapSerifBalanced };
 })();

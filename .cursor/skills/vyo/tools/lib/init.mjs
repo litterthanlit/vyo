@@ -4,7 +4,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const PACKAGE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-export const SKILL_FILES = ["SKILL.md", "examples.md", "plain-language-rules.md", "project-context.example.md"];
+export const SKILL_FILES = ["SKILL.md", "examples.md", "plain-language-rules.md", "project-context.example.md",
+  "collage/hypher.json", "collage/redis.json", "collage/git.json", "collage/express.json"];
 export const EDITORS = { cursor: ".cursor", claude: ".claude" };
 
 const BEGIN = "<!-- vyo:begin · added by `vyo init` -->";
@@ -40,7 +41,7 @@ export function init(repo, { editors, codex }) {
   const written = [];
   for (const editor of editors) {
     const dir = path.join(EDITORS[editor], "skills", "vyo");
-    fs.mkdirSync(path.join(repo, dir), { recursive: true });
+    fs.mkdirSync(path.join(repo, dir, "collage"), { recursive: true });
     for (const f of SKILL_FILES) {
       fs.copyFileSync(path.join(PACKAGE, f), path.join(repo, dir, f));
       written.push(path.join(dir, f));

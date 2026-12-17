@@ -1,0 +1,41 @@
+{
+  "version": 3,
+  "frame": "luminous",
+  "facts": "1f1af2027476",
+  "product": {
+    "name": "Redis",
+    "repo": "redis",
+    "date": "2026-12-17",
+    "commit": "d64e92b"
+  },
+  "theme": "obsidian",
+  "style": "collage",
+  "palette": "prism",
+  "motion": {
+    "kind": "collage",
+    "effect": "dissolve",
+    "seconds": 8
+  },
+  "headline": "Give a key sixty seconds to live.",
+  "figure": {
+    "regions": [
+      {
+        "kind": "luminous",
+        "id": "luminous",
+        "accent": "area:src",
+        "subject": {
+          "concept": "A key wears away from its teeth to its bow as its deadline arrives.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"840\" height=\"1190\" viewBox=\"0 0 840 1190\"><defs><linearGradient id=\"ice\" x2=\"95%\" y2=\"65%\"><stop offset=\"0\" stop-color=\"#efffff\"/><stop offset=\"0.3333333333333333\" stop-color=\"#6fefff\"/><stop offset=\"0.6666666666666666\" stop-color=\"#2096ff\"/><stop offset=\"1\" stop-color=\"#233ccc\"/></linearGradient><linearGradient id=\"deep\" x2=\"95%\" y2=\"65%\"><stop offset=\"0\" stop-color=\"#351480\"/><stop offset=\"0.3333333333333333\" stop-color=\"#171070\"/><stop offset=\"0.6666666666666666\" stop-color=\"#251fac\"/><stop offset=\"1\" stop-color=\"#7023d3\"/></linearGradient><linearGradient id=\"blue\" x2=\"95%\" y2=\"65%\"><stop offset=\"0\" stop-color=\"#3628c9\"/><stop offset=\"0.3333333333333333\" stop-color=\"#06cafa\"/><stop offset=\"0.6666666666666666\" stop-color=\"#0745cc\"/><stop offset=\"1\" stop-color=\"#140970\"/></linearGradient><linearGradient id=\"fire\" x2=\"95%\" y2=\"65%\"><stop offset=\"0\" stop-color=\"#ff1239\"/><stop offset=\"0.3333333333333333\" stop-color=\"#ff5231\"/><stop offset=\"0.6666666666666666\" stop-color=\"#fb0042\"/><stop offset=\"1\" stop-color=\"#eb0922\"/></linearGradient></defs><rect width=\"840\" height=\"1190\" fill=\"#000\"/><g transform=\"rotate(36 420 450)\">\n<path fill=\"url(#blue)\" fill-rule=\"evenodd\" d=\"M420 6a222 222 0 1 1 0 444 222 222 0 1 1 0-444M420 75a84 84 0 1 0 0 168 84 84 0 1 0 0-168\"/>\n<path fill=\"url(#ice)\" d=\"M200 225A220 220 0 0 1 640 225L504 159a84 84 0 0 0-168 0Z\"/>\n<path fill=\"url(#ice)\" d=\"M357 393H483V838L419 895L357 838V793H260V718H357V653H230V553H357Z\"/>\n<path fill=\"url(#deep)\" d=\"M430 480H476V835L430 873Z\"/>\n<path fill=\"url(#fire)\" d=\"M305 384H535V461H305Z\"/>\n<path fill=\"url(#fire)\" d=\"M318 474H522V503H318Z\"/></g></svg>"
+        },
+        "microType": []
+      }
+    ],
+    "texts": [
+      {
+        "role": "legend",
+        "id": "legend",
+        "text": "Redis sets a deadline. When time runs out, the key can no longer be read."
+      }
+    ]
+  }
+}

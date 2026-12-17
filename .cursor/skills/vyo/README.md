@@ -1,10 +1,12 @@
 # vyo
 
-<p align="center"><img src="https://raw.githubusercontent.com/litterthanlit/vyo/main/site/assets/img/hypher-obsidian-960.webp" width="380" alt="Hypher obsidian poster: a soaring folded origami glider in a luminous 7px mosaic with a glowing crimson handoff-note fold crease over refracted codebase strata."></p>
+<p align="center"><img src="https://raw.githubusercontent.com/litterthanlit/vyo/main/site/assets/img/hypher-loop.webp" width="380" alt="Hypher’s folded note flies away and reforms from thousands of colorful cutouts."></p>
 
 **Your agent reads the repo, then draws it as a poster.**
 
-vyo scans a codebase into real files, lines and cross-area imports. Your coding agent (Cursor, Claude Code or Codex) invents and draws a bespoke soft-lit visual explanation on the spot — **no pre-made shapes** — and vyo refracts it through your codebase's real strata across **5 optical print styles** and **5 curated palettes**:
+**Animated Collage leads Vyo 0.4.0.** Your agent traces one action in the source and draws an object that explains it. Vyo turns the drawing into moving cutouts with a fixed caption. Open the standalone HTML to play or pause it. PNG and PDF capture the complete object. Add `--gif` to `vyo render` for MP4 and GIF with ffmpeg.
+
+Run `vyo init` again after upgrading to refresh the agent instructions and install four worked examples. Bare `vyo compose <facts.json>` starts an eight-second loop. Choose `flight`, `dissolve`, `join` or `trace` in the spec. Existing Collage specs without motion keep their original print layout. Raster and all five optical styles remain available with `--frame luminous --style <style>`.
 
 - **Print styles (`--style`):** `obsidian` (7px dark luminous mosaic), `alabaster` (7px daylight museum screenprint), `optics` (continuous darkroom refraction with RGB fringe and 35mm grain), `riso` (3-plate multiply risograph on warm washi paper), and `contour` (24-level Marching Squares topographic iso-lines).
 - **Curated palettes (`--palette`):** `crimson`, `pine`, `abyss` (dark grounds) and `vermilion`, `cobalt` (light grounds).
