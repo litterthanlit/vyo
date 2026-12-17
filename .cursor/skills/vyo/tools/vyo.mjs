@@ -525,7 +525,8 @@ function composeLuminous(factsFile, opt, seed) {
   if (opt.palette !== undefined && !LUMINOUS_PALETTES.includes(opt.palette)) {
     throw new Usage(`--palette ${opt.palette} is not a luminous palette; use ${LUMINOUS_PALETTES.join(", ")}`);
   }
-  const resolved = resolveLuminousStyle({ style: opt.style, palette: opt.palette, theme: opt.theme });
+  const lead = opt.theme === undefined && opt.palette === undefined ? "collage" : undefined;
+  const resolved = resolveLuminousStyle({ style: opt.style ?? lead, palette: opt.palette, theme: opt.theme });
   const { style, palette, isLight } = resolved;
   const problem = paletteError(style, palette);
   if (problem) throw new Usage(`--palette ${problem}`);
@@ -569,7 +570,7 @@ function composeLuminous(factsFile, opt, seed) {
   const share = (p) => p.loc / totalLoc;
   const around = (p) => aroundProduct(p.id);
   const width = Math.max(...parts.map((p) => p.id.length));
-  const sanctuaryNote = isLight
+  const sanctuaryNote = scaffold.motion ? "the engine fits the drawing above a fixed caption. Leave subject.sanctuary unset" : isLight
     ? "top-left sanctuary (x 0..540, y 0..252) stays calm for the quiet typography (or set subject.sanctuary)"
     : "left-middle sanctuary (x 0..396, y 392..742) stays quiet for the typography (or set subject.sanctuary)";
   const needsFactsFlag = path.dirname(path.resolve(out)) !== path.dirname(path.resolve(factsFile))
@@ -578,7 +579,7 @@ function composeLuminous(factsFile, opt, seed) {
   const subjectLine = style === "raster"
     ? `subject.svg: draw one tonally rich subject (viewBox="0 0 840 1190") with broad dark masses, sharp cutouts and internal gradients. Keep the silhouette legible across 93 strokes and reserve a clear pocket for copy.`
     : style === "collage"
-      ? `subject.svg: draw bold, distinct tonal clusters on black (viewBox="0 0 840 1190") separated by deep negative space; the engine packs them into colorful cutout fragments.`
+      ? `subject.svg: draw one object on black (viewBox="0 0 840 1190"). Shade broad cool faces and mark the active part red. Choose motion.effect (flight, dissolve, join or trace) and motion.seconds (4–12). Remove motion for classic Collage.`
       : `subject.svg: draw one evocative soft-lit visual metaphor (viewBox="0 0 840 1190") using <radialGradient>, <linearGradient>, <feGaussianBlur>, carved shadow valleys, and a red focal point. The palette prints it in ${accentWord}.`;
   const microLine = isOptIn
     ? `microType: omit or leave [] for ${style}. Choose a core style to print labels.`
@@ -592,7 +593,7 @@ function composeLuminous(factsFile, opt, seed) {
     `sanctuary: ${sanctuaryNote}.`,
     `Trace a real input, decision and outcome in the code. Draw that action in one object. Keep type and labels outside the SVG.`,
     microLine,
-    `Then: vyo sketch ${out}${factsFlag}, inspect the sketch PNG, act on every finding, then vyo render ${out}${factsFlag}.`,
+    `Then: vyo sketch ${out}${factsFlag}, inspect the sketch PNG, act on every finding, then vyo render ${out}${factsFlag}${scaffold.motion ? " --gif for GIF and MP4 alongside interactive HTML and stills" : ""}.`,
   ];
   process.stdout.write(lines.join("\n") + "\n");
   return 0;
@@ -638,7 +639,8 @@ function cmdCompose(argv) {
     seed = Number(opt.seed);
   }
   if (preset && opt.style !== undefined) throw new Usage("--style requires a shape field, so leave out --from");
-  const frame = opt.frame ?? (opt.plate !== undefined ? "plate" : preset?.frame ?? "loose");
+  const luminous = opt.style === "collage" || (!preset && !opt.field && !opt.style && !opt.theme && !opt.split && !opt.accent && !opt.palette && !opt["shapes-log"]);
+  const frame = opt.frame ?? (opt.plate !== undefined ? "plate" : luminous ? "luminous" : preset?.frame ?? "loose");
   if (!FRAMES.includes(frame)) throw new Usage(`--frame ${frame} is not a frame; use ${FRAMES.join(" or ")}`);
   if (frame === "luminous") return composeLuminous(pos[0], opt, seed);
   if (opt.palette !== undefined) throw new Usage("--palette is for --frame luminous; pass --frame luminous or leave out --palette");
@@ -880,7 +882,7 @@ async function luminousSketch(file, spec, opt, print) {
         print(`${c.level === "fail" ? "✗" : "!"} ${c.id}: ${m}\n`);
       }
     }
-    print(`sketch PNG: ${path.resolve(pngPath)}, open it to inspect the 7px optical mosaic and 0.5-second recognizability\n`);
+    print(`sketch PNG: ${path.resolve(pngPath)}, inspect the silhouette, accent and caption at thumbnail size\n`);
   } catch (e) {
     if (e instanceof NoBrowser) {
       warn(`sketch PNG skipped (${e.message})`);

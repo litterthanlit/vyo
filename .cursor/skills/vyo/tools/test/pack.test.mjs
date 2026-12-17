@@ -47,7 +47,7 @@ test("a packed, installed vyo inits the skill and renders a passing wave poster"
   const vyo = (...args) => run("npx", ["--no-install", "vyo", ...args], app);
 
   const init = vyo("init", "--cursor", "--dir", app);
-  for (const f of ["SKILL.md", "examples.md", "plain-language-rules.md", "project-context.example.md"]) {
+  for (const f of ["SKILL.md", "examples.md", "plain-language-rules.md", "project-context.example.md", "collage/hypher.json", "collage/redis.json", "collage/git.json", "collage/express.json"]) {
     const file = path.join(app, ".cursor", "skills", "vyo", f);
     assert.ok(fs.existsSync(file), `init wrote ${file}`);
     assert.ok(init.stdout.includes(file), `init printed ${file}`);

@@ -92,6 +92,7 @@ export function buildLuminousPayload(spec, facts) {
     palette,
     theme,
     ground,
+    motion: spec.motion,
     product,
     headline,
     legend,
@@ -102,9 +103,10 @@ export function buildLuminousPayload(spec, facts) {
   };
 }
 
-function treatmentScripts(styles) {
+function treatmentScripts(styles, animated) {
   const scripts = [...new Set(styles)].map(treatmentScriptFor).filter(Boolean);
   if (!scripts.length) return "";
+  if (animated) scripts.push(readCachedScript(path.join(HERE, "collage-motion.js")));
   scripts.unshift(readCachedScript(path.join(HERE, "serif.js")));
   return scripts.map((code) => `<script>${code}</script>`).join("");
 }
@@ -113,7 +115,7 @@ function treatmentScripts(styles) {
 export function luminousPage(spec, facts, prelude) {
   const payload = buildLuminousPayload(spec, facts);
   const G = payload.ground;
-  const treatmentTag = treatmentScripts([payload.style]);
+  const treatmentTag = treatmentScripts([payload.style], payload.motion);
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(payload.product.name)} luminous poster</title><style>
 ${luminousFontFaces(payload.style)}
 * { box-sizing: border-box; margin: 0; padding: 0 }
@@ -121,6 +123,7 @@ ${luminousFontFaces(payload.style)}
 html, body { background: var(--paper) }
 .sheet { position: relative; width: ${SHEET.width}px; height: ${SHEET.height}px; overflow: hidden; background: var(--paper); color: var(--ink) }
 #luminous { position: absolute; left: 0; top: 0; width: ${SHEET.width}px; height: ${SHEET.height}px; display: block }
+${payload.motion ? `@media screen { body { display:grid;place-items:center;min-height:100vh } .sheet, #luminous { width:min(100vw,70.5882353vh);height:auto;aspect-ratio:840/1190 } #luminous { cursor:pointer } }` : ""}
 </style><script>${prelude}</script></head><body><div class="sheet">
 <canvas id="luminous" width="${SHEET.width}" height="${SHEET.height}"></canvas>
 </div><script>window.__VYO_LUMINOUS__ = ${json(payload)};</script>${treatmentTag}<script>${coreLuminousScript()}</script></body></html>`;
@@ -130,8 +133,8 @@ html, body { background: var(--paper) }
  * Build a reusable blank luminous batch shell HTML with all fonts, core engine, and opt-in treatments
  * preloaded once so `renderLuminousBatch` can render N styles on one warm page sharing subject preprocessing.
  */
-export function luminousBatchShell(prelude, { includeSerif = false, treatments = [] } = {}) {
-  const treatmentTags = treatmentScripts(treatments);
+export function luminousBatchShell(prelude, { includeSerif = false, treatments = [], animated = false } = {}) {
+  const treatmentTags = treatmentScripts(treatments, animated);
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Vyo luminous batch</title><style>
 ${luminousFontFaces(includeSerif ? "raster" : "obsidian", { includeAll: includeSerif })}
 * { box-sizing: border-box; margin: 0; padding: 0 }
@@ -147,7 +150,7 @@ html, body { background: var(--paper) }
 /** Print a crisp CLI sketch report for a luminous poster. */
 export function luminousSketchText(spec, facts) {
   const { strata, style, palette, isLight, theme, subject, microType } = luminousOf(spec, facts);
-  const defaultSanctuary = isLight ? { x: 0, y: 0, w: 540, h: 252 } : { x: 0, y: 392, w: 396, h: 350 };
+  const defaultSanctuary = spec.motion ? { x: 0, y: 900, w: 840, h: 290 } : isLight ? { x: 0, y: 0, w: 540, h: 252 } : { x: 0, y: 392, w: 396, h: 350 };
   const sBox = subject?.sanctuary && Number.isFinite(subject.sanctuary.x) ? subject.sanctuary : defaultSanctuary;
   const svgStr = typeof subject?.svg === "string" ? subject.svg : "";
   const svgReady = svgStr.trim().length > 0 && !svgStr.trim().startsWith("…") && /<svg\b/i.test(svgStr);
@@ -163,6 +166,7 @@ export function luminousSketchText(spec, facts) {
   const lines = [
     `luminous: ${style} style (${palette} palette, ${theme} theme); ${strata.totalFiles} files, ${strata.totalLoc.toLocaleString("en-US")} lines, ${strata.totalImports} imports, ${strata.slices.length} strata slices (${strata.accentFiles} accent files, ${strata.faultRows.length} fault rows)`,
     `concept: ${typeof subject?.concept === "string" ? subject.concept : "(missing)"}`,
+    spec.motion ? `motion: ${spec.motion.effect} over ${spec.motion.seconds}s, click to pause. The upper 900px hold the drawing.` :
     `subject: ${svgReady ? `soft-lit SVG (${svgStr.length} bytes)` : "placeholder / not yet authored"}; refractMask: ${subject?.refractMaskSvg ? "custom SVG" : "auto-derived"}, strength: ${subject?.refractStrength ?? 1}`,
     `sanctuary: x=${sBox.x} y=${sBox.y} w=${sBox.w} h=${sBox.h} (${subject?.sanctuary ? "custom" : `default ${theme}`})`,
     `microType: ${microType.length} phrases (${core} core, ${part} part, ${whisper} whisper)`,

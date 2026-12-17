@@ -112,6 +112,7 @@
   function renderCollage(ctx, norm, cfg, sanctuary, palName, helpers) {
     const { W, H, W2, H2, DPR, clamp } = helpers;
     const pal = COLLAGE_GROUNDS[palName] || COLLAGE_GROUNDS.prism;
+    if (cfg.motion) return window.__vyoMovingCollage(ctx, norm, cfg, pal, helpers, drawFragment);
     const rand = helpers.mulberry32((cfg.seed || 20261214) >>> 0);
 
     ctx.fillStyle = pal.ground;

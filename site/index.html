@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>vyo: your agent reads the repo, then draws it as a poster</title>
-<meta name="description" content="vyo is an agent skill and CLI for Cursor, Claude Code and Codex. It scans a codebase into real files, lines and imports, lets your coding agent draw a bespoke visual explanation, and prints it through five optical styles.">
+<meta name="description" content="Vyo helps your coding agent explain a repository with an original animated Collage or a still print. Works with Cursor, Claude Code and Codex.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f3f3f1" media="(prefers-color-scheme: light)">
@@ -12,22 +12,22 @@
      crawlers prefer an absolute URL, so swap in https://<your-domain>/assets/og.jpg once the domain is known. -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="vyo: your agent reads the repo, then draws it as a poster">
-<meta property="og:description" content="Zero pre-made shapes. Scan a codebase, let your coding agent invent a bespoke visual explanation on the spot, and print it through five optical styles.">
+<meta property="og:description" content="Vyo helps your coding agent explain a repository with an original animated Collage or a still print. Works with Cursor, Claude Code and Codex.">
 <meta property="og:image" content="assets/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="600">
 <meta property="og:image:alt" content="Four real vyo v3 codebase posters on pitch black: Hypher in obsidian, shader-lab in optics, anatomy in contour, and vyo in cobalt risograph.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="vyo: your agent reads the repo, then draws it as a poster">
-<meta name="twitter:description" content="Zero pre-made shapes. Scan a codebase, let your coding agent invent a bespoke visual explanation on the spot, and print it through five optical styles.">
+<meta name="twitter:description" content="Vyo helps your coding agent explain a repository with an original animated Collage or a still print. Works with Cursor, Claude Code and Codex.">
 <meta name="twitter:image" content="assets/og.jpg">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:wght@500;600;700&display=swap">
-<link rel="preload" as="image" href="assets/img/hypher-obsidian-960.webp" imagesrcset="assets/img/hypher-obsidian-960.webp 960w, assets/img/hypher-obsidian-1600.webp 1600w" imagesizes="(min-width: 1000px) 30vw, 52vw" fetchpriority="high">
+<link rel="preload" as="image" href="assets/img/hypher-collage.webp">
 <!-- asset ?v= values are content hashes; run node site/tools/stamp.mjs after editing site.css or site.js -->
-<link rel="stylesheet" href="assets/site.css?v=19f95284">
+<link rel="stylesheet" href="assets/site.css?v=09c5675b">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -55,7 +55,7 @@
   <div class="hero-copy">
     <p class="eyebrow">Agent skill + CLI for Cursor, Claude Code and Codex</p>
     <h1 id="hero-title">Your agent reads the repo, then draws it as a&nbsp;poster.</h1>
-    <p class="lede">vyo scans a codebase into its real files, lines and imports. Your coding agent invents a bespoke visual explanation on the spot — no pre-made shapes — and vyo prints it through five optical styles.</p>
+    <p class="lede">Your agent follows one action through the code and draws it. Animated Collage brings that drawing to life. In Hypher, a folded note flies from one agent to the next.</p>
     <div class="cta">
       <div class="cmd cmd-hero">
         <code><span class="pr" aria-hidden="true">$</span> npm install --save-dev @litterthanlit/vyo</code>
@@ -66,12 +66,12 @@
     <p class="hero-note"><strong>Zero pre-made shapes.</strong> Every poster on this page was scanned from a real GitHub repository and drawn on the spot.</p>
   </div>
 
-  <div class="hero-art" aria-label="Four real vyo v3 posters">
+  <div class="hero-art" aria-label="Four Vyo posters">
     <figure class="print p1">
-      <button type="button" class="shot print-shot" data-full="assets/img/hypher-obsidian-1600.webp" data-w="1600" data-h="2267" data-caption="Hypher — obsidian · crimson (305 files · 47,116 lines)" data-alt="Hypher obsidian poster: a soaring folded origami glider in a luminous 7px mosaic with a blazing crimson handoff-note fold crease." aria-label="Enlarge Hypher obsidian poster">
-        <img src="assets/img/hypher-obsidian-960.webp" srcset="assets/img/hypher-obsidian-960.webp 960w, assets/img/hypher-obsidian-1600.webp 1600w" sizes="(min-width: 1000px) 30vw, 52vw" width="960" height="1360" alt="Hypher obsidian poster: a soaring folded origami glider in a luminous 7px mosaic with a blazing crimson handoff-note fold crease." fetchpriority="high" decoding="async">
+      <button type="button" class="print-shot motion-shot" aria-label="Play Hypher’s animated handoff">
+        <video muted loop playsinline preload="none" poster="assets/img/hypher-collage.webp" width="480" height="680" src="assets/img/hypher-collage.mp4"></video>
       </button>
-      <figcaption>Hypher &middot; obsidian</figcaption>
+      <figcaption>Hypher &middot; animated Collage</figcaption>
     </figure>
     <figure class="print p2">
       <button type="button" class="shot print-shot" data-full="assets/img/shader-lab-optics-1600.webp" data-w="1600" data-h="2267" data-caption="basementstudio/shader-lab — optics · crimson (650 files · 121,093 lines)" data-alt="shader-lab optics poster: a swirling GLSL caustic glass vortex with a glowing crimson inner refraction ring over continuous darkroom strata." data-repo="basementstudio/shader-lab" data-repo-url="https://github.com/basementstudio/shader-lab" aria-label="Enlarge shader-lab optics poster">
@@ -462,10 +462,10 @@
         <li><a class="foot-gh" href="https://github.com/litterthanlit/vyo"><svg class="gh-mark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></li>
         <li><a href="https://www.npmjs.com/package/@litterthanlit/vyo">npm</a></li>
         <li><a href="https://github.com/litterthanlit/vyo/blob/HEAD/LICENSE">MIT License</a></li>
-        <li><span class="ver">v0.3.0</span></li>
+        <li><span class="ver">v0.4.0</span></li>
       </ul>
     </div>
-    <p class="foot-note">Every poster on this page is a real vyo v3 render of an actual repository: Hypher, vyo, shader-lab, anatomy, ui-skills, superpowers, skills and improve. Bundled fonts Commit Mono, Newsreader and Inter are under the SIL Open Font License 1.1.</p>
+    <p class="foot-note">Every poster on this page is a Vyo render of an actual repository: Hypher, vyo, shader-lab, anatomy, ui-skills, superpowers, skills and improve. Bundled fonts Commit Mono, Newsreader and Inter are under the SIL Open Font License 1.1.</p>
   </div>
 </footer>
 
@@ -487,6 +487,6 @@
   </div>
 </dialog>
 
-<script src="assets/site.js?v=11651414" defer></script>
+<script src="assets/site.js?v=24f249eb" defer></script>
 </body>
 </html>

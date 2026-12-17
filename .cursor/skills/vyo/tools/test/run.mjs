@@ -231,7 +231,7 @@ for (const id of PRESETS.filter((p) => preset(p).frame !== "cover" && preset(p).
 const emptyFacts = path.join(OUT, "empty-facts.json");
 vyo("scan", path.join(HERE, "fixtures", "empty"), "--out", emptyFacts);
 {
-  const r = vyo("compose", emptyFacts, "--out", path.join(OUT, "empty-field.json"));
+  const r = vyo("compose", emptyFacts, "--frame", "loose", "--out", path.join(OUT, "empty-field.json"));
   result(r.status === 1 && /^✗ no parts to draw; the scan found no code\. Compose a fill poster instead: vyo compose .+ --from <preset>/m.test(r.stderr) && !fs.existsSync(path.join(OUT, "empty-field.json")), "compose refuses a field when the scan found no code", `exit ${r.status}\n${r.stderr}`);
 }
 {

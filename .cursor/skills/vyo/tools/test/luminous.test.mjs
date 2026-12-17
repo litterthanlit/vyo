@@ -477,23 +477,27 @@ test("opt-in raster & collage treatments and renderLuminousBatch share Chromium 
   rasterSpec.figure.texts[0].text = "Saved recipes condense into one calm week of dinners.";
 
   const collageSpec = filledLuminousSpec({ style: "collage", palette: "prism", svg: SOFT_OBSIDIAN_SVG });
+  const animatedSpec = structuredClone(collageSpec);
+  animatedSpec.figure.regions[0].microType = [];
+  delete collageSpec.motion; // Existing static Collage specs must retain the original renderer.
   collageSpec.figure.regions[0].microType = [];
   collageSpec.figure.texts[0].text = "Dense clusters of recipes turn into one weekly plan.";
 
   const obsSpec = filledLuminousSpec({ style: "obsidian", palette: "crimson", svg: SOFT_OBSIDIAN_SVG });
   const alaSpec = filledLuminousSpec({ style: "alabaster", palette: "vermilion", svg: SOFT_OBSIDIAN_SVG });
 
-  // Render all 4 via ONE shared renderLuminousBatch call (1 Chromium, 1 warm page, cached subject prep)
+  // Render all styles via one shared renderLuminousBatch call (1 Chromium, 1 warm page, cached subject prep)
   const batchDir = path.join(tmp, "batch");
   const jobs = [
     { name: "obsidian", spec: obsSpec },
     { name: "alabaster", spec: alaSpec },
     { name: "raster", spec: rasterSpec },
     { name: "collage", spec: collageSpec },
+    { name: "animated", spec: animatedSpec },
   ].map((j) => ({ ...j, facts: recipe, base: path.join(batchDir, j.name) }));
 
   const reports = await renderLuminousBatch(jobs, { png: true, pdf: false });
-  assert.equal(reports.length, 4);
+  assert.equal(reports.length, jobs.length);
 
   for (let i = 0; i < jobs.length; i++) {
     const { name, spec, base } = jobs[i];
@@ -519,12 +523,74 @@ test("opt-in raster & collage treatments and renderLuminousBatch share Chromium 
     assert.equal(thumbBuf.readUInt32BE(20), 396, `${name} thumb height is 396`);
   }
 
-  // Verify standalone renderPage matches renderLuminousBatch bit-for-bit on obsidian and raster
+  // Verify standalone renderPage matches renderLuminousBatch bit-for-bit across static and animated styles
   const soloDir = path.join(tmp, "solo");
-  for (const [name, spec] of [["obsidian", obsSpec], ["raster", rasterSpec]]) {
+  for (const [name, spec] of [["obsidian", obsSpec], ["raster", rasterSpec], ["animated", animatedSpec]]) {
     const soloBase = path.join(soloDir, name);
     await renderPage({ html: buildPage(spec, recipe), base: soloBase, png: true, pdf: false });
     assert.equal(sha(`${soloBase}.png`), sha(path.join(batchDir, `${name}.png`)), `${name} batch PNG matches standalone renderPage bit-for-bit`);
     assert.equal(sha(`${soloBase}-thumb.png`), sha(path.join(batchDir, `${name}-thumb.png`)), `${name} batch thumb matches standalone renderPage bit-for-bit`);
   }
+});
+
+test("new Collage defaults to flight and validates motion independently of covers", () => {
+  const spec = filledLuminousSpec({ style: "collage" });
+  spec.figure.regions[0].microType = [];
+  assert.deepEqual(spec.motion, { kind: "collage", effect: "flight", seconds: 8 });
+  assert.equal(luminousScaffold(recipe, {}).style, "collage");
+  for (const effect of ["flight", "trace", "join", "dissolve"]) {
+    spec.motion.effect = effect;
+    assert.deepEqual(validateSpec(spec), []);
+  }
+  for (const invalid of [{ seconds: 0 }, { seconds: 13 }, { effect: "spin" }, { fps: 90 }, { kind: "turn" }]) {
+    const errors = validateSpec({ ...spec, motion: { ...spec.motion, ...invalid } });
+    assert.match(errors.join("\n"), /motion/);
+  }
+  assert.match(validateSpec({ ...spec, style: "obsidian" }).join("\n"), /motion/);
+});
+
+test("animated Collage loops deterministically with a stationary caption", async t => {
+  const { launchChromium } = await import("../lib/browser.mjs");
+  const browser = await launchChromium();
+  t.after(() => browser.close());
+  for (const effect of ["flight", "trace", "join", "dissolve"]) {
+    const spec = filledLuminousSpec({ style: "collage" });
+    spec.figure.regions[0].microType = [];
+    spec.motion.effect = effect;
+    const page = await browser.newPage({ reducedMotion: "reduce" });
+    await page.setContent(buildPage(spec, recipe));
+    await page.waitForFunction(() => window.__vyoLuminousDone);
+    const result = await page.evaluate(() => {
+      const canvas = document.querySelector("#luminous");
+      const ctx = canvas.getContext("2d");
+      const footer = () => ctx.getImageData(0, Math.ceil(canvas.height * 900 / 1190), canvas.width, 200).data;
+      const start = canvas.toDataURL(), caption = footer();
+      window.collageFrame(0.45);
+      const moved = start !== canvas.toDataURL();
+      const next = footer();
+      window.collageFrame(1);
+      return { moved, fixed: caption.every((v, i) => v === next[i]), loop: start === canvas.toDataURL() };
+    });
+    assert.deepEqual(result, { moved: true, fixed: true, loop: true }, effect);
+    await page.close();
+  }
+});
+
+test("bare compose starts an agent-authored animated Collage", t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vyo-lead-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const facts = path.join(dir, "recipe-facts.json");
+  const out = path.join(dir, "poster.json");
+  fs.writeFileSync(facts, JSON.stringify(recipe));
+  const result = vyo("compose", facts, "--out", out);
+  assert.equal(result.status, 0, result.stderr);
+  const spec = JSON.parse(fs.readFileSync(out, "utf8"));
+  assert.equal(spec.frame, "luminous");
+  assert.equal(spec.style, "collage");
+  assert.equal(spec.palette, "prism");
+  assert.deepEqual(spec.motion, { kind: "collage", effect: "flight", seconds: 8 });
+  fs.writeFileSync(facts, JSON.stringify(emptyScan));
+  const empty = vyo("compose", facts, "--out", path.join(dir, "empty.json"));
+  assert.equal(empty.status, 1);
+  assert.match(empty.stderr, /no parts to draw/);
 });

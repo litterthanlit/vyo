@@ -1,15 +1,18 @@
 (() => {
   "use strict";
 
-  /* Load moment: reveal the hero once its lead print has decoded (or after a short cap). */
-  const hero = document.querySelector(".hero");
-  if (hero) {
-    const lead = hero.querySelector(".p1 img");
-    let done = false;
-    const go = () => { if (!done) { done = true; requestAnimationFrame(() => hero.classList.add("loaded")); } };
-    if (lead && !lead.complete) { lead.addEventListener("load", go, { once: true }); lead.addEventListener("error", go, { once: true }); }
-    else go();
-    setTimeout(go, 900);
+  document.querySelector(".hero")?.classList.add("loaded");
+  const trigger = document.querySelector(".motion-shot");
+  if (trigger) {
+    const video = trigger.querySelector("video");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const play = () => video.play().catch(() => {}); // The poster stays visible if autoplay is blocked.
+    const update = () => trigger.setAttribute("aria-label", (video.paused ? "Play" : "Pause") + " Hypher’s animated handoff");
+    video.addEventListener("play", update);
+    video.addEventListener("pause", update);
+    trigger.addEventListener("click", () => video.paused ? play() : video.pause());
+    reduced.addEventListener("change", () => { if (reduced.matches) video.pause(); });
+    if (!reduced.matches) play();
   }
 
   /* Copy buttons: navigator.clipboard, falling back to a selected textarea + execCommand. */

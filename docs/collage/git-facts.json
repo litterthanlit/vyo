@@ -1,0 +1,4564 @@
+{
+ "empty": true,
+ "excluded": {
+  "by": {
+   "test/": {
+    "files": 6,
+    "lines": 484
+   },
+   "tests/": {
+    "files": 1,
+    "lines": 10
+   }
+  },
+  "files": 7,
+  "lines": 494
+ },
+ "facts": [
+  {
+   "files": [],
+   "id": "area:.",
+   "kind": "area",
+   "loc": 394454,
+   "meta": {
+    "fileCount": 1004,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Git"
+  },
+  {
+   "files": [],
+   "id": "area:block-sha1",
+   "kind": "area",
+   "loc": 225,
+   "meta": {
+    "fileCount": 2,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Block sha1"
+  },
+  {
+   "files": [],
+   "id": "area:builtin",
+   "kind": "area",
+   "loc": 86122,
+   "meta": {
+    "fileCount": 130,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Builtin"
+  },
+  {
+   "files": [],
+   "id": "area:compat",
+   "kind": "area",
+   "loc": 24892,
+   "meta": {
+    "fileCount": 98,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Compat"
+  },
+  {
+   "files": [],
+   "id": "area:compat/fsmonitor",
+   "kind": "area",
+   "loc": 2900,
+   "meta": {
+    "fileCount": 16,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Fsmonitor"
+  },
+  {
+   "files": [],
+   "id": "area:compat/linux",
+   "kind": "area",
+   "loc": 151,
+   "meta": {
+    "fileCount": 1,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Linux"
+  },
+  {
+   "files": [],
+   "id": "area:compat/poll",
+   "kind": "area",
+   "loc": 574,
+   "meta": {
+    "fileCount": 2,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Poll"
+  },
+  {
+   "files": [],
+   "id": "area:compat/regex",
+   "kind": "area",
+   "loc": 10366,
+   "meta": {
+    "fileCount": 6,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Regex"
+  },
+  {
+   "files": [],
+   "id": "area:compat/simple-ipc",
+   "kind": "area",
+   "loc": 1646,
+   "meta": {
+    "fileCount": 3,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Simple ipc"
+  },
+  {
+   "files": [],
+   "id": "area:compat/vcbuild",
+   "kind": "area",
+   "loc": 119,
+   "meta": {
+    "fileCount": 5,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Vcbuild"
+  },
+  {
+   "files": [],
+   "id": "area:compat/vcbuild/include",
+   "kind": "area",
+   "loc": 119,
+   "meta": {
+    "fileCount": 5,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Include"
+  },
+  {
+   "files": [],
+   "id": "area:compat/win32",
+   "kind": "area",
+   "loc": 954,
+   "meta": {
+    "fileCount": 14,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Win32"
+  },
+  {
+   "files": [],
+   "id": "area:contrib",
+   "kind": "area",
+   "loc": 1449,
+   "meta": {
+    "fileCount": 11,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Contrib"
+  },
+  {
+   "files": [],
+   "id": "area:contrib/credential",
+   "kind": "area",
+   "loc": 1137,
+   "meta": {
+    "fileCount": 3,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Credential"
+  },
+  {
+   "files": [],
+   "id": "area:contrib/credential/libsecret",
+   "kind": "area",
+   "loc": 391,
+   "meta": {
+    "fileCount": 1,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Libsecret"
+  },
+  {
+   "files": [],
+   "id": "area:contrib/credential/osxkeychain",
+   "kind": "area",
+   "loc": 437,
+   "meta": {
+    "fileCount": 1,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Osxkeychain"
+  },
+  {
+   "files": [],
+   "id": "area:contrib/credential/wincred",
+   "kind": "area",
+   "loc": 309,
+   "meta": {
+    "fileCount": 1,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Wincred"
+  },
+  {
+   "files": [],
+   "id": "area:contrib/libgit-rs",
+   "kind": "area",
+   "loc": 98,
+   "meta": {
+    "fileCount": 3,
+    "leaf": true,
+    "package": "contrib/libgit-rs"
+   },
+   "name": "Libgit rs"
+  },
+  {
+   "files": [],
+   "id": "area:contrib/libgit-sys",
+   "kind": "area",
+   "loc": 152,
+   "meta": {
+    "fileCount": 4,
+    "leaf": true,
+    "package": "contrib/libgit-sys"
+   },
+   "name": "Libgit sys"
+  },
+  {
+   "files": [],
+   "id": "area:ewah",
+   "kind": "area",
+   "loc": 1130,
+   "meta": {
+    "fileCount": 6,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Ewah"
+  },
+  {
+   "files": [],
+   "id": "area:gitweb",
+   "kind": "area",
+   "loc": 1378,
+   "meta": {
+    "fileCount": 6,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Gitweb"
+  },
+  {
+   "files": [],
+   "id": "area:gitweb/static",
+   "kind": "area",
+   "loc": 1378,
+   "meta": {
+    "fileCount": 6,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Static"
+  },
+  {
+   "files": [],
+   "id": "area:gitweb/static/js",
+   "kind": "area",
+   "loc": 1378,
+   "meta": {
+    "fileCount": 6,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Js"
+  },
+  {
+   "files": [],
+   "id": "area:negotiator",
+   "kind": "area",
+   "loc": 476,
+   "meta": {
+    "fileCount": 6,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Negotiator"
+  },
+  {
+   "files": [],
+   "id": "area:odb",
+   "kind": "area",
+   "loc": 4693,
+   "meta": {
+    "fileCount": 14,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Odb"
+  },
+  {
+   "files": [],
+   "id": "area:oss-fuzz",
+   "kind": "area",
+   "loc": 279,
+   "meta": {
+    "fileCount": 10,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Oss fuzz"
+  },
+  {
+   "files": [],
+   "id": "area:refs",
+   "kind": "area",
+   "loc": 10108,
+   "meta": {
+    "fileCount": 9,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Refs"
+  },
+  {
+   "files": [],
+   "id": "area:reftable",
+   "kind": "area",
+   "loc": 7782,
+   "meta": {
+    "fileCount": 40,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Reftable"
+  },
+  {
+   "files": [],
+   "id": "area:sha1dc",
+   "kind": "area",
+   "loc": 1746,
+   "meta": {
+    "fileCount": 2,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Sha1dc"
+  },
+  {
+   "files": [],
+   "id": "area:sha256",
+   "kind": "area",
+   "loc": 293,
+   "meta": {
+    "fileCount": 5,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Sha256"
+  },
+  {
+   "files": [],
+   "id": "area:sha256/block",
+   "kind": "area",
+   "loc": 189,
+   "meta": {
+    "fileCount": 2,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Block"
+  },
+  {
+   "files": [],
+   "id": "area:src",
+   "kind": "area",
+   "loc": 1390,
+   "meta": {
+    "fileCount": 5,
+    "leaf": true,
+    "package": "."
+   },
+   "name": "Main app"
+  },
+  {
+   "files": [],
+   "id": "area:t",
+   "kind": "area",
+   "loc": 21481,
+   "meta": {
+    "fileCount": 142,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "T"
+  },
+  {
+   "files": [],
+   "id": "area:t/helper",
+   "kind": "area",
+   "loc": 9807,
+   "meta": {
+    "fileCount": 84,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Helpers"
+  },
+  {
+   "files": [],
+   "id": "area:t/t4051",
+   "kind": "area",
+   "loc": 92,
+   "meta": {
+    "fileCount": 5,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "T4051"
+  },
+  {
+   "files": [],
+   "id": "area:t/t4256",
+   "kind": "area",
+   "loc": 1093,
+   "meta": {
+    "fileCount": 1,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "T4256"
+  },
+  {
+   "files": [],
+   "id": "area:t/t4256/1",
+   "kind": "area",
+   "loc": 1093,
+   "meta": {
+    "fileCount": 1,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "1"
+  },
+  {
+   "files": [],
+   "id": "area:t/t7615",
+   "kind": "area",
+   "loc": 48,
+   "meta": {
+    "fileCount": 3,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "T7615"
+  },
+  {
+   "files": [],
+   "id": "area:t/unit-tests",
+   "kind": "area",
+   "loc": 10424,
+   "meta": {
+    "fileCount": 48,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Unit tests"
+  },
+  {
+   "files": [],
+   "id": "area:t/unit-tests/clar",
+   "kind": "area",
+   "loc": 2378,
+   "meta": {
+    "fileCount": 10,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Clar"
+  },
+  {
+   "files": [],
+   "id": "area:trace2",
+   "kind": "area",
+   "loc": 3176,
+   "meta": {
+    "fileCount": 22,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Trace2"
+  },
+  {
+   "files": [],
+   "id": "area:xdiff",
+   "kind": "area",
+   "loc": 3808,
+   "meta": {
+    "fileCount": 15,
+    "leaf": false,
+    "package": "."
+   },
+   "name": "Xdiff"
+  }
+ ],
+ "files": {
+  "abspath.c": {
+   "area": "area:.",
+   "loc": 283
+  },
+  "abspath.h": {
+   "area": "area:.",
+   "loc": 47
+  },
+  "add-interactive.c": {
+   "area": "area:.",
+   "loc": 989
+  },
+  "add-interactive.h": {
+   "area": "area:.",
+   "loc": 8
+  },
+  "add-patch.c": {
+   "area": "area:.",
+   "loc": 1932
+  },
+  "add-patch.h": {
+   "area": "area:.",
+   "loc": 61
+  },
+  "advice.c": {
+   "area": "area:.",
+   "loc": 275
+  },
+  "advice.h": {
+   "area": "area:.",
+   "loc": 82
+  },
+  "alias.c": {
+   "area": "area:.",
+   "loc": 156
+  },
+  "alias.h": {
+   "area": "area:.",
+   "loc": 12
+  },
+  "alloc.c": {
+   "area": "area:.",
+   "loc": 109
+  },
+  "alloc.h": {
+   "area": "area:.",
+   "loc": 16
+  },
+  "apply.c": {
+   "area": "area:.",
+   "loc": 4762
+  },
+  "apply.h": {
+   "area": "area:.",
+   "loc": 166
+  },
+  "archive-tar.c": {
+   "area": "area:.",
+   "loc": 476
+  },
+  "archive-zip.c": {
+   "area": "area:.",
+   "loc": 575
+  },
+  "archive.c": {
+   "area": "area:.",
+   "loc": 732
+  },
+  "archive.h": {
+   "area": "area:.",
+   "loc": 50
+  },
+  "attr.c": {
+   "area": "area:.",
+   "loc": 1165
+  },
+  "attr.h": {
+   "area": "area:.",
+   "loc": 252
+  },
+  "banned.h": {
+   "area": "area:.",
+   "loc": 40
+  },
+  "base85.c": {
+   "area": "area:.",
+   "loc": 105
+  },
+  "base85.h": {
+   "area": "area:.",
+   "loc": 12
+  },
+  "bisect.c": {
+   "area": "area:.",
+   "loc": 1053
+  },
+  "bisect.h": {
+   "area": "area:.",
+   "loc": 64
+  },
+  "blame.c": {
+   "area": "area:.",
+   "loc": 2655
+  },
+  "blame.h": {
+   "area": "area:.",
+   "loc": 162
+  },
+  "blob.c": {
+   "area": "area:.",
+   "loc": 15
+  },
+  "blob.h": {
+   "area": "area:.",
+   "loc": 18
+  },
+  "block-sha1/sha1.c": {
+   "area": "area:block-sha1",
+   "loc": 204
+  },
+  "block-sha1/sha1.h": {
+   "area": "area:block-sha1",
+   "loc": 21
+  },
+  "bloom.c": {
+   "area": "area:.",
+   "loc": 517
+  },
+  "bloom.h": {
+   "area": "area:.",
+   "loc": 148
+  },
+  "branch.c": {
+   "area": "area:.",
+   "loc": 808
+  },
+  "branch.h": {
+   "area": "area:.",
+   "loc": 153
+  },
+  "build.rs": {
+   "area": "area:.",
+   "loc": 16
+  },
+  "builtin.h": {
+   "area": "area:.",
+   "loc": 280
+  },
+  "builtin/add.c": {
+   "area": "area:builtin",
+   "loc": 590
+  },
+  "builtin/am.c": {
+   "area": "area:builtin",
+   "loc": 2143
+  },
+  "builtin/annotate.c": {
+   "area": "area:builtin",
+   "loc": 14
+  },
+  "builtin/apply.c": {
+   "area": "area:builtin",
+   "loc": 41
+  },
+  "builtin/archive.c": {
+   "area": "area:builtin",
+   "loc": 99
+  },
+  "builtin/backfill.c": {
+   "area": "area:builtin",
+   "loc": 160
+  },
+  "builtin/bisect.c": {
+   "area": "area:builtin",
+   "loc": 1394
+  },
+  "builtin/blame.c": {
+   "area": "area:builtin",
+   "loc": 1276
+  },
+  "builtin/branch.c": {
+   "area": "area:builtin",
+   "loc": 1154
+  },
+  "builtin/bugreport.c": {
+   "area": "area:builtin",
+   "loc": 166
+  },
+  "builtin/bundle.c": {
+   "area": "area:builtin",
+   "loc": 216
+  },
+  "builtin/cat-file.c": {
+   "area": "area:builtin",
+   "loc": 1184
+  },
+  "builtin/check-attr.c": {
+   "area": "area:builtin",
+   "loc": 176
+  },
+  "builtin/check-ignore.c": {
+   "area": "area:builtin",
+   "loc": 181
+  },
+  "builtin/check-mailmap.c": {
+   "area": "area:builtin",
+   "loc": 75
+  },
+  "builtin/check-ref-format.c": {
+   "area": "area:builtin",
+   "loc": 88
+  },
+  "builtin/checkout--worker.c": {
+   "area": "area:builtin",
+   "loc": 126
+  },
+  "builtin/checkout-index.c": {
+   "area": "area:builtin",
+   "loc": 308
+  },
+  "builtin/checkout.c": {
+   "area": "area:builtin",
+   "loc": 2023
+  },
+  "builtin/clean.c": {
+   "area": "area:builtin",
+   "loc": 951
+  },
+  "builtin/clone.c": {
+   "area": "area:builtin",
+   "loc": 1502
+  },
+  "builtin/column.c": {
+   "area": "area:builtin",
+   "loc": 62
+  },
+  "builtin/commit-graph.c": {
+   "area": "area:builtin",
+   "loc": 305
+  },
+  "builtin/commit-tree.c": {
+   "area": "area:builtin",
+   "loc": 133
+  },
+  "builtin/commit.c": {
+   "area": "area:builtin",
+   "loc": 1760
+  },
+  "builtin/config.c": {
+   "area": "area:builtin",
+   "loc": 1467
+  },
+  "builtin/count-objects.c": {
+   "area": "area:builtin",
+   "loc": 159
+  },
+  "builtin/credential-cache--daemon.c": {
+   "area": "area:builtin",
+   "loc": 303
+  },
+  "builtin/credential-cache.c": {
+   "area": "area:builtin",
+   "loc": 173
+  },
+  "builtin/credential-store.c": {
+   "area": "area:builtin",
+   "loc": 200
+  },
+  "builtin/credential.c": {
+   "area": "area:builtin",
+   "loc": 43
+  },
+  "builtin/describe.c": {
+   "area": "area:builtin",
+   "loc": 697
+  },
+  "builtin/diagnose.c": {
+   "area": "area:builtin",
+   "loc": 60
+  },
+  "builtin/diff-files.c": {
+   "area": "area:builtin",
+   "loc": 79
+  },
+  "builtin/diff-index.c": {
+   "area": "area:builtin",
+   "loc": 73
+  },
+  "builtin/diff-pairs.c": {
+   "area": "area:builtin",
+   "loc": 170
+  },
+  "builtin/diff-tree.c": {
+   "area": "area:builtin",
+   "loc": 210
+  },
+  "builtin/diff.c": {
+   "area": "area:builtin",
+   "loc": 585
+  },
+  "builtin/difftool.c": {
+   "area": "area:builtin",
+   "loc": 729
+  },
+  "builtin/fast-export.c": {
+   "area": "area:builtin",
+   "loc": 1257
+  },
+  "builtin/fast-import.c": {
+   "area": "area:builtin",
+   "loc": 3814
+  },
+  "builtin/fetch-pack.c": {
+   "area": "area:builtin",
+   "loc": 282
+  },
+  "builtin/fetch.c": {
+   "area": "area:builtin",
+   "loc": 2634
+  },
+  "builtin/fmt-merge-msg.c": {
+   "area": "area:builtin",
+   "loc": 81
+  },
+  "builtin/for-each-ref.c": {
+   "area": "area:builtin",
+   "loc": 105
+  },
+  "builtin/for-each-repo.c": {
+   "area": "area:builtin",
+   "loc": 61
+  },
+  "builtin/fsck.c": {
+   "area": "area:builtin",
+   "loc": 852
+  },
+  "builtin/fsmonitor--daemon.c": {
+   "area": "area:builtin",
+   "loc": 1389
+  },
+  "builtin/gc.c": {
+   "area": "area:builtin",
+   "loc": 2680
+  },
+  "builtin/get-tar-commit-id.c": {
+   "area": "area:builtin",
+   "loc": 48
+  },
+  "builtin/grep.c": {
+   "area": "area:builtin",
+   "loc": 1221
+  },
+  "builtin/hash-object.c": {
+   "area": "area:builtin",
+   "loc": 138
+  },
+  "builtin/help.c": {
+   "area": "area:builtin",
+   "loc": 669
+  },
+  "builtin/history.c": {
+   "area": "area:builtin",
+   "loc": 1660
+  },
+  "builtin/hook.c": {
+   "area": "area:builtin",
+   "loc": 183
+  },
+  "builtin/index-pack.c": {
+   "area": "area:builtin",
+   "loc": 1928
+  },
+  "builtin/init-db.c": {
+   "area": "area:builtin",
+   "loc": 237
+  },
+  "builtin/interpret-trailers.c": {
+   "area": "area:builtin",
+   "loc": 164
+  },
+  "builtin/last-modified.c": {
+   "area": "area:builtin",
+   "loc": 475
+  },
+  "builtin/log.c": {
+   "area": "area:builtin",
+   "loc": 2539
+  },
+  "builtin/ls-files.c": {
+   "area": "area:builtin",
+   "loc": 691
+  },
+  "builtin/ls-remote.c": {
+   "area": "area:builtin",
+   "loc": 169
+  },
+  "builtin/ls-tree.c": {
+   "area": "area:builtin",
+   "loc": 404
+  },
+  "builtin/mailinfo.c": {
+   "area": "area:builtin",
+   "loc": 101
+  },
+  "builtin/mailsplit.c": {
+   "area": "area:builtin",
+   "loc": 319
+  },
+  "builtin/merge-base.c": {
+   "area": "area:builtin",
+   "loc": 171
+  },
+  "builtin/merge-file.c": {
+   "area": "area:builtin",
+   "loc": 164
+  },
+  "builtin/merge-index.c": {
+   "area": "area:builtin",
+   "loc": 114
+  },
+  "builtin/merge-ours.c": {
+   "area": "area:builtin",
+   "loc": 36
+  },
+  "builtin/merge-recursive.c": {
+   "area": "area:builtin",
+   "loc": 84
+  },
+  "builtin/merge-tree.c": {
+   "area": "area:builtin",
+   "loc": 610
+  },
+  "builtin/merge.c": {
+   "area": "area:builtin",
+   "loc": 1669
+  },
+  "builtin/mktag.c": {
+   "area": "area:builtin",
+   "loc": 101
+  },
+  "builtin/mktree.c": {
+   "area": "area:builtin",
+   "loc": 185
+  },
+  "builtin/multi-pack-index.c": {
+   "area": "area:builtin",
+   "loc": 363
+  },
+  "builtin/mv.c": {
+   "area": "area:builtin",
+   "loc": 609
+  },
+  "builtin/name-rev.c": {
+   "area": "area:builtin",
+   "loc": 809
+  },
+  "builtin/notes.c": {
+   "area": "area:builtin",
+   "loc": 1008
+  },
+  "builtin/pack-objects.c": {
+   "area": "area:builtin",
+   "loc": 4884
+  },
+  "builtin/pack-redundant.c": {
+   "area": "area:builtin",
+   "loc": 599
+  },
+  "builtin/pack-refs.c": {
+   "area": "area:builtin",
+   "loc": 14
+  },
+  "builtin/patch-id.c": {
+   "area": "area:builtin",
+   "loc": 226
+  },
+  "builtin/prune-packed.c": {
+   "area": "area:builtin",
+   "loc": 30
+  },
+  "builtin/prune.c": {
+   "area": "area:builtin",
+   "loc": 189
+  },
+  "builtin/pull.c": {
+   "area": "area:builtin",
+   "loc": 1054
+  },
+  "builtin/push.c": {
+   "area": "area:builtin",
+   "loc": 786
+  },
+  "builtin/range-diff.c": {
+   "area": "area:builtin",
+   "loc": 169
+  },
+  "builtin/read-tree.c": {
+   "area": "area:builtin",
+   "loc": 258
+  },
+  "builtin/rebase.c": {
+   "area": "area:builtin",
+   "loc": 1687
+  },
+  "builtin/receive-pack.c": {
+   "area": "area:builtin",
+   "loc": 2310
+  },
+  "builtin/reflog.c": {
+   "area": "area:builtin",
+   "loc": 411
+  },
+  "builtin/refs.c": {
+   "area": "area:builtin",
+   "loc": 362
+  },
+  "builtin/remote-ext.c": {
+   "area": "area:builtin",
+   "loc": 187
+  },
+  "builtin/remote-fd.c": {
+   "area": "area:builtin",
+   "loc": 74
+  },
+  "builtin/remote.c": {
+   "area": "area:builtin",
+   "loc": 1692
+  },
+  "builtin/repack.c": {
+   "area": "area:builtin",
+   "loc": 728
+  },
+  "builtin/replace.c": {
+   "area": "area:builtin",
+   "loc": 540
+  },
+  "builtin/replay.c": {
+   "area": "area:builtin",
+   "loc": 235
+  },
+  "builtin/repo.c": {
+   "area": "area:builtin",
+   "loc": 915
+  },
+  "builtin/rerere.c": {
+   "area": "area:builtin",
+   "loc": 127
+  },
+  "builtin/reset.c": {
+   "area": "area:builtin",
+   "loc": 484
+  },
+  "builtin/rev-list.c": {
+   "area": "area:builtin",
+   "loc": 981
+  },
+  "builtin/rev-parse.c": {
+   "area": "area:builtin",
+   "loc": 1115
+  },
+  "builtin/revert.c": {
+   "area": "area:builtin",
+   "loc": 287
+  },
+  "builtin/rm.c": {
+   "area": "area:builtin",
+   "loc": 393
+  },
+  "builtin/send-pack.c": {
+   "area": "area:builtin",
+   "loc": 313
+  },
+  "builtin/shortlog.c": {
+   "area": "area:builtin",
+   "loc": 461
+  },
+  "builtin/show-branch.c": {
+   "area": "area:builtin",
+   "loc": 899
+  },
+  "builtin/show-index.c": {
+   "area": "area:builtin",
+   "loc": 119
+  },
+  "builtin/show-ref.c": {
+   "area": "area:builtin",
+   "loc": 304
+  },
+  "builtin/sparse-checkout.c": {
+   "area": "area:builtin",
+   "loc": 980
+  },
+  "builtin/stash.c": {
+   "area": "area:builtin",
+   "loc": 2130
+  },
+  "builtin/stripspace.c": {
+   "area": "area:builtin",
+   "loc": 62
+  },
+  "builtin/submodule--helper.c": {
+   "area": "area:builtin",
+   "loc": 3305
+  },
+  "builtin/symbolic-ref.c": {
+   "area": "area:builtin",
+   "loc": 90
+  },
+  "builtin/tag.c": {
+   "area": "area:builtin",
+   "loc": 633
+  },
+  "builtin/unpack-file.c": {
+   "area": "area:builtin",
+   "loc": 43
+  },
+  "builtin/unpack-objects.c": {
+   "area": "area:builtin",
+   "loc": 621
+  },
+  "builtin/update-index.c": {
+   "area": "area:builtin",
+   "loc": 1189
+  },
+  "builtin/update-ref.c": {
+   "area": "area:builtin",
+   "loc": 776
+  },
+  "builtin/update-server-info.c": {
+   "area": "area:builtin",
+   "loc": 27
+  },
+  "builtin/upload-archive.c": {
+   "area": "area:builtin",
+   "loc": 125
+  },
+  "builtin/upload-pack.c": {
+   "area": "area:builtin",
+   "loc": 93
+  },
+  "builtin/url-parse.c": {
+   "area": "area:builtin",
+   "loc": 118
+  },
+  "builtin/var.c": {
+   "area": "area:builtin",
+   "loc": 362
+  },
+  "builtin/verify-commit.c": {
+   "area": "area:builtin",
+   "loc": 70
+  },
+  "builtin/verify-pack.c": {
+   "area": "area:builtin",
+   "loc": 82
+  },
+  "builtin/verify-tag.c": {
+   "area": "area:builtin",
+   "loc": 63
+  },
+  "builtin/worktree.c": {
+   "area": "area:builtin",
+   "loc": 1354
+  },
+  "builtin/write-tree.c": {
+   "area": "area:builtin",
+   "loc": 67
+  },
+  "bundle-uri.c": {
+   "area": "area:.",
+   "loc": 857
+  },
+  "bundle-uri.h": {
+   "area": "area:.",
+   "loc": 142
+  },
+  "bundle.c": {
+   "area": "area:.",
+   "loc": 561
+  },
+  "bundle.h": {
+   "area": "area:.",
+   "loc": 64
+  },
+  "cache-tree.c": {
+   "area": "area:.",
+   "loc": 985
+  },
+  "cache-tree.h": {
+   "area": "area:.",
+   "loc": 46
+  },
+  "cbtree.c": {
+   "area": "area:.",
+   "loc": 125
+  },
+  "cbtree.h": {
+   "area": "area:.",
+   "loc": 49
+  },
+  "chdir-notify.c": {
+   "area": "area:.",
+   "loc": 69
+  },
+  "chdir-notify.h": {
+   "area": "area:.",
+   "loc": 64
+  },
+  "checkout.c": {
+   "area": "area:.",
+   "loc": 80
+  },
+  "checkout.h": {
+   "area": "area:.",
+   "loc": 16
+  },
+  "chunk-format.c": {
+   "area": "area:.",
+   "loc": 177
+  },
+  "chunk-format.h": {
+   "area": "area:.",
+   "loc": 63
+  },
+  "color.c": {
+   "area": "area:.",
+   "loc": 441
+  },
+  "color.h": {
+   "area": "area:.",
+   "loc": 129
+  },
+  "column.c": {
+   "area": "area:.",
+   "loc": 350
+  },
+  "column.h": {
+   "area": "area:.",
+   "loc": 37
+  },
+  "combine-diff.c": {
+   "area": "area:.",
+   "loc": 1489
+  },
+  "commit-graph.c": {
+   "area": "area:.",
+   "loc": 2418
+  },
+  "commit-graph.h": {
+   "area": "area:.",
+   "loc": 202
+  },
+  "commit-reach.c": {
+   "area": "area:.",
+   "loc": 1292
+  },
+  "commit-reach.h": {
+   "area": "area:.",
+   "loc": 150
+  },
+  "commit-slab-decl.h": {
+   "area": "area:.",
+   "loc": 38
+  },
+  "commit-slab-impl.h": {
+   "area": "area:.",
+   "loc": 100
+  },
+  "commit-slab.h": {
+   "area": "area:.",
+   "loc": 62
+  },
+  "commit.c": {
+   "area": "area:.",
+   "loc": 1765
+  },
+  "commit.h": {
+   "area": "area:.",
+   "loc": 339
+  },
+  "common-exit.c": {
+   "area": "area:.",
+   "loc": 22
+  },
+  "common-init.c": {
+   "area": "area:.",
+   "loc": 68
+  },
+  "common-init.h": {
+   "area": "area:.",
+   "loc": 4
+  },
+  "common-main.c": {
+   "area": "area:.",
+   "loc": 10
+  },
+  "compat/access.c": {
+   "area": "area:compat",
+   "loc": 25
+  },
+  "compat/apple-common-crypto.h": {
+   "area": "area:compat",
+   "loc": 79
+  },
+  "compat/basename.c": {
+   "area": "area:compat",
+   "loc": 72
+  },
+  "compat/bswap.h": {
+   "area": "area:compat",
+   "loc": 143
+  },
+  "compat/compiler.h": {
+   "area": "area:compat",
+   "loc": 31
+  },
+  "compat/darwin/procinfo.c": {
+   "area": "area:compat",
+   "loc": 77
+  },
+  "compat/disk.h": {
+   "area": "area:compat",
+   "loc": 48
+  },
+  "compat/fileno.c": {
+   "area": "area:compat",
+   "loc": 6
+  },
+  "compat/fopen.c": {
+   "area": "area:compat",
+   "loc": 31
+  },
+  "compat/fsmonitor/fsm-darwin-gcc.h": {
+   "area": "area:compat/fsmonitor",
+   "loc": 81
+  },
+  "compat/fsmonitor/fsm-health-darwin.c": {
+   "area": "area:compat/fsmonitor",
+   "loc": 20
+  },
+  "compat/fsmonitor/fsm-health-linux.c": {
+   "area": "area:compat/fsmonitor",
+   "loc": 28
+  },
+  "compat/fsmonitor/fsm-health-win32.c": {
+   "area": "area:compat/fsmonitor",
+   "loc": 239
+  },
+  "compat/fsmonitor/fsm-health.h": {
+   "area": "area:compat/fsmonitor",
+   "loc": 39
+  },
+  "compat/fsmonitor/fsm-ipc-unix.c": {
+   "area": "area:compat/fsmonitor",
+   "loc": 47
+  },
+  "compat/fsmonitor/fsm-ipc-win32.c": {
+   "area": "area:compat/fsmonitor",
+   "loc": 10
+  },
+  "compat/fsmonitor/fsm-listen-darwin.c": {
+   "area": "area:compat/fsmonitor",
+   "loc": 468
+  },
+  "compat/fsmonitor/fsm-listen-linux.c": {
+   "area": "area:compat/fsmonitor",
+   "loc": 649
+  },
+  "compat/fsmonitor/fsm-listen-win32.c": {
+   "area": "area:compat/fsmonitor",
+   "loc": 755
+  },
+  "compat/fsmonitor/fsm-listen.h": {
+   "area": "area:compat/fsmonitor",
+   "loc": 41
+  },
+  "compat/fsmonitor/fsm-path-utils-darwin.c": {
+   "area": "area:compat/fsmonitor",
+   "loc": 117
+  },
+  "compat/fsmonitor/fsm-path-utils-linux.c": {
+   "area": "area:compat/fsmonitor",
+   "loc": 190
+  },
+  "compat/fsmonitor/fsm-path-utils-win32.c": {
+   "area": "area:compat/fsmonitor",
+   "loc": 130
+  },
+  "compat/fsmonitor/fsm-settings-unix.c": {
+   "area": "area:compat/fsmonitor",
+   "loc": 55
+  },
+  "compat/fsmonitor/fsm-settings-win32.c": {
+   "area": "area:compat/fsmonitor",
+   "loc": 31
+  },
+  "compat/hstrerror.c": {
+   "area": "area:compat",
+   "loc": 20
+  },
+  "compat/inet_ntop.c": {
+   "area": "area:compat",
+   "loc": 175
+  },
+  "compat/inet_pton.c": {
+   "area": "area:compat",
+   "loc": 199
+  },
+  "compat/linux/procinfo.c": {
+   "area": "area:compat/linux",
+   "loc": 151
+  },
+  "compat/memmem.c": {
+   "area": "area:compat",
+   "loc": 27
+  },
+  "compat/mingw-posix.h": {
+   "area": "area:compat",
+   "loc": 355
+  },
+  "compat/mingw.c": {
+   "area": "area:compat",
+   "loc": 3408
+  },
+  "compat/mingw.h": {
+   "area": "area:compat",
+   "loc": 200
+  },
+  "compat/mkdir.c": {
+   "area": "area:compat",
+   "loc": 20
+  },
+  "compat/mmap.c": {
+   "area": "area:compat",
+   "loc": 35
+  },
+  "compat/msvc-posix.h": {
+   "area": "area:compat",
+   "loc": 45
+  },
+  "compat/msvc.c": {
+   "area": "area:compat",
+   "loc": 5
+  },
+  "compat/msvc.h": {
+   "area": "area:compat",
+   "loc": 5
+  },
+  "compat/nonblock.c": {
+   "area": "area:compat",
+   "loc": 42
+  },
+  "compat/nonblock.h": {
+   "area": "area:compat",
+   "loc": 7
+  },
+  "compat/obstack.c": {
+   "area": "area:compat",
+   "loc": 357
+  },
+  "compat/obstack.h": {
+   "area": "area:compat",
+   "loc": 418
+  },
+  "compat/open.c": {
+   "area": "area:compat",
+   "loc": 46
+  },
+  "compat/poll/poll.c": {
+   "area": "area:compat/poll",
+   "loc": 520
+  },
+  "compat/poll/poll.h": {
+   "area": "area:compat/poll",
+   "loc": 54
+  },
+  "compat/posix.h": {
+   "area": "area:compat",
+   "loc": 499
+  },
+  "compat/pread.c": {
+   "area": "area:compat",
+   "loc": 16
+  },
+  "compat/precompose_utf8.c": {
+   "area": "area:compat",
+   "loc": 180
+  },
+  "compat/precompose_utf8.h": {
+   "area": "area:compat",
+   "loc": 38
+  },
+  "compat/qsort_s.c": {
+   "area": "area:compat",
+   "loc": 53
+  },
+  "compat/regcomp_enhanced.c": {
+   "area": "area:compat",
+   "loc": 13
+  },
+  "compat/regex/regcomp.c": {
+   "area": "area:compat/regex",
+   "loc": 3538
+  },
+  "compat/regex/regex.c": {
+   "area": "area:compat/regex",
+   "loc": 77
+  },
+  "compat/regex/regex.h": {
+   "area": "area:compat/regex",
+   "loc": 465
+  },
+  "compat/regex/regex_internal.c": {
+   "area": "area:compat/regex",
+   "loc": 1585
+  },
+  "compat/regex/regex_internal.h": {
+   "area": "area:compat/regex",
+   "loc": 715
+  },
+  "compat/regex/regexec.c": {
+   "area": "area:compat/regex",
+   "loc": 3986
+  },
+  "compat/setenv.c": {
+   "area": "area:compat",
+   "loc": 34
+  },
+  "compat/sha1-chunked.c": {
+   "area": "area:compat",
+   "loc": 18
+  },
+  "compat/sha1-chunked.h": {
+   "area": "area:compat",
+   "loc": 1
+  },
+  "compat/simple-ipc/ipc-shared.c": {
+   "area": "area:compat/simple-ipc",
+   "loc": 24
+  },
+  "compat/simple-ipc/ipc-unix-socket.c": {
+   "area": "area:compat/simple-ipc",
+   "loc": 853
+  },
+  "compat/simple-ipc/ipc-win32.c": {
+   "area": "area:compat/simple-ipc",
+   "loc": 769
+  },
+  "compat/snprintf.c": {
+   "area": "area:compat",
+   "loc": 60
+  },
+  "compat/stat.c": {
+   "area": "area:compat",
+   "loc": 44
+  },
+  "compat/strcasestr.c": {
+   "area": "area:compat",
+   "loc": 20
+  },
+  "compat/strdup.c": {
+   "area": "area:compat",
+   "loc": 9
+  },
+  "compat/strlcpy.c": {
+   "area": "area:compat",
+   "loc": 11
+  },
+  "compat/strtoimax.c": {
+   "area": "area:compat",
+   "loc": 9
+  },
+  "compat/strtoumax.c": {
+   "area": "area:compat",
+   "loc": 9
+  },
+  "compat/stub/procinfo.c": {
+   "area": "area:compat",
+   "loc": 9
+  },
+  "compat/terminal.c": {
+   "area": "area:compat",
+   "loc": 521
+  },
+  "compat/terminal.h": {
+   "area": "area:compat",
+   "loc": 22
+  },
+  "compat/unsetenv.c": {
+   "area": "area:compat",
+   "loc": 25
+  },
+  "compat/vcbuild/include/sys/param.h": {
+   "area": "area:compat/vcbuild/include",
+   "loc": 1
+  },
+  "compat/vcbuild/include/sys/time.h": {
+   "area": "area:compat/vcbuild/include",
+   "loc": 1
+  },
+  "compat/vcbuild/include/sys/utime.h": {
+   "area": "area:compat/vcbuild/include",
+   "loc": 31
+  },
+  "compat/vcbuild/include/unistd.h": {
+   "area": "area:compat/vcbuild/include",
+   "loc": 85
+  },
+  "compat/vcbuild/include/utime.h": {
+   "area": "area:compat/vcbuild/include",
+   "loc": 1
+  },
+  "compat/win32.h": {
+   "area": "area:compat",
+   "loc": 38
+  },
+  "compat/win32/alloca.h": {
+   "area": "area:compat/win32",
+   "loc": 1
+  },
+  "compat/win32/dirent.c": {
+   "area": "area:compat/win32",
+   "loc": 82
+  },
+  "compat/win32/dirent.h": {
+   "area": "area:compat/win32",
+   "loc": 15
+  },
+  "compat/win32/exit-process.h": {
+   "area": "area:compat/win32",
+   "loc": 145
+  },
+  "compat/win32/flush.c": {
+   "area": "area:compat/win32",
+   "loc": 24
+  },
+  "compat/win32/headless.c": {
+   "area": "area:compat/win32",
+   "loc": 99
+  },
+  "compat/win32/lazyload.h": {
+   "area": "area:compat/win32",
+   "loc": 54
+  },
+  "compat/win32/path-utils.c": {
+   "area": "area:compat/win32",
+   "loc": 78
+  },
+  "compat/win32/path-utils.h": {
+   "area": "area:compat/win32",
+   "loc": 34
+  },
+  "compat/win32/pthread.c": {
+   "area": "area:compat/win32",
+   "loc": 82
+  },
+  "compat/win32/pthread.h": {
+   "area": "area:compat/win32",
+   "loc": 82
+  },
+  "compat/win32/syslog.c": {
+   "area": "area:compat/win32",
+   "loc": 68
+  },
+  "compat/win32/syslog.h": {
+   "area": "area:compat/win32",
+   "loc": 15
+  },
+  "compat/win32/trace2_win32_process_info.c": {
+   "area": "area:compat/win32",
+   "loc": 175
+  },
+  "compat/win32mmap.c": {
+   "area": "area:compat",
+   "loc": 36
+  },
+  "compat/winansi.c": {
+   "area": "area:compat",
+   "loc": 562
+  },
+  "compat/writev.c": {
+   "area": "area:compat",
+   "loc": 35
+  },
+  "compat/zlib-compat.h": {
+   "area": "area:compat",
+   "loc": 44
+  },
+  "compiler-tricks/not-constant.c": {
+   "area": "area:.",
+   "loc": 2
+  },
+  "config.c": {
+   "area": "area:.",
+   "loc": 3242
+  },
+  "config.h": {
+   "area": "area:.",
+   "loc": 655
+  },
+  "connect.c": {
+   "area": "area:.",
+   "loc": 1348
+  },
+  "connect.h": {
+   "area": "area:.",
+   "loc": 38
+  },
+  "connected.c": {
+   "area": "area:.",
+   "loc": 220
+  },
+  "connected.h": {
+   "area": "area:.",
+   "loc": 61
+  },
+  "contrib/credential/libsecret/git-credential-libsecret.c": {
+   "area": "area:contrib/credential/libsecret",
+   "loc": 391
+  },
+  "contrib/credential/osxkeychain/git-credential-osxkeychain.c": {
+   "area": "area:contrib/credential/osxkeychain",
+   "loc": 437
+  },
+  "contrib/credential/wincred/git-credential-wincred.c": {
+   "area": "area:contrib/credential/wincred",
+   "loc": 309
+  },
+  "contrib/fast-import/import-zips.py": {
+   "area": "area:contrib",
+   "loc": 62
+  },
+  "contrib/libgit-rs/build.rs": {
+   "area": "area:contrib/libgit-rs",
+   "loc": 4
+  },
+  "contrib/libgit-rs/src/config.rs": {
+   "area": "area:contrib/libgit-rs",
+   "loc": 93
+  },
+  "contrib/libgit-rs/src/lib.rs": {
+   "area": "area:contrib/libgit-rs",
+   "loc": 1
+  },
+  "contrib/libgit-sys/build.rs": {
+   "area": "area:contrib/libgit-sys",
+   "loc": 31
+  },
+  "contrib/libgit-sys/public_symbol_export.c": {
+   "area": "area:contrib/libgit-sys",
+   "loc": 48
+  },
+  "contrib/libgit-sys/public_symbol_export.h": {
+   "area": "area:contrib/libgit-sys",
+   "loc": 10
+  },
+  "contrib/libgit-sys/src/lib.rs": {
+   "area": "area:contrib/libgit-sys",
+   "loc": 63
+  },
+  "convert.c": {
+   "area": "area:.",
+   "loc": 1784
+  },
+  "convert.h": {
+   "area": "area:.",
+   "loc": 211
+  },
+  "copy.c": {
+   "area": "area:.",
+   "loc": 67
+  },
+  "copy.h": {
+   "area": "area:.",
+   "loc": 11
+  },
+  "credential.c": {
+   "area": "area:.",
+   "loc": 618
+  },
+  "credential.h": {
+   "area": "area:.",
+   "loc": 281
+  },
+  "csum-file.c": {
+   "area": "area:.",
+   "loc": 216
+  },
+  "csum-file.h": {
+   "area": "area:.",
+   "loc": 96
+  },
+  "ctype.c": {
+   "area": "area:.",
+   "loc": 28
+  },
+  "daemon.c": {
+   "area": "area:.",
+   "loc": 1283
+  },
+  "date.c": {
+   "area": "area:.",
+   "loc": 1305
+  },
+  "date.h": {
+   "area": "area:.",
+   "loc": 72
+  },
+  "decorate.c": {
+   "area": "area:.",
+   "loc": 83
+  },
+  "decorate.h": {
+   "area": "area:.",
+   "loc": 61
+  },
+  "delta-islands.c": {
+   "area": "area:.",
+   "loc": 441
+  },
+  "delta-islands.h": {
+   "area": "area:.",
+   "loc": 16
+  },
+  "delta.h": {
+   "area": "area:.",
+   "loc": 94
+  },
+  "diagnose.c": {
+   "area": "area:.",
+   "loc": 234
+  },
+  "diagnose.h": {
+   "area": "area:.",
+   "loc": 15
+  },
+  "diff-delta.c": {
+   "area": "area:.",
+   "loc": 456
+  },
+  "diff-lib.c": {
+   "area": "area:.",
+   "loc": 645
+  },
+  "diff-merges.c": {
+   "area": "area:.",
+   "loc": 164
+  },
+  "diff-merges.h": {
+   "area": "area:.",
+   "loc": 17
+  },
+  "diff-no-index.c": {
+   "area": "area:.",
+   "loc": 382
+  },
+  "diff.c": {
+   "area": "area:.",
+   "loc": 6957
+  },
+  "diff.h": {
+   "area": "area:.",
+   "loc": 651
+  },
+  "diffcore-break.c": {
+   "area": "area:.",
+   "loc": 281
+  },
+  "diffcore-delta.c": {
+   "area": "area:.",
+   "loc": 216
+  },
+  "diffcore-order.c": {
+   "area": "area:.",
+   "loc": 111
+  },
+  "diffcore-pickaxe.c": {
+   "area": "area:.",
+   "loc": 255
+  },
+  "diffcore-rename.c": {
+   "area": "area:.",
+   "loc": 1527
+  },
+  "diffcore-rotate.c": {
+   "area": "area:.",
+   "loc": 40
+  },
+  "diffcore.h": {
+   "area": "area:.",
+   "loc": 217
+  },
+  "dir-iterator.c": {
+   "area": "area:.",
+   "loc": 251
+  },
+  "dir-iterator.h": {
+   "area": "area:.",
+   "loc": 103
+  },
+  "dir.c": {
+   "area": "area:.",
+   "loc": 3748
+  },
+  "dir.h": {
+   "area": "area:.",
+   "loc": 626
+  },
+  "editor.c": {
+   "area": "area:.",
+   "loc": 140
+  },
+  "editor.h": {
+   "area": "area:.",
+   "loc": 29
+  },
+  "entry.c": {
+   "area": "area:.",
+   "loc": 540
+  },
+  "entry.h": {
+   "area": "area:.",
+   "loc": 62
+  },
+  "environment.c": {
+   "area": "area:.",
+   "loc": 693
+  },
+  "environment.h": {
+   "area": "area:.",
+   "loc": 239
+  },
+  "ewah/bitmap.c": {
+   "area": "area:ewah",
+   "loc": 253
+  },
+  "ewah/ewah_bitmap.c": {
+   "area": "area:ewah",
+   "loc": 402
+  },
+  "ewah/ewah_io.c": {
+   "area": "area:ewah",
+   "loc": 112
+  },
+  "ewah/ewah_rlw.c": {
+   "area": "area:ewah",
+   "loc": 85
+  },
+  "ewah/ewok.h": {
+   "area": "area:ewah",
+   "loc": 183
+  },
+  "ewah/ewok_rlw.h": {
+   "area": "area:ewah",
+   "loc": 95
+  },
+  "exec-cmd.c": {
+   "area": "area:.",
+   "loc": 336
+  },
+  "exec-cmd.h": {
+   "area": "area:.",
+   "loc": 13
+  },
+  "fetch-negotiator.c": {
+   "area": "area:.",
+   "loc": 26
+  },
+  "fetch-negotiator.h": {
+   "area": "area:.",
+   "loc": 65
+  },
+  "fetch-object-info.c": {
+   "area": "area:.",
+   "loc": 168
+  },
+  "fetch-object-info.h": {
+   "area": "area:.",
+   "loc": 34
+  },
+  "fetch-pack.c": {
+   "area": "area:.",
+   "loc": 2074
+  },
+  "fetch-pack.h": {
+   "area": "area:.",
+   "loc": 109
+  },
+  "fmt-merge-msg.c": {
+   "area": "area:.",
+   "loc": 641
+  },
+  "fmt-merge-msg.h": {
+   "area": "area:.",
+   "loc": 15
+  },
+  "for-each-ref.h": {
+   "area": "area:.",
+   "loc": 22
+  },
+  "fsck.c": {
+   "area": "area:.",
+   "loc": 1314
+  },
+  "fsck.h": {
+   "area": "area:.",
+   "loc": 263
+  },
+  "fsmonitor--daemon.h": {
+   "area": "area:.",
+   "loc": 147
+  },
+  "fsmonitor-ipc.c": {
+   "area": "area:.",
+   "loc": 144
+  },
+  "fsmonitor-ipc.h": {
+   "area": "area:.",
+   "loc": 42
+  },
+  "fsmonitor-ll.h": {
+   "area": "area:.",
+   "loc": 42
+  },
+  "fsmonitor-path-utils.h": {
+   "area": "area:.",
+   "loc": 52
+  },
+  "fsmonitor-settings.c": {
+   "area": "area:.",
+   "loc": 244
+  },
+  "fsmonitor-settings.h": {
+   "area": "area:.",
+   "loc": 45
+  },
+  "fsmonitor.c": {
+   "area": "area:.",
+   "loc": 717
+  },
+  "fsmonitor.h": {
+   "area": "area:.",
+   "loc": 63
+  },
+  "gettext.c": {
+   "area": "area:.",
+   "loc": 133
+  },
+  "gettext.h": {
+   "area": "area:.",
+   "loc": 59
+  },
+  "git-compat-util.h": {
+   "area": "area:.",
+   "loc": 1010
+  },
+  "git-curl-compat.h": {
+   "area": "area:.",
+   "loc": 83
+  },
+  "git-gui/lib/win32_shortcut.js": {
+   "area": "area:.",
+   "loc": 32
+  },
+  "git-p4.py": {
+   "area": "area:.",
+   "loc": 3797
+  },
+  "git-zlib.c": {
+   "area": "area:.",
+   "loc": 266
+  },
+  "git-zlib.h": {
+   "area": "area:.",
+   "loc": 25
+  },
+  "git.c": {
+   "area": "area:.",
+   "loc": 914
+  },
+  "gitweb/static/js/adjust-timezone.js": {
+   "area": "area:gitweb/static/js",
+   "loc": 280
+  },
+  "gitweb/static/js/blame_incremental.js": {
+   "area": "area:gitweb/static/js",
+   "loc": 606
+  },
+  "gitweb/static/js/javascript-detection.js": {
+   "area": "area:gitweb/static/js",
+   "loc": 37
+  },
+  "gitweb/static/js/lib/common-lib.js": {
+   "area": "area:gitweb/static/js",
+   "loc": 199
+  },
+  "gitweb/static/js/lib/cookies.js": {
+   "area": "area:gitweb/static/js",
+   "loc": 104
+  },
+  "gitweb/static/js/lib/datetime.js": {
+   "area": "area:gitweb/static/js",
+   "loc": 152
+  },
+  "gpg-interface.c": {
+   "area": "area:.",
+   "loc": 1009
+  },
+  "gpg-interface.h": {
+   "area": "area:.",
+   "loc": 116
+  },
+  "graph.c": {
+   "area": "area:.",
+   "loc": 1800
+  },
+  "graph.h": {
+   "area": "area:.",
+   "loc": 260
+  },
+  "grep.c": {
+   "area": "area:.",
+   "loc": 1799
+  },
+  "grep.h": {
+   "area": "area:.",
+   "loc": 238
+  },
+  "hash-lookup.c": {
+   "area": "area:.",
+   "loc": 122
+  },
+  "hash-lookup.h": {
+   "area": "area:.",
+   "loc": 29
+  },
+  "hash.c": {
+   "area": "area:.",
+   "loc": 336
+  },
+  "hash.h": {
+   "area": "area:.",
+   "loc": 453
+  },
+  "hashmap.c": {
+   "area": "area:.",
+   "loc": 304
+  },
+  "hashmap.h": {
+   "area": "area:.",
+   "loc": 526
+  },
+  "help.c": {
+   "area": "area:.",
+   "loc": 762
+  },
+  "help.h": {
+   "area": "area:.",
+   "loc": 80
+  },
+  "hex-ll.c": {
+   "area": "area:.",
+   "loc": 46
+  },
+  "hex-ll.h": {
+   "area": "area:.",
+   "loc": 23
+  },
+  "hex.c": {
+   "area": "area:.",
+   "loc": 116
+  },
+  "hex.h": {
+   "area": "area:.",
+   "loc": 67
+  },
+  "hook.c": {
+   "area": "area:.",
+   "loc": 739
+  },
+  "hook.h": {
+   "area": "area:.",
+   "loc": 255
+  },
+  "http-backend.c": {
+   "area": "area:.",
+   "loc": 689
+  },
+  "http-fetch.c": {
+   "area": "area:.",
+   "loc": 152
+  },
+  "http-push.c": {
+   "area": "area:.",
+   "loc": 1726
+  },
+  "http-walker.c": {
+   "area": "area:.",
+   "loc": 538
+  },
+  "http.c": {
+   "area": "area:.",
+   "loc": 2746
+  },
+  "http.h": {
+   "area": "area:.",
+   "loc": 243
+  },
+  "ident.c": {
+   "area": "area:.",
+   "loc": 647
+  },
+  "ident.h": {
+   "area": "area:.",
+   "loc": 57
+  },
+  "imap-send.c": {
+   "area": "area:.",
+   "loc": 1657
+  },
+  "iterator.h": {
+   "area": "area:.",
+   "loc": 61
+  },
+  "json-writer.c": {
+   "area": "area:.",
+   "loc": 344
+  },
+  "json-writer.h": {
+   "area": "area:.",
+   "loc": 246
+  },
+  "khash.h": {
+   "area": "area:.",
+   "loc": 300
+  },
+  "kwset.c": {
+   "area": "area:.",
+   "loc": 741
+  },
+  "kwset.h": {
+   "area": "area:.",
+   "loc": 52
+  },
+  "levenshtein.c": {
+   "area": "area:.",
+   "loc": 79
+  },
+  "levenshtein.h": {
+   "area": "area:.",
+   "loc": 6
+  },
+  "line-log.c": {
+   "area": "area:.",
+   "loc": 1041
+  },
+  "line-log.h": {
+   "area": "area:.",
+   "loc": 43
+  },
+  "line-range.c": {
+   "area": "area:.",
+   "loc": 260
+  },
+  "line-range.h": {
+   "area": "area:.",
+   "loc": 34
+  },
+  "linear-assignment.c": {
+   "area": "area:.",
+   "loc": 186
+  },
+  "linear-assignment.h": {
+   "area": "area:.",
+   "loc": 19
+  },
+  "list-objects-filter-options.c": {
+   "area": "area:.",
+   "loc": 376
+  },
+  "list-objects-filter-options.h": {
+   "area": "area:.",
+   "loc": 145
+  },
+  "list-objects-filter.c": {
+   "area": "area:.",
+   "loc": 752
+  },
+  "list-objects-filter.h": {
+   "area": "area:.",
+   "loc": 104
+  },
+  "list-objects.c": {
+   "area": "area:.",
+   "loc": 393
+  },
+  "list-objects.h": {
+   "area": "area:.",
+   "loc": 29
+  },
+  "list.h": {
+   "area": "area:.",
+   "loc": 177
+  },
+  "lockfile.c": {
+   "area": "area:.",
+   "loc": 313
+  },
+  "lockfile.h": {
+   "area": "area:.",
+   "loc": 341
+  },
+  "log-tree.c": {
+   "area": "area:.",
+   "loc": 1160
+  },
+  "log-tree.h": {
+   "area": "area:.",
+   "loc": 37
+  },
+  "loose.c": {
+   "area": "area:.",
+   "loc": 270
+  },
+  "loose.h": {
+   "area": "area:.",
+   "loc": 29
+  },
+  "ls-refs.c": {
+   "area": "area:.",
+   "loc": 188
+  },
+  "ls-refs.h": {
+   "area": "area:.",
+   "loc": 7
+  },
+  "mailinfo.c": {
+   "area": "area:.",
+   "loc": 1161
+  },
+  "mailinfo.h": {
+   "area": "area:.",
+   "loc": 48
+  },
+  "mailmap.c": {
+   "area": "area:.",
+   "loc": 284
+  },
+  "mailmap.h": {
+   "area": "area:.",
+   "loc": 15
+  },
+  "match-trees.c": {
+   "area": "area:.",
+   "loc": 336
+  },
+  "match-trees.h": {
+   "area": "area:.",
+   "loc": 7
+  },
+  "mem-pool.c": {
+   "area": "area:.",
+   "loc": 180
+  },
+  "mem-pool.h": {
+   "area": "area:.",
+   "loc": 56
+  },
+  "merge-blobs.c": {
+   "area": "area:.",
+   "loc": 97
+  },
+  "merge-blobs.h": {
+   "area": "area:.",
+   "loc": 8
+  },
+  "merge-ll.c": {
+   "area": "area:.",
+   "loc": 471
+  },
+  "merge-ll.h": {
+   "area": "area:.",
+   "loc": 99
+  },
+  "merge-ort-wrappers.c": {
+   "area": "area:.",
+   "loc": 114
+  },
+  "merge-ort-wrappers.h": {
+   "area": "area:.",
+   "loc": 32
+  },
+  "merge-ort.c": {
+   "area": "area:.",
+   "loc": 5036
+  },
+  "merge-ort.h": {
+   "area": "area:.",
+   "loc": 155
+  },
+  "merge.c": {
+   "area": "area:.",
+   "loc": 148
+  },
+  "merge.h": {
+   "area": "area:.",
+   "loc": 17
+  },
+  "mergesort.h": {
+   "area": "area:.",
+   "loc": 99
+  },
+  "midx-write.c": {
+   "area": "area:.",
+   "loc": 1794
+  },
+  "midx.c": {
+   "area": "area:.",
+   "loc": 859
+  },
+  "midx.h": {
+   "area": "area:.",
+   "loc": 152
+  },
+  "name-hash.c": {
+   "area": "area:.",
+   "loc": 644
+  },
+  "name-hash.h": {
+   "area": "area:.",
+   "loc": 14
+  },
+  "negotiator/default.c": {
+   "area": "area:negotiator",
+   "loc": 175
+  },
+  "negotiator/default.h": {
+   "area": "area:negotiator",
+   "loc": 7
+  },
+  "negotiator/noop.c": {
+   "area": "area:negotiator",
+   "loc": 45
+  },
+  "negotiator/noop.h": {
+   "area": "area:negotiator",
+   "loc": 5
+  },
+  "negotiator/skipping.c": {
+   "area": "area:negotiator",
+   "loc": 239
+  },
+  "negotiator/skipping.h": {
+   "area": "area:negotiator",
+   "loc": 5
+  },
+  "notes-cache.c": {
+   "area": "area:.",
+   "loc": 86
+  },
+  "notes-cache.h": {
+   "area": "area:.",
+   "loc": 16
+  },
+  "notes-merge.c": {
+   "area": "area:.",
+   "loc": 683
+  },
+  "notes-merge.h": {
+   "area": "area:.",
+   "loc": 77
+  },
+  "notes-utils.c": {
+   "area": "area:.",
+   "loc": 179
+  },
+  "notes-utils.h": {
+   "area": "area:.",
+   "loc": 47
+  },
+  "notes.c": {
+   "area": "area:.",
+   "loc": 1228
+  },
+  "notes.h": {
+   "area": "area:.",
+   "loc": 315
+  },
+  "object-file-convert.c": {
+   "area": "area:.",
+   "loc": 259
+  },
+  "object-file-convert.h": {
+   "area": "area:.",
+   "loc": 21
+  },
+  "object-file.c": {
+   "area": "area:.",
+   "loc": 1341
+  },
+  "object-file.h": {
+   "area": "area:.",
+   "loc": 160
+  },
+  "object-name.c": {
+   "area": "area:.",
+   "loc": 1677
+  },
+  "object-name.h": {
+   "area": "area:.",
+   "loc": 125
+  },
+  "object.c": {
+   "area": "area:.",
+   "loc": 543
+  },
+  "object.h": {
+   "area": "area:.",
+   "loc": 307
+  },
+  "odb.c": {
+   "area": "area:.",
+   "loc": 722
+  },
+  "odb.h": {
+   "area": "area:.",
+   "loc": 696
+  },
+  "odb/source-files.c": {
+   "area": "area:odb",
+   "loc": 1151
+  },
+  "odb/source-files.h": {
+   "area": "area:odb",
+   "loc": 91
+  },
+  "odb/source-inmemory.c": {
+   "area": "area:odb",
+   "loc": 332
+  },
+  "odb/source-inmemory.h": {
+   "area": "area:odb",
+   "loc": 29
+  },
+  "odb/source-loose.c": {
+   "area": "area:odb",
+   "loc": 1001
+  },
+  "odb/source-loose.h": {
+   "area": "area:odb",
+   "loc": 43
+  },
+  "odb/source-packed.c": {
+   "area": "area:odb",
+   "loc": 849
+  },
+  "odb/source-packed.h": {
+   "area": "area:odb",
+   "loc": 82
+  },
+  "odb/source.c": {
+   "area": "area:odb",
+   "loc": 58
+  },
+  "odb/source.h": {
+   "area": "area:odb",
+   "loc": 493
+  },
+  "odb/streaming.c": {
+   "area": "area:odb",
+   "loc": 283
+  },
+  "odb/streaming.h": {
+   "area": "area:odb",
+   "loc": 66
+  },
+  "odb/transaction.c": {
+   "area": "area:odb",
+   "loc": 57
+  },
+  "odb/transaction.h": {
+   "area": "area:odb",
+   "loc": 158
+  },
+  "oid-array.c": {
+   "area": "area:.",
+   "loc": 87
+  },
+  "oid-array.h": {
+   "area": "area:.",
+   "loc": 124
+  },
+  "oidmap.c": {
+   "area": "area:.",
+   "loc": 62
+  },
+  "oidmap.h": {
+   "area": "area:.",
+   "loc": 95
+  },
+  "oidset.c": {
+   "area": "area:.",
+   "loc": 123
+  },
+  "oidset.h": {
+   "area": "area:.",
+   "loc": 117
+  },
+  "oidtree.c": {
+   "area": "area:.",
+   "loc": 109
+  },
+  "oidtree.h": {
+   "area": "area:.",
+   "loc": 54
+  },
+  "oss-fuzz/dummy-cmd-main.c": {
+   "area": "area:oss-fuzz",
+   "loc": 12
+  },
+  "oss-fuzz/fuzz-commit-graph.c": {
+   "area": "area:oss-fuzz",
+   "loc": 26
+  },
+  "oss-fuzz/fuzz-config.c": {
+   "area": "area:oss-fuzz",
+   "loc": 28
+  },
+  "oss-fuzz/fuzz-credential-from-url-gently.c": {
+   "area": "area:oss-fuzz",
+   "loc": 25
+  },
+  "oss-fuzz/fuzz-date.c": {
+   "area": "area:oss-fuzz",
+   "loc": 39
+  },
+  "oss-fuzz/fuzz-pack-headers.c": {
+   "area": "area:oss-fuzz",
+   "loc": 11
+  },
+  "oss-fuzz/fuzz-pack-idx.c": {
+   "area": "area:oss-fuzz",
+   "loc": 10
+  },
+  "oss-fuzz/fuzz-parse-attr-line.c": {
+   "area": "area:oss-fuzz",
+   "loc": 33
+  },
+  "oss-fuzz/fuzz-reftable.c": {
+   "area": "area:oss-fuzz",
+   "loc": 62
+  },
+  "oss-fuzz/fuzz-url-decode-mem.c": {
+   "area": "area:oss-fuzz",
+   "loc": 33
+  },
+  "pack-bitmap-write.c": {
+   "area": "area:.",
+   "loc": 1173
+  },
+  "pack-bitmap.c": {
+   "area": "area:.",
+   "loc": 2815
+  },
+  "pack-bitmap.h": {
+   "area": "area:.",
+   "loc": 176
+  },
+  "pack-check.c": {
+   "area": "area:.",
+   "loc": 184
+  },
+  "pack-mtimes.c": {
+   "area": "area:.",
+   "loc": 108
+  },
+  "pack-mtimes.h": {
+   "area": "area:.",
+   "loc": 19
+  },
+  "pack-objects.c": {
+   "area": "area:.",
+   "loc": 194
+  },
+  "pack-objects.h": {
+   "area": "area:.",
+   "loc": 308
+  },
+  "pack-refs.c": {
+   "area": "area:.",
+   "loc": 49
+  },
+  "pack-refs.h": {
+   "area": "area:.",
+   "loc": 19
+  },
+  "pack-revindex.c": {
+   "area": "area:.",
+   "loc": 516
+  },
+  "pack-revindex.h": {
+   "area": "area:.",
+   "loc": 132
+  },
+  "pack-write.c": {
+   "area": "area:.",
+   "loc": 556
+  },
+  "pack.h": {
+   "area": "area:.",
+   "loc": 146
+  },
+  "packfile-list.c": {
+   "area": "area:.",
+   "loc": 71
+  },
+  "packfile-list.h": {
+   "area": "area:.",
+   "loc": 23
+  },
+  "packfile.c": {
+   "area": "area:.",
+   "loc": 1947
+  },
+  "packfile.h": {
+   "area": "area:.",
+   "loc": 309
+  },
+  "pager.c": {
+   "area": "area:.",
+   "loc": 266
+  },
+  "pager.h": {
+   "area": "area:.",
+   "loc": 15
+  },
+  "parallel-checkout.c": {
+   "area": "area:.",
+   "loc": 567
+  },
+  "parallel-checkout.h": {
+   "area": "area:.",
+   "loc": 96
+  },
+  "parse-options-cb.c": {
+   "area": "area:.",
+   "loc": 265
+  },
+  "parse-options.c": {
+   "area": "area:.",
+   "loc": 1615
+  },
+  "parse-options.h": {
+   "area": "area:.",
+   "loc": 712
+  },
+  "parse.c": {
+   "area": "area:.",
+   "loc": 210
+  },
+  "parse.h": {
+   "area": "area:.",
+   "loc": 20
+  },
+  "patch-delta.c": {
+   "area": "area:.",
+   "loc": 85
+  },
+  "patch-ids.c": {
+   "area": "area:.",
+   "loc": 122
+  },
+  "patch-ids.h": {
+   "area": "area:.",
+   "loc": 38
+  },
+  "path-walk.c": {
+   "area": "area:.",
+   "loc": 736
+  },
+  "path-walk.h": {
+   "area": "area:.",
+   "loc": 104
+  },
+  "path.c": {
+   "area": "area:.",
+   "loc": 1467
+  },
+  "path.h": {
+   "area": "area:.",
+   "loc": 274
+  },
+  "pathspec.c": {
+   "area": "area:.",
+   "loc": 753
+  },
+  "pathspec.h": {
+   "area": "area:.",
+   "loc": 194
+  },
+  "pkt-line.c": {
+   "area": "area:.",
+   "loc": 605
+  },
+  "pkt-line.h": {
+   "area": "area:.",
+   "loc": 223
+  },
+  "preload-index.c": {
+   "area": "area:.",
+   "loc": 163
+  },
+  "preload-index.h": {
+   "area": "area:.",
+   "loc": 12
+  },
+  "pretty.c": {
+   "area": "area:.",
+   "loc": 2108
+  },
+  "pretty.h": {
+   "area": "area:.",
+   "loc": 150
+  },
+  "prio-queue.c": {
+   "area": "area:.",
+   "loc": 105
+  },
+  "prio-queue.h": {
+   "area": "area:.",
+   "loc": 59
+  },
+  "progress.c": {
+   "area": "area:.",
+   "loc": 330
+  },
+  "progress.h": {
+   "area": "area:.",
+   "loc": 27
+  },
+  "promisor-remote.c": {
+   "area": "area:.",
+   "loc": 1193
+  },
+  "promisor-remote.h": {
+   "area": "area:.",
+   "loc": 77
+  },
+  "prompt.c": {
+   "area": "area:.",
+   "loc": 66
+  },
+  "prompt.h": {
+   "area": "area:.",
+   "loc": 7
+  },
+  "protocol-caps.c": {
+   "area": "area:.",
+   "loc": 134
+  },
+  "protocol-caps.h": {
+   "area": "area:.",
+   "loc": 6
+  },
+  "protocol.c": {
+   "area": "area:.",
+   "loc": 79
+  },
+  "protocol.h": {
+   "area": "area:.",
+   "loc": 49
+  },
+  "prune-packed.c": {
+   "area": "area:.",
+   "loc": 47
+  },
+  "prune-packed.h": {
+   "area": "area:.",
+   "loc": 7
+  },
+  "pseudo-merge.c": {
+   "area": "area:.",
+   "loc": 655
+  },
+  "pseudo-merge.h": {
+   "area": "area:.",
+   "loc": 194
+  },
+  "quote.c": {
+   "area": "area:.",
+   "loc": 502
+  },
+  "quote.h": {
+   "area": "area:.",
+   "loc": 85
+  },
+  "range-diff.c": {
+   "area": "area:.",
+   "loc": 562
+  },
+  "range-diff.h": {
+   "area": "area:.",
+   "loc": 35
+  },
+  "reachable.c": {
+   "area": "area:.",
+   "loc": 299
+  },
+  "reachable.h": {
+   "area": "area:.",
+   "loc": 15
+  },
+  "read-cache-ll.h": {
+   "area": "area:.",
+   "loc": 427
+  },
+  "read-cache.c": {
+   "area": "area:.",
+   "loc": 3624
+  },
+  "read-cache.h": {
+   "area": "area:.",
+   "loc": 48
+  },
+  "rebase-interactive.c": {
+   "area": "area:.",
+   "loc": 218
+  },
+  "rebase-interactive.h": {
+   "area": "area:.",
+   "loc": 18
+  },
+  "rebase.c": {
+   "area": "area:.",
+   "loc": 34
+  },
+  "rebase.h": {
+   "area": "area:.",
+   "loc": 11
+  },
+  "ref-filter.c": {
+   "area": "area:.",
+   "loc": 3384
+  },
+  "ref-filter.h": {
+   "area": "area:.",
+   "loc": 209
+  },
+  "reflog-walk.c": {
+   "area": "area:.",
+   "loc": 334
+  },
+  "reflog-walk.h": {
+   "area": "area:.",
+   "loc": 22
+  },
+  "reflog.c": {
+   "area": "area:.",
+   "loc": 501
+  },
+  "reflog.h": {
+   "area": "area:.",
+   "loc": 69
+  },
+  "refs.c": {
+   "area": "area:.",
+   "loc": 3096
+  },
+  "refs.h": {
+   "area": "area:.",
+   "loc": 1303
+  },
+  "refs/debug.c": {
+   "area": "area:refs",
+   "loc": 417
+  },
+  "refs/files-backend.c": {
+   "area": "area:refs",
+   "loc": 3602
+  },
+  "refs/iterator.c": {
+   "area": "area:refs",
+   "loc": 372
+  },
+  "refs/packed-backend.c": {
+   "area": "area:refs",
+   "loc": 1872
+  },
+  "refs/packed-backend.h": {
+   "area": "area:refs",
+   "loc": 40
+  },
+  "refs/ref-cache.c": {
+   "area": "area:refs",
+   "loc": 499
+  },
+  "refs/ref-cache.h": {
+   "area": "area:refs",
+   "loc": 192
+  },
+  "refs/refs-internal.h": {
+   "area": "area:refs",
+   "loc": 618
+  },
+  "refs/reftable-backend.c": {
+   "area": "area:refs",
+   "loc": 2496
+  },
+  "refspec.c": {
+   "area": "area:.",
+   "loc": 429
+  },
+  "refspec.h": {
+   "area": "area:.",
+   "loc": 99
+  },
+  "reftable/basics.c": {
+   "area": "area:reftable",
+   "loc": 241
+  },
+  "reftable/basics.h": {
+   "area": "area:reftable",
+   "loc": 252
+  },
+  "reftable/block.c": {
+   "area": "area:reftable",
+   "loc": 596
+  },
+  "reftable/block.h": {
+   "area": "area:reftable",
+   "loc": 90
+  },
+  "reftable/blocksource.c": {
+   "area": "area:reftable",
+   "loc": 147
+  },
+  "reftable/blocksource.h": {
+   "area": "area:reftable",
+   "loc": 37
+  },
+  "reftable/constants.h": {
+   "area": "area:reftable",
+   "loc": 14
+  },
+  "reftable/error.c": {
+   "area": "area:reftable",
+   "loc": 43
+  },
+  "reftable/fsck.c": {
+   "area": "area:reftable",
+   "loc": 79
+  },
+  "reftable/iter.c": {
+   "area": "area:reftable",
+   "loc": 259
+  },
+  "reftable/iter.h": {
+   "area": "area:reftable",
+   "loc": 73
+  },
+  "reftable/merged.c": {
+   "area": "area:reftable",
+   "loc": 267
+  },
+  "reftable/merged.h": {
+   "area": "area:reftable",
+   "loc": 26
+  },
+  "reftable/pq.c": {
+   "area": "area:reftable",
+   "loc": 78
+  },
+  "reftable/pq.h": {
+   "area": "area:reftable",
+   "loc": 32
+  },
+  "reftable/record.c": {
+   "area": "area:reftable",
+   "loc": 1121
+  },
+  "reftable/record.h": {
+   "area": "area:reftable",
+   "loc": 133
+  },
+  "reftable/reftable-basics.h": {
+   "area": "area:reftable",
+   "loc": 33
+  },
+  "reftable/reftable-block.h": {
+   "area": "area:reftable",
+   "loc": 60
+  },
+  "reftable/reftable-blocksource.h": {
+   "area": "area:reftable",
+   "loc": 43
+  },
+  "reftable/reftable-constants.h": {
+   "area": "area:reftable",
+   "loc": 15
+  },
+  "reftable/reftable-error.h": {
+   "area": "area:reftable",
+   "loc": 57
+  },
+  "reftable/reftable-fsck.h": {
+   "area": "area:reftable",
+   "loc": 35
+  },
+  "reftable/reftable-iterator.h": {
+   "area": "area:reftable",
+   "loc": 50
+  },
+  "reftable/reftable-merged.h": {
+   "area": "area:reftable",
+   "loc": 49
+  },
+  "reftable/reftable-record.h": {
+   "area": "area:reftable",
+   "loc": 90
+  },
+  "reftable/reftable-stack.h": {
+   "area": "area:reftable",
+   "loc": 151
+  },
+  "reftable/reftable-system.h": {
+   "area": "area:reftable",
+   "loc": 14
+  },
+  "reftable/reftable-table.h": {
+   "area": "area:reftable",
+   "loc": 93
+  },
+  "reftable/reftable-writer.h": {
+   "area": "area:reftable",
+   "loc": 139
+  },
+  "reftable/stack.c": {
+   "area": "area:reftable",
+   "loc": 1594
+  },
+  "reftable/stack.h": {
+   "area": "area:reftable",
+   "loc": 35
+  },
+  "reftable/system.c": {
+   "area": "area:reftable",
+   "loc": 133
+  },
+  "reftable/system.h": {
+   "area": "area:reftable",
+   "loc": 116
+  },
+  "reftable/table.c": {
+   "area": "area:reftable",
+   "loc": 670
+  },
+  "reftable/table.h": {
+   "area": "area:reftable",
+   "loc": 23
+  },
+  "reftable/tree.c": {
+   "area": "area:reftable",
+   "loc": 64
+  },
+  "reftable/tree.h": {
+   "area": "area:reftable",
+   "loc": 38
+  },
+  "reftable/writer.c": {
+   "area": "area:reftable",
+   "loc": 749
+  },
+  "reftable/writer.h": {
+   "area": "area:reftable",
+   "loc": 43
+  },
+  "remote-curl.c": {
+   "area": "area:.",
+   "loc": 1490
+  },
+  "remote.c": {
+   "area": "area:.",
+   "loc": 2796
+  },
+  "remote.h": {
+   "area": "area:.",
+   "loc": 402
+  },
+  "repack-cruft.c": {
+   "area": "area:.",
+   "loc": 83
+  },
+  "repack-filtered.c": {
+   "area": "area:.",
+   "loc": 115
+  },
+  "repack-geometry.c": {
+   "area": "area:.",
+   "loc": 259
+  },
+  "repack-midx.c": {
+   "area": "area:.",
+   "loc": 903
+  },
+  "repack-promisor.c": {
+   "area": "area:.",
+   "loc": 129
+  },
+  "repack.c": {
+   "area": "area:.",
+   "loc": 340
+  },
+  "repack.h": {
+   "area": "area:.",
+   "loc": 154
+  },
+  "replace-object.c": {
+   "area": "area:.",
+   "loc": 89
+  },
+  "replace-object.h": {
+   "area": "area:.",
+   "loc": 55
+  },
+  "replay.c": {
+   "area": "area:.",
+   "loc": 483
+  },
+  "replay.h": {
+   "area": "area:.",
+   "loc": 94
+  },
+  "repo-settings.c": {
+   "area": "area:.",
+   "loc": 190
+  },
+  "repo-settings.h": {
+   "area": "area:.",
+   "loc": 77
+  },
+  "repository.c": {
+   "area": "area:.",
+   "loc": 412
+  },
+  "repository.h": {
+   "area": "area:.",
+   "loc": 281
+  },
+  "rerere.c": {
+   "area": "area:.",
+   "loc": 1238
+  },
+  "rerere.h": {
+   "area": "area:.",
+   "loc": 58
+  },
+  "reset.c": {
+   "area": "area:.",
+   "loc": 195
+  },
+  "reset.h": {
+   "area": "area:.",
+   "loc": 69
+  },
+  "resolve-undo.c": {
+   "area": "area:.",
+   "loc": 158
+  },
+  "resolve-undo.h": {
+   "area": "area:.",
+   "loc": 20
+  },
+  "revision.c": {
+   "area": "area:.",
+   "loc": 4253
+  },
+  "revision.h": {
+   "area": "area:.",
+   "loc": 513
+  },
+  "run-command.c": {
+   "area": "area:.",
+   "loc": 1844
+  },
+  "run-command.h": {
+   "area": "area:.",
+   "loc": 555
+  },
+  "sane-ctype.h": {
+   "area": "area:.",
+   "loc": 68
+  },
+  "scalar.c": {
+   "area": "area:.",
+   "loc": 882
+  },
+  "send-pack.c": {
+   "area": "area:.",
+   "loc": 700
+  },
+  "send-pack.h": {
+   "area": "area:.",
+   "loc": 50
+  },
+  "sequencer.c": {
+   "area": "area:.",
+   "loc": 6164
+  },
+  "sequencer.h": {
+   "area": "area:.",
+   "loc": 290
+  },
+  "serve.c": {
+   "area": "area:.",
+   "loc": 327
+  },
+  "serve.h": {
+   "area": "area:.",
+   "loc": 6
+  },
+  "server-info.c": {
+   "area": "area:.",
+   "loc": 322
+  },
+  "server-info.h": {
+   "area": "area:.",
+   "loc": 6
+  },
+  "setup.c": {
+   "area": "area:.",
+   "loc": 2774
+  },
+  "setup.h": {
+   "area": "area:.",
+   "loc": 349
+  },
+  "sh-i18n--envsubst.c": {
+   "area": "area:.",
+   "loc": 371
+  },
+  "sha1/openssl.h": {
+   "area": "area:.",
+   "loc": 46
+  },
+  "sha1dc/sha1.c": {
+   "area": "area:sha1dc",
+   "loc": 1656
+  },
+  "sha1dc/sha1.h": {
+   "area": "area:sha1dc",
+   "loc": 90
+  },
+  "sha1dc/ubc_check.c": {
+   "area": "area:sha1dc",
+   "gen": 1,
+   "loc": 365
+  },
+  "sha1dc/ubc_check.h": {
+   "area": "area:sha1dc",
+   "gen": 1,
+   "loc": 42
+  },
+  "sha1dc_git.c": {
+   "area": "area:.",
+   "loc": 36
+  },
+  "sha1dc_git.h": {
+   "area": "area:.",
+   "loc": 22
+  },
+  "sha256/block/sha256.c": {
+   "area": "area:sha256/block",
+   "loc": 171
+  },
+  "sha256/block/sha256.h": {
+   "area": "area:sha256/block",
+   "loc": 18
+  },
+  "sha256/gcrypt.h": {
+   "area": "area:sha256",
+   "loc": 36
+  },
+  "sha256/nettle.h": {
+   "area": "area:sha256",
+   "loc": 24
+  },
+  "sha256/openssl.h": {
+   "area": "area:sha256",
+   "loc": 44
+  },
+  "shallow.c": {
+   "area": "area:.",
+   "loc": 803
+  },
+  "shallow.h": {
+   "area": "area:.",
+   "loc": 73
+  },
+  "shell.c": {
+   "area": "area:.",
+   "loc": 203
+  },
+  "shortlog.h": {
+   "area": "area:.",
+   "loc": 33
+  },
+  "sideband.c": {
+   "area": "area:.",
+   "loc": 417
+  },
+  "sideband.h": {
+   "area": "area:.",
+   "loc": 41
+  },
+  "sigchain.c": {
+   "area": "area:.",
+   "loc": 52
+  },
+  "sigchain.h": {
+   "area": "area:.",
+   "loc": 51
+  },
+  "simple-ipc.h": {
+   "area": "area:.",
+   "loc": 210
+  },
+  "sparse-index.c": {
+   "area": "area:.",
+   "loc": 644
+  },
+  "sparse-index.h": {
+   "area": "area:.",
+   "loc": 41
+  },
+  "split-index.c": {
+   "area": "area:.",
+   "loc": 451
+  },
+  "split-index.h": {
+   "area": "area:.",
+   "loc": 34
+  },
+  "src/csum_file.rs": {
+   "area": "area:src",
+   "loc": 73
+  },
+  "src/hash.rs": {
+   "area": "area:src",
+   "loc": 419
+  },
+  "src/lib.rs": {
+   "area": "area:src",
+   "loc": 4
+  },
+  "src/loose.rs": {
+   "area": "area:src",
+   "loc": 808
+  },
+  "src/varint.rs": {
+   "area": "area:src",
+   "loc": 86
+  },
+  "stable-qsort.c": {
+   "area": "area:.",
+   "loc": 47
+  },
+  "stash.h": {
+   "area": "area:.",
+   "loc": 17
+  },
+  "statinfo.c": {
+   "area": "area:.",
+   "loc": 116
+  },
+  "statinfo.h": {
+   "area": "area:.",
+   "loc": 84
+  },
+  "strbuf.c": {
+   "area": "area:.",
+   "loc": 987
+  },
+  "strbuf.h": {
+   "area": "area:.",
+   "loc": 626
+  },
+  "string-list.c": {
+   "area": "area:.",
+   "loc": 336
+  },
+  "string-list.h": {
+   "area": "area:.",
+   "loc": 284
+  },
+  "strmap.c": {
+   "area": "area:.",
+   "loc": 155
+  },
+  "strmap.h": {
+   "area": "area:.",
+   "loc": 223
+  },
+  "strvec.c": {
+   "area": "area:.",
+   "loc": 128
+  },
+  "strvec.h": {
+   "area": "area:.",
+   "loc": 98
+  },
+  "sub-process.c": {
+   "area": "area:.",
+   "loc": 192
+  },
+  "sub-process.h": {
+   "area": "area:.",
+   "loc": 79
+  },
+  "submodule-config.c": {
+   "area": "area:.",
+   "loc": 911
+  },
+  "submodule-config.h": {
+   "area": "area:.",
+   "loc": 129
+  },
+  "submodule.c": {
+   "area": "area:.",
+   "loc": 2333
+  },
+  "submodule.h": {
+   "area": "area:.",
+   "loc": 157
+  },
+  "symlinks.c": {
+   "area": "area:.",
+   "loc": 318
+  },
+  "symlinks.h": {
+   "area": "area:.",
+   "loc": 24
+  },
+  "t/helper/test-advise.c": {
+   "area": "area:t/helper",
+   "loc": 20
+  },
+  "t/helper/test-base85.c": {
+   "area": "area:t/helper",
+   "loc": 34
+  },
+  "t/helper/test-bitmap.c": {
+   "area": "area:t/helper",
+   "loc": 139
+  },
+  "t/helper/test-bloom.c": {
+   "area": "area:t/helper",
+   "loc": 87
+  },
+  "t/helper/test-bundle-uri.c": {
+   "area": "area:t/helper",
+   "loc": 111
+  },
+  "t/helper/test-cache-entry.c": {
+   "area": "area:t/helper",
+   "loc": 30
+  },
+  "t/helper/test-cache-tree.c": {
+   "area": "area:t/helper",
+   "loc": 60
+  },
+  "t/helper/test-chmtime.c": {
+   "area": "area:t/helper",
+   "loc": 146
+  },
+  "t/helper/test-config.c": {
+   "area": "area:t/helper",
+   "loc": 220
+  },
+  "t/helper/test-crontab.c": {
+   "area": "area:t/helper",
+   "loc": 29
+  },
+  "t/helper/test-csprng.c": {
+   "area": "area:t/helper",
+   "loc": 23
+  },
+  "t/helper/test-date.c": {
+   "area": "area:t/helper",
+   "loc": 117
+  },
+  "t/helper/test-delete-gpgsig.c": {
+   "area": "area:t/helper",
+   "loc": 52
+  },
+  "t/helper/test-delta.c": {
+   "area": "area:t/helper",
+   "loc": 49
+  },
+  "t/helper/test-dir-iterator.c": {
+   "area": "area:t/helper",
+   "loc": 54
+  },
+  "t/helper/test-drop-caches.c": {
+   "area": "area:t/helper",
+   "loc": 131
+  },
+  "t/helper/test-dump-cache-tree.c": {
+   "area": "area:t/helper",
+   "loc": 69
+  },
+  "t/helper/test-dump-fsmonitor.c": {
+   "area": "area:t/helper",
+   "loc": 20
+  },
+  "t/helper/test-dump-split-index.c": {
+   "area": "area:t/helper",
+   "loc": 38
+  },
+  "t/helper/test-dump-untracked-cache.c": {
+   "area": "area:t/helper",
+   "loc": 66
+  },
+  "t/helper/test-env-helper.c": {
+   "area": "area:t/helper",
+   "loc": 90
+  },
+  "t/helper/test-example-tap.c": {
+   "area": "area:t/helper",
+   "loc": 119
+  },
+  "t/helper/test-fake-ssh.c": {
+   "area": "area:t/helper",
+   "loc": 29
+  },
+  "t/helper/test-find-pack.c": {
+   "area": "area:t/helper",
+   "loc": 43
+  },
+  "t/helper/test-fsmonitor-client.c": {
+   "area": "area:t/helper",
+   "loc": 180
+  },
+  "t/helper/test-genrandom.c": {
+   "area": "area:t/helper",
+   "loc": 30
+  },
+  "t/helper/test-genzeros.c": {
+   "area": "area:t/helper",
+   "loc": 47
+  },
+  "t/helper/test-getcwd.c": {
+   "area": "area:t/helper",
+   "loc": 21
+  },
+  "t/helper/test-hash-speed.c": {
+   "area": "area:t/helper",
+   "loc": 51
+  },
+  "t/helper/test-hash.c": {
+   "area": "area:t/helper",
+   "loc": 54
+  },
+  "t/helper/test-hashmap.c": {
+   "area": "area:t/helper",
+   "loc": 156
+  },
+  "t/helper/test-hexdump.c": {
+   "area": "area:t/helper",
+   "loc": 24
+  },
+  "t/helper/test-json-writer.c": {
+   "area": "area:t/helper",
+   "loc": 512
+  },
+  "t/helper/test-lazy-init-name-hash.c": {
+   "area": "area:t/helper",
+   "loc": 233
+  },
+  "t/helper/test-match-trees.c": {
+   "area": "area:t/helper",
+   "loc": 27
+  },
+  "t/helper/test-mergesort.c": {
+   "area": "area:t/helper",
+   "loc": 354
+  },
+  "t/helper/test-mktemp.c": {
+   "area": "area:t/helper",
+   "loc": 17
+  },
+  "t/helper/test-name-hash.c": {
+   "area": "area:t/helper",
+   "loc": 19
+  },
+  "t/helper/test-online-cpus.c": {
+   "area": "area:t/helper",
+   "loc": 8
+  },
+  "t/helper/test-pack-deltas.c": {
+   "area": "area:t/helper",
+   "loc": 122
+  },
+  "t/helper/test-pack-mtimes.c": {
+   "area": "area:t/helper",
+   "loc": 44
+  },
+  "t/helper/test-parse-options.c": {
+   "area": "area:t/helper",
+   "loc": 432
+  },
+  "t/helper/test-parse-pathspec-file.c": {
+   "area": "area:t/helper",
+   "loc": 26
+  },
+  "t/helper/test-partial-clone.c": {
+   "area": "area:t/helper",
+   "loc": 40
+  },
+  "t/helper/test-path-utils.c": {
+   "area": "area:t/helper",
+   "loc": 490
+  },
+  "t/helper/test-path-walk.c": {
+   "area": "area:t/helper",
+   "loc": 124
+  },
+  "t/helper/test-pcre2-config.c": {
+   "area": "area:t/helper",
+   "loc": 10
+  },
+  "t/helper/test-pkt-line.c": {
+   "area": "area:t/helper",
+   "loc": 166
+  },
+  "t/helper/test-proc-receive.c": {
+   "area": "area:t/helper",
+   "loc": 174
+  },
+  "t/helper/test-progress.c": {
+   "area": "area:t/helper",
+   "loc": 90
+  },
+  "t/helper/test-reach.c": {
+   "area": "area:t/helper",
+   "loc": 157
+  },
+  "t/helper/test-read-cache.c": {
+   "area": "area:t/helper",
+   "loc": 36
+  },
+  "t/helper/test-read-graph.c": {
+   "area": "area:t/helper",
+   "loc": 109
+  },
+  "t/helper/test-read-midx.c": {
+   "area": "area:t/helper",
+   "loc": 159
+  },
+  "t/helper/test-ref-store.c": {
+   "area": "area:t/helper",
+   "loc": 289
+  },
+  "t/helper/test-reftable.c": {
+   "area": "area:t/helper",
+   "loc": 239
+  },
+  "t/helper/test-regex.c": {
+   "area": "area:t/helper",
+   "loc": 101
+  },
+  "t/helper/test-repository.c": {
+   "area": "area:t/helper",
+   "loc": 74
+  },
+  "t/helper/test-revision-walking.c": {
+   "area": "area:t/helper",
+   "loc": 114
+  },
+  "t/helper/test-rot13-filter.c": {
+   "area": "area:t/helper",
+   "loc": 334
+  },
+  "t/helper/test-run-command.c": {
+   "area": "area:t/helper",
+   "loc": 445
+  },
+  "t/helper/test-scrap-cache-tree.c": {
+   "area": "area:t/helper",
+   "loc": 21
+  },
+  "t/helper/test-serve-v2.c": {
+   "area": "area:t/helper",
+   "loc": 33
+  },
+  "t/helper/test-sha1.c": {
+   "area": "area:t/helper",
+   "loc": 17
+  },
+  "t/helper/test-sha256.c": {
+   "area": "area:t/helper",
+   "loc": 6
+  },
+  "t/helper/test-sigchain.c": {
+   "area": "area:t/helper",
+   "loc": 21
+  },
+  "t/helper/test-simple-ipc.c": {
+   "area": "area:t/helper",
+   "loc": 566
+  },
+  "t/helper/test-string-list.c": {
+   "area": "area:t/helper",
+   "loc": 28
+  },
+  "t/helper/test-submodule-config.c": {
+   "area": "area:t/helper",
+   "loc": 57
+  },
+  "t/helper/test-submodule-nested-repo-config.c": {
+   "area": "area:t/helper",
+   "loc": 26
+  },
+  "t/helper/test-submodule.c": {
+   "area": "area:t/helper",
+   "loc": 206
+  },
+  "t/helper/test-subprocess.c": {
+   "area": "area:t/helper",
+   "loc": 19
+  },
+  "t/helper/test-synthesize.c": {
+   "area": "area:t/helper",
+   "loc": 486
+  },
+  "t/helper/test-tool-utils.h": {
+   "area": "area:t/helper",
+   "loc": 7
+  },
+  "t/helper/test-tool.c": {
+   "area": "area:t/helper",
+   "loc": 135
+  },
+  "t/helper/test-tool.h": {
+   "area": "area:t/helper",
+   "loc": 92
+  },
+  "t/helper/test-trace2.c": {
+   "area": "area:t/helper",
+   "loc": 511
+  },
+  "t/helper/test-truncate.c": {
+   "area": "area:t/helper",
+   "loc": 21
+  },
+  "t/helper/test-userdiff.c": {
+   "area": "area:t/helper",
+   "loc": 42
+  },
+  "t/helper/test-wildmatch.c": {
+   "area": "area:t/helper",
+   "loc": 23
+  },
+  "t/helper/test-windows-named-pipe.c": {
+   "area": "area:t/helper",
+   "loc": 62
+  },
+  "t/helper/test-write-cache.c": {
+   "area": "area:t/helper",
+   "loc": 22
+  },
+  "t/helper/test-xml-encode.c": {
+   "area": "area:t/helper",
+   "loc": 74
+  },
+  "t/helper/test-zlib.c": {
+   "area": "area:t/helper",
+   "loc": 48
+  },
+  "t/t0200/test.c": {
+   "area": "area:t",
+   "loc": 17
+  },
+  "t/t4051/appended1.c": {
+   "area": "area:t/t4051",
+   "loc": 11
+  },
+  "t/t4051/appended2.c": {
+   "area": "area:t/t4051",
+   "loc": 33
+  },
+  "t/t4051/dummy.c": {
+   "area": "area:t/t4051",
+   "loc": 5
+  },
+  "t/t4051/hello.c": {
+   "area": "area:t/t4051",
+   "loc": 23
+  },
+  "t/t4051/includes.c": {
+   "area": "area:t/t4051",
+   "loc": 20
+  },
+  "t/t4256/1/mailinfo.c": {
+   "area": "area:t/t4256/1",
+   "loc": 1093
+  },
+  "t/t7615/base.c": {
+   "area": "area:t/t7615",
+   "loc": 16
+  },
+  "t/t7615/ours.c": {
+   "area": "area:t/t7615",
+   "loc": 16
+  },
+  "t/t7615/theirs.c": {
+   "area": "area:t/t7615",
+   "loc": 16
+  },
+  "t/unit-tests/clar/clar.c": {
+   "area": "area:t/unit-tests/clar",
+   "loc": 866
+  },
+  "t/unit-tests/clar/clar.h": {
+   "area": "area:t/unit-tests/clar",
+   "loc": 252
+  },
+  "t/unit-tests/clar/clar/fixtures.h": {
+   "area": "area:t/unit-tests/clar",
+   "loc": 39
+  },
+  "t/unit-tests/clar/clar/fs.h": {
+   "area": "area:t/unit-tests/clar",
+   "loc": 418
+  },
+  "t/unit-tests/clar/clar/print.h": {
+   "area": "area:t/unit-tests/clar",
+   "loc": 197
+  },
+  "t/unit-tests/clar/clar/sandbox.h": {
+   "area": "area:t/unit-tests/clar",
+   "loc": 224
+  },
+  "t/unit-tests/clar/clar/summary.h": {
+   "area": "area:t/unit-tests/clar",
+   "loc": 108
+  },
+  "t/unit-tests/clar/example/example.c": {
+   "area": "area:t/unit-tests/clar",
+   "loc": 5
+  },
+  "t/unit-tests/clar/example/main.c": {
+   "area": "area:t/unit-tests/clar",
+   "loc": 24
+  },
+  "t/unit-tests/clar/generate.py": {
+   "area": "area:t/unit-tests/clar",
+   "loc": 245
+  },
+  "t/unit-tests/lib-oid.c": {
+   "area": "area:t/unit-tests",
+   "loc": 31
+  },
+  "t/unit-tests/lib-oid.h": {
+   "area": "area:t/unit-tests",
+   "loc": 23
+  },
+  "t/unit-tests/lib-reftable.c": {
+   "area": "area:t/unit-tests",
+   "loc": 89
+  },
+  "t/unit-tests/lib-reftable.h": {
+   "area": "area:t/unit-tests",
+   "loc": 18
+  },
+  "t/unit-tests/test-lib.c": {
+   "area": "area:t/unit-tests",
+   "loc": 396
+  },
+  "t/unit-tests/test-lib.h": {
+   "area": "area:t/unit-tests",
+   "loc": 159
+  },
+  "t/unit-tests/u-ctype.c": {
+   "area": "area:t/unit-tests",
+   "loc": 86
+  },
+  "t/unit-tests/u-dir.c": {
+   "area": "area:t/unit-tests",
+   "loc": 66
+  },
+  "t/unit-tests/u-example-decorate.c": {
+   "area": "area:t/unit-tests",
+   "loc": 51
+  },
+  "t/unit-tests/u-hash.c": {
+   "area": "area:t/unit-tests",
+   "loc": 93
+  },
+  "t/unit-tests/u-hashmap.c": {
+   "area": "area:t/unit-tests",
+   "loc": 302
+  },
+  "t/unit-tests/u-list-objects-filter-options.c": {
+   "area": "area:t/unit-tests",
+   "loc": 45
+  },
+  "t/unit-tests/u-mem-pool.c": {
+   "area": "area:t/unit-tests",
+   "loc": 22
+  },
+  "t/unit-tests/u-odb-inmemory.c": {
+   "area": "area:t/unit-tests",
+   "loc": 260
+  },
+  "t/unit-tests/u-oid-array.c": {
+   "area": "area:t/unit-tests",
+   "loc": 101
+  },
+  "t/unit-tests/u-oidmap.c": {
+   "area": "area:t/unit-tests",
+   "loc": 141
+  },
+  "t/unit-tests/u-oidtree.c": {
+   "area": "area:t/unit-tests",
+   "loc": 104
+  },
+  "t/unit-tests/u-prio-queue.c": {
+   "area": "area:t/unit-tests",
+   "loc": 103
+  },
+  "t/unit-tests/u-reftable-basics.c": {
+   "area": "area:t/unit-tests",
+   "loc": 221
+  },
+  "t/unit-tests/u-reftable-block.c": {
+   "area": "area:t/unit-tests",
+   "loc": 501
+  },
+  "t/unit-tests/u-reftable-merged.c": {
+   "area": "area:t/unit-tests",
+   "loc": 472
+  },
+  "t/unit-tests/u-reftable-pq.c": {
+   "area": "area:t/unit-tests",
+   "loc": 128
+  },
+  "t/unit-tests/u-reftable-readwrite.c": {
+   "area": "area:t/unit-tests",
+   "loc": 834
+  },
+  "t/unit-tests/u-reftable-record.c": {
+   "area": "area:t/unit-tests",
+   "loc": 546
+  },
+  "t/unit-tests/u-reftable-stack.c": {
+   "area": "area:t/unit-tests",
+   "loc": 1146
+  },
+  "t/unit-tests/u-reftable-table.c": {
+   "area": "area:t/unit-tests",
+   "loc": 258
+  },
+  "t/unit-tests/u-reftable-tree.c": {
+   "area": "area:t/unit-tests",
+   "loc": 66
+  },
+  "t/unit-tests/u-strbuf.c": {
+   "area": "area:t/unit-tests",
+   "loc": 101
+  },
+  "t/unit-tests/u-strcmp-offset.c": {
+   "area": "area:t/unit-tests",
+   "loc": 37
+  },
+  "t/unit-tests/u-string-list.c": {
+   "area": "area:t/unit-tests",
+   "loc": 428
+  },
+  "t/unit-tests/u-strvec.c": {
+   "area": "area:t/unit-tests",
+   "loc": 252
+  },
+  "t/unit-tests/u-trailer.c": {
+   "area": "area:t/unit-tests",
+   "loc": 341
+  },
+  "t/unit-tests/u-urlmatch-normalization.c": {
+   "area": "area:t/unit-tests",
+   "loc": 268
+  },
+  "t/unit-tests/u-utf8-ansi.c": {
+   "area": "area:t/unit-tests",
+   "loc": 70
+  },
+  "t/unit-tests/u-utf8-width.c": {
+   "area": "area:t/unit-tests",
+   "loc": 135
+  },
+  "t/unit-tests/u-wrapper.c": {
+   "area": "area:t/unit-tests",
+   "loc": 82
+  },
+  "t/unit-tests/unit-test.c": {
+   "area": "area:t/unit-tests",
+   "loc": 62
+  },
+  "t/unit-tests/unit-test.h": {
+   "area": "area:t/unit-tests",
+   "loc": 8
+  },
+  "tag.c": {
+   "area": "area:.",
+   "loc": 203
+  },
+  "tag.h": {
+   "area": "area:.",
+   "loc": 19
+  },
+  "tar.h": {
+   "area": "area:.",
+   "loc": 27
+  },
+  "tempfile.c": {
+   "area": "area:.",
+   "loc": 330
+  },
+  "tempfile.h": {
+   "area": "area:.",
+   "loc": 270
+  },
+  "thread-utils.c": {
+   "area": "area:.",
+   "loc": 110
+  },
+  "thread-utils.h": {
+   "area": "area:.",
+   "loc": 41
+  },
+  "tmp-objdir.c": {
+   "area": "area:.",
+   "loc": 308
+  },
+  "tmp-objdir.h": {
+   "area": "area:.",
+   "loc": 52
+  },
+  "tools/precompiled.h": {
+   "area": "area:.",
+   "loc": 1
+  },
+  "trace.c": {
+   "area": "area:.",
+   "loc": 355
+  },
+  "trace.h": {
+   "area": "area:.",
+   "loc": 256
+  },
+  "trace2.c": {
+   "area": "area:.",
+   "loc": 850
+  },
+  "trace2.h": {
+   "area": "area:.",
+   "loc": 511
+  },
+  "trace2/tr2_cfg.c": {
+   "area": "area:trace2",
+   "loc": 110
+  },
+  "trace2/tr2_cfg.h": {
+   "area": "area:trace2",
+   "loc": 21
+  },
+  "trace2/tr2_cmd_name.c": {
+   "area": "area:trace2",
+   "loc": 24
+  },
+  "trace2/tr2_cmd_name.h": {
+   "area": "area:trace2",
+   "loc": 20
+  },
+  "trace2/tr2_ctr.c": {
+   "area": "area:trace2",
+   "loc": 103
+  },
+  "trace2/tr2_ctr.h": {
+   "area": "area:trace2",
+   "loc": 93
+  },
+  "trace2/tr2_dst.c": {
+   "area": "area:trace2",
+   "loc": 330
+  },
+  "trace2/tr2_dst.h": {
+   "area": "area:trace2",
+   "loc": 31
+  },
+  "trace2/tr2_sid.c": {
+   "area": "area:trace2",
+   "loc": 97
+  },
+  "trace2/tr2_sid.h": {
+   "area": "area:trace2",
+   "loc": 14
+  },
+  "trace2/tr2_sysenv.c": {
+   "area": "area:trace2",
+   "loc": 116
+  },
+  "trace2/tr2_sysenv.h": {
+   "area": "area:trace2",
+   "loc": 29
+  },
+  "trace2/tr2_tbuf.c": {
+   "area": "area:trace2",
+   "loc": 38
+  },
+  "trace2/tr2_tbuf.h": {
+   "area": "area:trace2",
+   "loc": 20
+  },
+  "trace2/tr2_tgt.h": {
+   "area": "area:trace2",
+   "loc": 136
+  },
+  "trace2/tr2_tgt_event.c": {
+   "area": "area:trace2",
+   "loc": 610
+  },
+  "trace2/tr2_tgt_normal.c": {
+   "area": "area:trace2",
+   "loc": 341
+  },
+  "trace2/tr2_tgt_perf.c": {
+   "area": "area:trace2",
+   "loc": 520
+  },
+  "trace2/tr2_tls.c": {
+   "area": "area:trace2",
+   "loc": 156
+  },
+  "trace2/tr2_tls.h": {
+   "area": "area:trace2",
+   "loc": 104
+  },
+  "trace2/tr2_tmr.c": {
+   "area": "area:trace2",
+   "loc": 138
+  },
+  "trace2/tr2_tmr.h": {
+   "area": "area:trace2",
+   "loc": 125
+  },
+  "trailer.c": {
+   "area": "area:.",
+   "loc": 1230
+  },
+  "trailer.h": {
+   "area": "area:.",
+   "loc": 206
+  },
+  "transport-helper.c": {
+   "area": "area:.",
+   "loc": 1481
+  },
+  "transport-internal.h": {
+   "area": "area:.",
+   "loc": 77
+  },
+  "transport.c": {
+   "area": "area:.",
+   "loc": 1557
+  },
+  "transport.h": {
+   "area": "area:.",
+   "loc": 294
+  },
+  "tree-diff.c": {
+   "area": "area:.",
+   "loc": 639
+  },
+  "tree-verify.c": {
+   "area": "area:.",
+   "loc": 386
+  },
+  "tree-verify.h": {
+   "area": "area:.",
+   "loc": 12
+  },
+  "tree-walk.c": {
+   "area": "area:.",
+   "loc": 1145
+  },
+  "tree-walk.h": {
+   "area": "area:.",
+   "loc": 195
+  },
+  "tree.c": {
+   "area": "area:.",
+   "loc": 195
+  },
+  "tree.h": {
+   "area": "area:.",
+   "loc": 48
+  },
+  "unicode-width.h": {
+   "area": "area:.",
+   "loc": 509
+  },
+  "unix-socket.c": {
+   "area": "area:.",
+   "loc": 119
+  },
+  "unix-socket.h": {
+   "area": "area:.",
+   "loc": 11
+  },
+  "unix-stream-server.c": {
+   "area": "area:.",
+   "loc": 103
+  },
+  "unix-stream-server.h": {
+   "area": "area:.",
+   "loc": 27
+  },
+  "unpack-trees.c": {
+   "area": "area:.",
+   "loc": 2732
+  },
+  "unpack-trees.h": {
+   "area": "area:.",
+   "loc": 111
+  },
+  "upload-pack.c": {
+   "area": "area:.",
+   "loc": 1628
+  },
+  "upload-pack.h": {
+   "area": "area:.",
+   "loc": 13
+  },
+  "url.c": {
+   "area": "area:.",
+   "loc": 138
+  },
+  "url.h": {
+   "area": "area:.",
+   "loc": 43
+  },
+  "urlmatch.c": {
+   "area": "area:.",
+   "loc": 690
+  },
+  "urlmatch.h": {
+   "area": "area:.",
+   "loc": 79
+  },
+  "usage.c": {
+   "area": "area:.",
+   "loc": 332
+  },
+  "userdiff.c": {
+   "area": "area:.",
+   "loc": 576
+  },
+  "userdiff.h": {
+   "area": "area:.",
+   "loc": 52
+  },
+  "utf8.c": {
+   "area": "area:.",
+   "loc": 764
+  },
+  "utf8.h": {
+   "area": "area:.",
+   "loc": 97
+  },
+  "varint.c": {
+   "area": "area:.",
+   "loc": 28
+  },
+  "varint.h": {
+   "area": "area:.",
+   "loc": 5
+  },
+  "version.c": {
+   "area": "area:.",
+   "loc": 84
+  },
+  "version.h": {
+   "area": "area:.",
+   "loc": 13
+  },
+  "versioncmp.c": {
+   "area": "area:.",
+   "loc": 175
+  },
+  "versioncmp.h": {
+   "area": "area:.",
+   "loc": 4
+  },
+  "walker.c": {
+   "area": "area:.",
+   "loc": 313
+  },
+  "walker.h": {
+   "area": "area:.",
+   "loc": 28
+  },
+  "wildmatch.c": {
+   "area": "area:.",
+   "loc": 277
+  },
+  "wildmatch.h": {
+   "area": "area:.",
+   "loc": 8
+  },
+  "worktree.c": {
+   "area": "area:.",
+   "loc": 988
+  },
+  "worktree.h": {
+   "area": "area:.",
+   "loc": 219
+  },
+  "wrapper.c": {
+   "area": "area:.",
+   "loc": 888
+  },
+  "wrapper.h": {
+   "area": "area:.",
+   "loc": 163
+  },
+  "write-or-die.c": {
+   "area": "area:.",
+   "loc": 102
+  },
+  "write-or-die.h": {
+   "area": "area:.",
+   "loc": 66
+  },
+  "ws.c": {
+   "area": "area:.",
+   "loc": 377
+  },
+  "ws.h": {
+   "area": "area:.",
+   "loc": 31
+  },
+  "wt-status.c": {
+   "area": "area:.",
+   "loc": 2523
+  },
+  "wt-status.h": {
+   "area": "area:.",
+   "loc": 176
+  },
+  "xdiff-interface.c": {
+   "area": "area:.",
+   "loc": 315
+  },
+  "xdiff-interface.h": {
+   "area": "area:.",
+   "loc": 70
+  },
+  "xdiff/xdiff.h": {
+   "area": "area:xdiff",
+   "loc": 119
+  },
+  "xdiff/xdiffi.c": {
+   "area": "area:xdiff",
+   "loc": 966
+  },
+  "xdiff/xdiffi.h": {
+   "area": "area:xdiff",
+   "loc": 47
+  },
+  "xdiff/xemit.c": {
+   "area": "area:xdiff",
+   "loc": 281
+  },
+  "xdiff/xemit.h": {
+   "area": "area:xdiff",
+   "loc": 29
+  },
+  "xdiff/xhistogram.c": {
+   "area": "area:xdiff",
+   "loc": 312
+  },
+  "xdiff/xinclude.h": {
+   "area": "area:xdiff",
+   "loc": 32
+  },
+  "xdiff/xmacros.h": {
+   "area": "area:xdiff",
+   "loc": 62
+  },
+  "xdiff/xmerge.c": {
+   "area": "area:xdiff",
+   "loc": 683
+  },
+  "xdiff/xpatience.c": {
+   "area": "area:xdiff",
+   "loc": 333
+  },
+  "xdiff/xprepare.c": {
+   "area": "area:xdiff",
+   "loc": 388
+  },
+  "xdiff/xprepare.h": {
+   "area": "area:xdiff",
+   "loc": 27
+  },
+  "xdiff/xtypes.h": {
+   "area": "area:xdiff",
+   "loc": 51
+  },
+  "xdiff/xutils.c": {
+   "area": "area:xdiff",
+   "loc": 428
+  },
+  "xdiff/xutils.h": {
+   "area": "area:xdiff",
+   "loc": 50
+  }
+ },
+ "hash": "86615c50f386",
+ "imports": [],
+ "repo": {
+  "name": "git",
+  "packages": [
+   ".",
+   "contrib/libgit-rs",
+   "contrib/libgit-sys"
+  ]
+ },
+ "unresolved": {},
+ "uses": [],
+ "version": 1
+}

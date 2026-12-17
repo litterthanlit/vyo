@@ -2,13 +2,15 @@
 
 **Your agent reads the repo, then draws it as a poster.**
 
-vyo scans a codebase into its real files, lines and imports. Your coding agent invents and draws a bespoke soft-lit visual explanation on the spot — **zero pre-made shapes** — and vyo prints it through five optical print styles and automated quality checks.
+**Animated Collage leads Vyo 0.4.0.** Your agent traces one action in the source and draws an object that explains it. Vyo turns the drawing into moving cutouts with a fixed caption. Open the standalone HTML to play or pause it. PNG and PDF capture the complete object. Add `--gif` to `vyo render` for MP4 and GIF with ffmpeg.
+
+Run `vyo init` again after upgrading to refresh the agent instructions and install four worked examples. Bare `vyo compose <facts.json>` starts an eight-second loop. Choose `flight`, `dissolve`, `join` or `trace` in the spec. Existing Collage specs without motion keep their original print layout. Raster and all five optical styles remain available with `--frame luminous --style <style>`.
 
 <table align="center">
   <tr>
     <td align="center" valign="top">
-      <img src="site/assets/img/hypher-obsidian-960.webp" width="210" alt="Hypher obsidian poster: a soaring folded origami glider in a luminous 7px mosaic with a blazing crimson handoff-note fold crease."><br>
-      <sub><strong>Hypher</strong> &middot; <code>obsidian &middot; crimson</code></sub>
+      <img src="site/assets/img/hypher-loop.webp" width="210" alt="Hypher’s folded note flies away and reforms from thousands of colorful cutouts."><br>
+      <sub><strong>Hypher</strong> &middot; <code>collage &middot; flight</code></sub>
     </td>
     <td align="center" valign="top">
       <img src="site/assets/img/shader-lab-optics-960.webp" width="210" alt="Shader Lab optics poster: a swirling GLSL caustic glass vortex with a glowing crimson inner refraction ring over continuous darkroom strata."><br>
@@ -25,7 +27,7 @@ vyo scans a codebase into its real files, lines and imports. Your coding agent i
   </tr>
 </table>
 
-<p align="center">Four real repositories, four bespoke agent-drawn visual explanations. Strata band heights equal each area's real share of source lines, horizontal refraction shear and chromatic fringe come from real cross-file imports, and the focal accent highlights the part the product is about.</p>
+[Reproduce the Hypher, Redis, Git and Express animations from their scans and drawings.](docs/collage/)
 
 ### One agent drawing → 5 print styles
 
@@ -66,9 +68,9 @@ The [Optics spec](docs/express/express-optics.json) includes the drawing and sou
 
 ## The styles
 
-**Luminous Prints (`--frame luminous`, v0.3.0 flagship)** pair one agent-authored soft-lit SVG metaphor with codebase-driven refraction, frameless typography, and zone-anchored plain-language micro-type across **5 optical print styles**:
+**Luminous Prints (`--frame luminous`, optical styles)** pair one agent-authored soft-lit SVG metaphor with codebase-driven refraction, frameless typography, and zone-anchored plain-language micro-type across **5 optical print styles**:
 
-- **`obsidian`** *(default)* — deep pitch-black `7px` luminous optical mosaic (`120×170`) with HDR codebase strata refraction and glowing focal beads.
+- **`obsidian`** — deep pitch-black `7px` luminous optical mosaic (`120×170`) with HDR codebase strata refraction and glowing focal beads.
 - **`alabaster`** — crisp daylight `7px` museum screenprint with automatic light/dark tonal translation on archival paper.
 - **`optics`** — full-resolution continuous darkroom refraction with horizontal slice cuts, kinetic trails, cyan-paired chromatic dispersion, specular halation, and fine 35mm film grain.
 - **`riso`** — 3-plate tactile risograph on warm archival washi paper (`#F6F3EB`) with codebase-driven plate misregistration, optical `multiply` overprint, and cotton-fiber ink grain.

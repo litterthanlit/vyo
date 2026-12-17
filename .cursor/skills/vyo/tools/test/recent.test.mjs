@@ -58,7 +58,7 @@ test("vyo shapes, run from the repo, reads the log compose wrote beside the spec
   try {
     const facts = path.join(repo, "vyo", "recipe-facts.json");
     assert.equal(vyo("scan", path.join(tools, "test", "fixtures", "recipe"), "--out", facts).status, 0);
-    const made = vyo("compose", facts, "--out", path.join(repo, "vyo", "recipe-poster.json"));
+    const made = vyo("compose", facts, "--frame", "loose", "--out", path.join(repo, "vyo", "recipe-poster.json"));
     const picked = /^picked (\w+)/m.exec(made.stdout)?.[1];
     assert.ok(picked, made.stdout + made.stderr);
     assert.match(vyo("shapes").stdout, new RegExp(`^${picked} — .* — last used 0 ago$`, "m"));

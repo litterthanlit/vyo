@@ -1,0 +1,40 @@
+{
+  "version": 3,
+  "frame": "luminous",
+  "facts": "f02627b09f16",
+  "product": {
+    "name": "Hypher",
+    "repo": "hypher",
+    "date": "2026-11-07"
+  },
+  "theme": "obsidian",
+  "style": "collage",
+  "palette": "prism",
+  "motion": {
+    "kind": "collage",
+    "effect": "flight",
+    "seconds": 8
+  },
+  "headline": "Switch agents without starting over.",
+  "figure": {
+    "regions": [
+      {
+        "kind": "luminous",
+        "id": "luminous",
+        "accent": "area:hypher-web/shared",
+        "subject": {
+          "concept": "A folded glider carries a handoff note along a scarlet crease.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"840\" height=\"1190\" viewBox=\"0 0 840 1190\"><defs><linearGradient id=\"ice\" x2=\"95%\" y2=\"65%\"><stop offset=\"0\" stop-color=\"#efffff\"/><stop offset=\"0.3333333333333333\" stop-color=\"#6fefff\"/><stop offset=\"0.6666666666666666\" stop-color=\"#2096ff\"/><stop offset=\"1\" stop-color=\"#233ccc\"/></linearGradient><linearGradient id=\"deep\" x2=\"95%\" y2=\"65%\"><stop offset=\"0\" stop-color=\"#351480\"/><stop offset=\"0.3333333333333333\" stop-color=\"#171070\"/><stop offset=\"0.6666666666666666\" stop-color=\"#251fac\"/><stop offset=\"1\" stop-color=\"#7023d3\"/></linearGradient><linearGradient id=\"blue\" x2=\"95%\" y2=\"65%\"><stop offset=\"0\" stop-color=\"#3628c9\"/><stop offset=\"0.3333333333333333\" stop-color=\"#06cafa\"/><stop offset=\"0.6666666666666666\" stop-color=\"#0745cc\"/><stop offset=\"1\" stop-color=\"#140970\"/></linearGradient><linearGradient id=\"fire\" x2=\"95%\" y2=\"65%\"><stop offset=\"0\" stop-color=\"#ff1239\"/><stop offset=\"0.3333333333333333\" stop-color=\"#ff5231\"/><stop offset=\"0.6666666666666666\" stop-color=\"#fb0042\"/><stop offset=\"1\" stop-color=\"#eb0922\"/></linearGradient></defs><rect width=\"840\" height=\"1190\" fill=\"#000\"/><path fill=\"url(#ice)\" d=\"M23 462 770 86 280 542Z\"/>\n<path fill=\"url(#deep)\" d=\"M280 542 770 86 305 800Z\"/>\n<path fill=\"url(#blue)\" d=\"M430 635 770 86 675 800Z\"/>\n<path fill=\"url(#fire)\" d=\"M305 800 770 86 430 635Z\"/></svg>"
+        },
+        "microType": []
+      }
+    ],
+    "texts": [
+      {
+        "role": "legend",
+        "id": "legend",
+        "text": "The red fold carries the handoff note to the next agent."
+      }
+    ]
+  }
+}

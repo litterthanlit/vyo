@@ -1,0 +1,41 @@
+{
+  "version": 3,
+  "frame": "luminous",
+  "facts": "86615c50f386",
+  "product": {
+    "name": "Git",
+    "repo": "git",
+    "date": "2026-12-17",
+    "commit": "2b8f67c"
+  },
+  "theme": "obsidian",
+  "style": "collage",
+  "palette": "prism",
+  "motion": {
+    "kind": "collage",
+    "effect": "join",
+    "seconds": 8
+  },
+  "headline": "Bring two histories together.",
+  "figure": {
+    "regions": [
+      {
+        "kind": "luminous",
+        "id": "luminous",
+        "accent": "area:builtin",
+        "subject": {
+          "concept": "Two heavy links separate and lock together across a red weld.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"840\" height=\"1190\" viewBox=\"0 0 840 1190\"><defs><linearGradient id=\"ice\" x2=\"95%\" y2=\"65%\"><stop offset=\"0\" stop-color=\"#efffff\"/><stop offset=\"0.3333333333333333\" stop-color=\"#6fefff\"/><stop offset=\"0.6666666666666666\" stop-color=\"#2096ff\"/><stop offset=\"1\" stop-color=\"#233ccc\"/></linearGradient><linearGradient id=\"blue\" x2=\"95%\" y2=\"65%\"><stop offset=\"0\" stop-color=\"#3628c9\"/><stop offset=\"0.3333333333333333\" stop-color=\"#06cafa\"/><stop offset=\"0.6666666666666666\" stop-color=\"#0745cc\"/><stop offset=\"1\" stop-color=\"#140970\"/></linearGradient><linearGradient id=\"fire\" x2=\"95%\" y2=\"65%\"><stop offset=\"0\" stop-color=\"#ff1239\"/><stop offset=\"0.3333333333333333\" stop-color=\"#ff5231\"/><stop offset=\"0.6666666666666666\" stop-color=\"#fb0042\"/><stop offset=\"1\" stop-color=\"#eb0922\"/></linearGradient></defs><rect width=\"840\" height=\"1190\" fill=\"#000\"/><g transform=\"rotate(-39 420 440)\" fill=\"none\" stroke-width=\"112\">\n<rect x=\"-32\" y=\"286\" width=\"510\" height=\"308\" rx=\"154\" stroke=\"url(#ice)\"/>\n<rect x=\"362\" y=\"286\" width=\"510\" height=\"308\" rx=\"154\" stroke=\"#000\" stroke-width=\"155\"/>\n<rect x=\"362\" y=\"286\" width=\"510\" height=\"308\" rx=\"154\" stroke=\"url(#blue)\"/>\n<path d=\"M305 286H324A154 154 0 0 1 478 440\" stroke=\"#000\" stroke-width=\"151\"/>\n<path d=\"M297 286H324A154 154 0 0 1 478 440\" stroke=\"url(#fire)\"/>\n<path d=\"M362 440A154 154 0 0 0 516 594H551\" stroke=\"url(#fire)\"/>\n</g></svg>"
+        },
+        "microType": []
+      }
+    ],
+    "texts": [
+      {
+        "role": "legend",
+        "id": "legend",
+        "text": "A merge can link two versions so you can trace the work on either side."
+      }
+    ]
+  }
+}

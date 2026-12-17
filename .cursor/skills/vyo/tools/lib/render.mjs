@@ -469,7 +469,7 @@ export async function renderPage({ html, base, png = true, pdf = true, paper = "
   const owned = !browser;
   const activeBrowser = browser ?? await launchChromium();
   try {
-    const page = await activeBrowser.newPage({ viewport: sheet, deviceScaleFactor: 2 });
+    const page = await activeBrowser.newPage({ viewport: sheet, deviceScaleFactor: 2, reducedMotion: "reduce" });
     try {
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
@@ -490,6 +490,7 @@ export async function renderPage({ html, base, png = true, pdf = true, paper = "
       if (gif && motion) {
         if (motion.kind === "turn" || motion.kind === "copier") report.loop = await writeTurn(page, base, sheet);
         else if (motion.kind === "pulse" || motion.kind === "signal") report.loop = await writePlateLoop(page, base, sheet);
+        else if (motion.kind === "collage") report.loop = await writeCollage(page, base, motion.seconds);
         else report.loop = await writeGif(page, base, motion);
       }
       return report;
@@ -513,7 +514,7 @@ export async function renderLuminousBatch(jobs, { png = true, pdf = true, paper 
   const payloads = jobs.map((j) => buildLuminousPayload(j.spec, j.facts));
   const treatments = [...new Set(payloads.map((p) => p.style).filter((s) => LUMINOUS_OPT_IN_STYLES.includes(s)))];
   const includeSerif = treatments.length > 0;
-  const shellHtml = luminousBatchShell(PRELUDE, { includeSerif, treatments });
+  const shellHtml = luminousBatchShell(PRELUDE, { includeSerif, treatments, animated: payloads.some(p => p.motion) });
 
   const owned = !browser;
   const activeBrowser = browser ?? await launchChromium();
@@ -569,7 +570,7 @@ export async function renderLuminousSketch({ html, pngPath, browser = null }) {
   const owned = !browser;
   const activeBrowser = browser ?? await launchChromium();
   try {
-    const page = await activeBrowser.newPage({ viewport: SHEET, deviceScaleFactor: 1 });
+    const page = await activeBrowser.newPage({ viewport: SHEET, deviceScaleFactor: 1, reducedMotion: "reduce" });
     try {
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
@@ -655,6 +656,40 @@ function ffmpeg(args, what) {
   const r = spawnSync("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", ...args], { encoding: "utf8" });
   if (r.error?.code === "ENOENT") throw new GifFailure("render --gif needs ffmpeg on PATH; install it (apt install ffmpeg, brew install ffmpeg) or render without --gif");
   if (r.error || r.status !== 0) throw new GifFailure(`ffmpeg could not write the ${what}: ${(r.stderr || r.error?.message || `exit ${r.status}`).trim()}`);
+}
+
+// Render deterministic phases on the existing sheet, without wall-clock playback
+// or a second layout pass. Downsample before transferring each frame to Node.
+async function writeCollage(page, base, seconds) {
+  const fps = 30;
+  const frames = seconds * fps;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vyo-collage-"));
+  try {
+    await page.evaluate(() => {
+      const source = document.getElementById("luminous");
+      const output = document.createElement("canvas");
+      output.width = source.width / 2;
+      output.height = source.height / 2;
+      const ctx = output.getContext("2d");
+      ctx.imageSmoothingQuality = "high";
+      window.captureCollage = phase => {
+        window.collageFrame(phase);
+        ctx.drawImage(source, 0, 0, output.width, output.height);
+        return output.toDataURL("image/jpeg", 0.97).split(",")[1];
+      };
+    });
+    for (let i = 0; i < frames; i++) {
+      const bytes = await page.evaluate(t => window.captureCollage(t), i / frames);
+      fs.writeFileSync(path.join(dir, i + ".jpg"), Buffer.from(bytes, "base64"));
+    }
+    const input = ["-framerate", String(fps), "-i", path.join(dir, "%d.jpg")];
+    ffmpeg([...input, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "16", "-movflags", "+faststart", base + ".mp4"], "MP4");
+    const gif = "fps=20,scale=420:596:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=bayer:bayer_scale=4";
+    ffmpeg([...input, "-filter_complex", gif, "-loop", "0", base + ".gif"], "GIF");
+    return { frames, fps };
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 async function writeGif(page, base, motion) {
