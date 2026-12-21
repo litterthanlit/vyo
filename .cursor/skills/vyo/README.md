@@ -44,7 +44,7 @@ To steer the story, copy `project-context.example.md` from the skill folder to `
 ## What it reads
 
 - Nothing leaves your machine. `vyo scan` makes no network calls and calls no model.
-- Your code is never executed. The scan reads source files as text and runs only `git`, to read the latest commit, with hooks switched off.
+- Your code is never executed. The scan reads source files as text. Vyo uses `git` to list files and read the latest commit, with the repository's hooks, signature programs and fetches switched off.
 - Dotfiles such as `.env`, hidden folders, tests, `node_modules` and build output at a project root are skipped.
 
 ## Languages

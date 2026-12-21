@@ -3,10 +3,11 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { stableStringify, factsHash } from "./lib/hash.mjs";
+import { gitOutput } from "./lib/git.mjs";
 import { scanRepoDetailed } from "./lib/scan/index.mjs";
 import { showFacts, hiddenCodeHint } from "./lib/scan/show.mjs";
 import { scaffoldSpec, coverScaffold, plateScaffold, luminousScaffold, validateSpec, THEMES, PLACEHOLDER } from "./lib/spec.mjs";
@@ -293,7 +294,7 @@ function shapeNotes() {
 
 function git(dir, format) {
   try {
-    return execFileSync("git", ["-C", dir, "log", "-1", `--format=${format}`], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() || undefined;
+    return gitOutput(dir, ["log", "-1", `--format=${format}`]).trim() || undefined;
   } catch {
     return undefined;
   }

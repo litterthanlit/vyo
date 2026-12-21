@@ -111,7 +111,7 @@ The agent follows the skill and writes a 2× PNG (`1680×2380`), a thumbnail, an
 ## What it reads
 
 - Nothing leaves your machine. The scan makes no network calls and calls no model.
-- Your code is never executed. The scan reads source files as text. The scanner uses `git` with hooks switched off to list tracked and unignored files. Compose reads the latest commit for the poster.
+- Your code is never executed. The scan reads source files as text. Vyo uses `git` to list files and read the latest commit, with the repository's hooks, signature programs and fetches switched off.
 - The poster excludes dotfiles, hidden folders, tests, installed packages and build output at a project root. The scanner counts excluded source lines for its summary.
 
 ## Languages

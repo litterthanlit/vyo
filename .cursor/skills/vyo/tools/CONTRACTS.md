@@ -18,7 +18,7 @@ repo ──scan──▶ <repo>-facts.json ──compose (optional preset)──
 | Fill | `tools/lib/fill.js` | Runs in the page. Samples each region's outline into rows, fills them with words, lays out fields, draws dots and hairline routes, places the texts, applies motion |
 | Render and check | `tools/vyo.mjs`, `tools/lib/render.mjs`, `tools/lib/check.mjs`, `tools/lib/inspect.js` | Page shell, fonts, palette, footer, Playwright screenshot and PDF, and the checks |
 
-Shared helpers live in `tools/lib/hash.mjs`: `stableStringify`, `factsHash`, `fnv1a`. Use them. Don't re-implement them.
+Shared helpers live in `tools/lib/hash.mjs`: `stableStringify`, `factsHash`, `fnv1a`. Use them. Don't re-implement them. All git calls go through `gitOutput` in `tools/lib/git.mjs`; don't call git another way.
 
 ---
 
