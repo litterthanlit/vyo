@@ -1,7 +1,7 @@
 // File listing, exclusion rules, reading, LOC and generated-file detection (CONTRACTS §2.2).
 import fs from "node:fs";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
+import { gitOutput } from "../git.mjs";
 import { basename, cmp, countLoc, dirname, extname } from "./util.mjs";
 
 export const SOURCE_EXT = new Set([
@@ -81,14 +81,6 @@ export function excludeReason(rel, roots) {
   ) return "test files";
   if (/\.config\.[^/]+$/.test(file) || /\.d\.[cm]?ts$/.test(file)) return "config and declaration files";
   return null;
-}
-
-function gitOutput(dir, args) {
-  return execFileSync(
-    "git",
-    ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-C", dir, ...args],
-    { encoding: "utf8", maxBuffer: 512 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] },
-  );
 }
 
 // List every file in the repo (unfiltered), sorted. Uses git within a work tree, else walks.
