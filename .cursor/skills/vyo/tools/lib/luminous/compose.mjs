@@ -106,7 +106,7 @@ export function buildLuminousPayload(spec, facts) {
 function treatmentScripts(styles, animated) {
   const scripts = [...new Set(styles)].map(treatmentScriptFor).filter(Boolean);
   if (!scripts.length) return "";
-  if (animated) scripts.push(readCachedScript(path.join(HERE, "collage-motion.js")));
+  if (animated) scripts.push(...["stage.js", "collage-motion.js"].map((file) => readCachedScript(path.join(HERE, file))));
   scripts.unshift(readCachedScript(path.join(HERE, "serif.js")));
   return scripts.map((code) => `<script>${code}</script>`).join("");
 }

@@ -490,7 +490,7 @@ export async function renderPage({ html, base, png = true, pdf = true, paper = "
       if (gif && motion) {
         if (motion.kind === "turn" || motion.kind === "copier") report.loop = await writeTurn(page, base, sheet);
         else if (motion.kind === "pulse" || motion.kind === "signal") report.loop = await writePlateLoop(page, base, sheet);
-        else if (motion.kind === "collage") report.loop = await writeCollage(page, base, motion.seconds);
+        else if (motion.kind === "collage") report.loop = await writeLoop(page, base, motion.seconds);
         else report.loop = await writeGif(page, base, motion);
       }
       return report;
@@ -660,10 +660,10 @@ function ffmpeg(args, what) {
 
 // Render deterministic phases on the existing sheet, without wall-clock playback
 // or a second layout pass. Downsample before transferring each frame to Node.
-async function writeCollage(page, base, seconds) {
+async function writeLoop(page, base, seconds) {
   const fps = 30;
   const frames = seconds * fps;
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vyo-collage-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vyo-loop-"));
   try {
     await page.evaluate(() => {
       const source = document.getElementById("luminous");
@@ -672,14 +672,14 @@ async function writeCollage(page, base, seconds) {
       output.height = source.height / 2;
       const ctx = output.getContext("2d");
       ctx.imageSmoothingQuality = "high";
-      window.captureCollage = phase => {
-        window.collageFrame(phase);
+      window.captureFrame = phase => {
+        window.motionFrame(phase);
         ctx.drawImage(source, 0, 0, output.width, output.height);
         return output.toDataURL("image/jpeg", 0.97).split(",")[1];
       };
     });
     for (let i = 0; i < frames; i++) {
-      const bytes = await page.evaluate(t => window.captureCollage(t), i / frames);
+      const bytes = await page.evaluate(t => window.captureFrame(t), i / frames);
       fs.writeFileSync(path.join(dir, i + ".jpg"), Buffer.from(bytes, "base64"));
     }
     const input = ["-framerate", String(fps), "-i", path.join(dir, "%d.jpg")];

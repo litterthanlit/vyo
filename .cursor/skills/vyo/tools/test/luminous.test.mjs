@@ -569,13 +569,13 @@ test("animated Collage loops deterministically with a stationary caption", async
       const ctx = canvas.getContext("2d");
       const footer = () => ctx.getImageData(0, Math.ceil(canvas.height * 900 / 1190), canvas.width, 200).data;
       const start = canvas.toDataURL(), caption = footer();
-      window.collageFrame(0.45);
+      window.motionFrame(0.45);
       const moved = start !== canvas.toDataURL();
       const next = footer();
       // Test just before wrap so phase % 1 exercises the actual end-of-loop return branch.
-      window.collageFrame(1 - 1e-12);
+      window.motionFrame(1 - 1e-12);
       const endMatches = start === canvas.toDataURL();
-      window.collageFrame(1);
+      window.motionFrame(1);
       return { moved, fixed: caption.every((v, i) => v === next[i]), loop: endMatches && start === canvas.toDataURL() };
     });
     assert.deepEqual(result, { moved: true, fixed: true, loop: true }, effect);
@@ -595,7 +595,7 @@ test("animated Collage keeps a max-length legend and its accent bar below the an
   await page.setContent(buildPage(spec, recipe));
   await page.waitForFunction(() => window.__vyoLuminousDone);
   const redPx = await page.evaluate(() => {
-    window.collageFrame(0.45);
+    window.motionFrame(0.45);
     const canvas = document.querySelector("#luminous");
     const ctx = canvas.getContext("2d");
     const data = ctx.getImageData(1050, 1800, 80, 340).data;
