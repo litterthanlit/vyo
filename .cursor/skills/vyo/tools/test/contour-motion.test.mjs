@@ -243,13 +243,20 @@ test("a drawing that cannot work says in one sentence what to change", async () 
     const said = await page.evaluate(s => window.__vyoContour.lines(s).then(() => "it was drawn", e => e.message), text);
     assert.match(said, message, name);
   }
-  const late = await page.evaluate(async s => {
-    const { now } = Performance.prototype;
-    let shift = 0;
-    performance.now = () => now.call(performance) + (shift += 20000);
-    try { return await window.__vyoContour.lines(s).then(() => "it was drawn", e => e.message); } finally { delete performance.now; }
-  }, svg(`<rect x="100" y="50" width="600" height="200" fill="${BLUE}"/>`));
-  assert.match(late, crowded, "work that takes too long");
+  // The clock jumps a minute once so many shapes have been pictured.
+  const slow = jump => page.evaluate(async ([s, jump]) => {
+    const { decode } = HTMLImageElement.prototype, { now } = Performance.prototype;
+    let pictures = 0;
+    HTMLImageElement.prototype.decode = function () { return decode.call(this).then(() => { pictures++; }); };
+    performance.now = () => now.call(performance) + (pictures >= jump ? 60000 : 0);
+    try { return { said: await window.__vyoContour.lines(s).then(() => "it was drawn", e => e.message), pictures }; } finally { delete performance.now; HTMLImageElement.prototype.decode = decode; }
+  }, [svg(`<rect x="100" y="50" width="600" height="60" fill="${BLUE}"/>`), jump]);
+  const { said, pictures } = await slow(Infinity);
+  assert.ok(said === "it was drawn" && pictures > 1);
+  const early = await slow(1), late = await slow(pictures);
+  assert.match(early.said, crowded, "slow while the shapes are pictured");
+  assert.equal(early.pictures, 1);
+  assert.match(late.said, crowded, "slow while the lines are drawn");
   assert.equal(await page.evaluate(() => document.body.childNodes.length), 0, "a failed drawing is taken out of the page too");
 });
 

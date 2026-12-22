@@ -152,10 +152,10 @@
     }
     for (const { el } of shapes) { el.hush = el.style.visibility; el.style.setProperty("visibility", "hidden", "important"); }
 
+    const start = performance.now(), hurry = () => { if (performance.now() - start > PATIENCE) throw new Error(CROWDED); };
     // A picture of one shape in its real paint, with every group effect around it, on nothing.
-    const start = performance.now();
     async function picture({ el }, box, pw, ph, warp) {
-      if (performance.now() - start > PATIENCE) throw new Error(CROWDED);
+      hurry();
       if (el.hush) el.style.setProperty("visibility", el.hush); else el.style.removeProperty("visibility");
       if (warp) lens.setAttribute("transform", `matrix(${warp.join(" ")})`);
       look(box, pw, ph);
@@ -167,7 +167,7 @@
       await img.decode();
       return img;
     }
-    return { shapes, nodes: svg.querySelectorAll("*").length, sheet, place, picture, remove: () => host.remove() };
+    return { shapes, nodes: svg.querySelectorAll("*").length, sheet, place, hurry, picture, remove: () => host.remove() };
   }
 
   // ---------------------------------------------------------------- what the eye sees
@@ -608,7 +608,7 @@
   // The cool faces of the picture. The rule: two cool faces are one hill when the colour steps between
   // them by less than half what it does at a fold and the outline runs straight on past every end of
   // their seam, and a cool strip too narrow for a hill joins the neighbour along its longest edge.
-  function coolFaces(shapes, full, room, color, w, h) {
+  function coolFaces(shapes, full, room, color, w, h, hurry) {
     const faces = [], labels = new Int16Array(w * h);
     let open = 0;
     const at = id => unpack(faces[id - 1]);
@@ -617,6 +617,7 @@
       if (face && (open += face.w * face.h) > OPEN_CELLS) pack(face);
     };
     for (const s of shapes) {
+      hurry();
       let x0 = w, y0 = h, x1 = 0, y1 = 0;
       for (const c of s.cells) {
         const x = c % w, y = (c / w) | 0;
@@ -639,6 +640,7 @@
       }
     }
     function join(a, b) {
+      hurry();
       const A = at(a), B = at(b), x = Math.min(A.x, B.x), y = Math.min(A.y, B.y);
       const both = blank(x, y, Math.max(A.x + A.w, B.x + B.w) - x, Math.max(A.y + A.h, B.y + B.h) - y);
       faces[a - 1] = pour(pour(both, A), B);
@@ -759,6 +761,7 @@
       }
     }
     for (const id of touching) {
+      hurry();
       trim(id);
       rest(id);
     }
@@ -866,7 +869,7 @@
     }
 
     const out = [], stats = [], ends = {};
-    const coolOnes = coolFaces(shapes.filter(s => !s.hot && s.size), FULL, room, color, w, h);
+    const coolOnes = coolFaces(shapes.filter(s => !s.hot && s.size), FULL, room, color, w, h, drawing.hurry);
     while (coolOnes.length) contours(unpack(coolOnes.shift()), false);
     for (const cells of warmFaces) contours(cut(cells, warm.soft, warm.near.w, warm.near.x, warm.near.y), true);
 
@@ -876,6 +879,7 @@
     }
 
     function contours(part, isHot) {
+      drawing.hurry();
       const pieces = part.single ? [null] : components(solid(part.cov), part.w, part.h);
       for (const cells of pieces) {
         const f = cells ? cut(cells, part.cov, part.w, part.x, part.y) : part;
