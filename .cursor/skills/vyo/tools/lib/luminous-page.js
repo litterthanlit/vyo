@@ -1390,7 +1390,7 @@
     }
 
     ctx.font = '400 11px "Commit Mono", monospace';
-    const legendLines = wrapMonoLines(ctx, cfg.legend || "", Math.max(sanctuary.maxWidth, 340)).slice(0, 2);
+    const legendLines = wrapMonoLines(ctx, cfg.legend || "", Math.max(sanctuary.maxWidth, 340));
     let maxLegW = 0;
     for (const l of legendLines) {
       maxLegW = Math.max(maxLegW, ctx.measureText(l).width);
@@ -1402,6 +1402,13 @@
     const legendLH = 15;
     const bottom = legendY + Math.max(1, legendLines.length) * legendLH;
     const right = x + Math.max(headerW, maxHeadW, maxLegW);
+    const copy = [
+      ["header", `${repoName}  /  ${metaStats}`, tagY, headerW, 10],
+      ["headline", headLines.join(" "), headY, maxHeadW, headLines.length * lineHeight],
+      ["legend", legendLines.join(" "), legendY, maxLegW, legendLines.length * legendLH],
+    ]
+      .filter(([, text]) => text)
+      .map(([name, text, top, width, height]) => ({ name, text, rect: { left: x, top, right: x + width, bottom: top + height } }));
 
     return {
       x,
@@ -1417,6 +1424,7 @@
       metaStats,
       headLines,
       legendLines,
+      copy,
       box: { left: x - 4, top: tagY - 4, right: right + 4, bottom: bottom + 4 },
     };
   }
@@ -3087,6 +3095,7 @@
       let palName;
       let stats;
       let sliceCount = 0;
+      let copy = null;
 
       if (customTreatment) {
         palName = cfg.palette || (style === "raster" ? "straw" : style === "collage" ? "prism" : "crimson");
@@ -3096,6 +3105,7 @@
         palName = cfg.palette && PALETTES[cfg.palette] ? cfg.palette : defaultLight ? "vermilion" : "crimson";
         const shearMask = await prepareShearMask(prep, cfg.subject.refractMaskSvg, cfg.subject.refractStrength);
         const typo = layoutFramelessTypography(ctx, cfg, sanctuary);
+        copy = typo.copy;
 
         if (style === "optics") {
           stats = renderOptics(ctx, norm, shearMask, cfg, sanctuary, typo, palName);
@@ -3147,6 +3157,7 @@
         style,
         palette: palName,
         sourceIsDark: norm.sourceIsDark,
+        copy,
       };
       window.__vyoLuminousDone = true;
       window.drawn = true;

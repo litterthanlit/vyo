@@ -630,6 +630,22 @@ export const CHECKS = [
         : [];
     },
   },
+  {
+    id: "luminous-copy", level: "fail", stage: "page", frames: ["luminous"], about: "the header, headline and legend of a core style are inside the sheet, and the headline and legend print whole",
+    run: ({ spec, page }) => {
+      const copy = page.luminous?.copy;
+      if (!copy) return [];
+      const whole = (s) => String(s ?? "").trim().split(/\s+/).join(" ");
+      const wanted = { headline: spec.headline, legend: spec.figure.texts.find((t) => t.role === "legend")?.text };
+      return [
+        ...copy.filter((c) => !inside(c.rect, page.sheet)).map((c) => `the ${c.name} runs off the sheet (${offEdge(c.rect, page.sheet)}); shorten it, or move subject.sanctuary to give it room`),
+        ...Object.entries(wanted).flatMap(([name, text]) => {
+          const printed = copy.find((c) => c.name === name)?.text ?? "";
+          return printed === whole(text) ? [] : [`the ${name} is cut: it prints "${printed}", not the spec's whole text; this is an engine fault, report it`];
+        }),
+      ];
+    },
+  },
 ];
 
 /** Run one stage of the table. Returns `{ id, level, message }` for every finding. */

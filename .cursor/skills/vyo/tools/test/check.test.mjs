@@ -118,12 +118,22 @@ test("preset-copy warns only when every region's geometry is a preset's", () => 
   assert.equal(warn([region("mine", ["x", "y"], { polygon: [[2, 2], [9, 2], [9, 9]] })]).length, 0);
 });
 
+test("luminous-copy fails a headline or legend that did not print whole, and is quiet without measured copy", () => {
+  const luminousSpec = { frame: "luminous", headline: "Dinner,  planned.", figure: { regions: [], texts: [{ role: "legend", text: "Red marks the weekly plan." }] } };
+  const run = (copy) => findings(page({ luminous: { style: "obsidian", copy } }), luminousSpec).filter((f) => f.id === "luminous-copy");
+  const block = (name, text) => ({ name, text, rect: rect(56, 432, 400, 480) });
+  assert.deepEqual(run([block("headline", "Dinner, planned."), block("legend", "Red marks the weekly plan.")]), []);
+  assert.deepEqual(run([block("headline", "Dinner, planned."), block("legend", "Red marks the")]), [{ id: "luminous-copy", level: "fail", message: 'the legend is cut: it prints "Red marks the", not the spec\'s whole text; this is an engine fault, report it' }]);
+  assert.deepEqual(run([block("legend", "Red marks the weekly plan.")]).map((f) => f.message), ['the headline is cut: it prints "", not the spec\'s whole text; this is an engine fault, report it']);
+  assert.deepEqual(run(null), []);
+});
+
 test("every check has a unique id, a level, a stage and a description", () => {
   assert.equal(new Set(CHECKS.map((c) => c.id)).size, CHECKS.length);
   for (const c of CHECKS) assert.ok(["fail", "warn"].includes(c.level) && ["spec", "page"].includes(c.stage) && c.about, c.id);
   assert.deepEqual(
     CHECKS.map((c) => c.id).sort(),
-    ["accent-part", "band", "blocks-apart", "blocks-inside", "cards-hold", "copy", "cover-accent", "cover-names", "cover-seam", "cover-share", "cover-shell", "drawn", "facts-empty", "facts-hash", "field-parts", "fits", "fonts", "headline-lines", "hot-tagged", "labels-whole", "legend", "luminous-accent", "luminous-jargon", "luminous-sanctuary", "luminous-source", "luminous-subject", "luminous-tonal", "masthead-font", "notes", "one-region", "palette", "part-name", "part-unplain", "path", "plate-parts", "preset-copy", "product-name", "record", "region-size", "regions-apart", "row-variety", "rows-fit", "shape-accent", "shape-cover", "shape-dominant", "shape-edge", "shape-limb", "shape-name", "shape-rings", "shape-room", "shape-share", "shape-simple", "shape-thin", "shape-tone", "shape-upright", "silhouette", "spec", "stamp-clear", "still", "text-clear", "thin-region", "words-drawn"],
+    ["accent-part", "band", "blocks-apart", "blocks-inside", "cards-hold", "copy", "cover-accent", "cover-names", "cover-seam", "cover-share", "cover-shell", "drawn", "facts-empty", "facts-hash", "field-parts", "fits", "fonts", "headline-lines", "hot-tagged", "labels-whole", "legend", "luminous-accent", "luminous-copy", "luminous-jargon", "luminous-sanctuary", "luminous-source", "luminous-subject", "luminous-tonal", "masthead-font", "notes", "one-region", "palette", "part-name", "part-unplain", "path", "plate-parts", "preset-copy", "product-name", "record", "region-size", "regions-apart", "row-variety", "rows-fit", "shape-accent", "shape-cover", "shape-dominant", "shape-edge", "shape-limb", "shape-name", "shape-rings", "shape-room", "shape-share", "shape-simple", "shape-thin", "shape-tone", "shape-upright", "silhouette", "spec", "stamp-clear", "still", "text-clear", "thin-region", "words-drawn"],
   );
 });
 

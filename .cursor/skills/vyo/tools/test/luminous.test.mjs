@@ -23,7 +23,7 @@ import { luminousOf, luminousPage, luminousSketchText } from "../lib/luminous-re
 import { LUMINOUS_CORE_STYLES, LUMINOUS_OPT_IN_STYLES, LUMINOUS_STYLES, LUMINOUS_CORE_PALETTES, LUMINOUS_OPT_IN_PALETTES, LUMINOUS_PALETTES, LUMINOUS_PALETTE_WORDS } from "../lib/frame.mjs";
 import { luminousScaffold, validateSpec } from "../lib/spec.mjs";
 import { runChecks } from "../lib/check.mjs";
-import { buildPage, renderPage, renderLuminousBatch } from "../lib/render.mjs";
+import { buildPage, renderPage, renderLuminousBatch, withBrowser } from "../lib/render.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const TOOLS = path.join(HERE, "..");
@@ -679,4 +679,57 @@ test("bare compose starts an agent-authored animated Collage and routes flags cl
   const empty = vyo("compose", facts, "--out", path.join(dir, "empty.json"));
   assert.equal(empty.status, 1);
   assert.match(empty.stderr, /no parts to draw/);
+});
+
+test("core styles print the whole legend and fail copy that runs off the sheet", { timeout: 240_000 }, async (t) => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "vyo-luminous-copy-"));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+  const legend = "Red marks the weekly plan, cool bands are your saved recipes, and the thin lines below them hold the shopping list you take shopping.";
+  assert.ok(legend.length >= 130 && legend.length <= 140, `legend is ${legend.length} characters`);
+  // Runs before the page's own scripts, so it records what the canvas was really asked to print.
+  const spy = `<script>(() => { const draw = CanvasRenderingContext2D.prototype.fillText; window.ink = []; CanvasRenderingContext2D.prototype.fillText = function (text, ...at) { window.ink.push(String(text)); return draw.call(this, text, ...at); }; })()</script>`;
+  const specWith = ({ style, sanctuary, headline, text } = {}) => {
+    const spec = filledLuminousSpec({ style, svg: SOFT_OBSIDIAN_SVG });
+    if (sanctuary) spec.figure.regions[0].subject.sanctuary = sanctuary;
+    if (headline) spec.headline = headline;
+    if (text) spec.figure.texts[0].text = text;
+    assert.deepEqual(validateSpec(spec), []);
+    return spec;
+  };
+
+  await withBrowser(async (browser) => {
+    const findings = async (spec, name) => {
+      const report = await renderPage({ html: buildPage(spec, recipe), base: path.join(tmp, name), png: false, pdf: false, browser });
+      return runChecks("page", { spec, facts: recipe, page: report }).filter((f) => f.id === "luminous-copy");
+    };
+
+    for (const style of LUMINOUS_CORE_STYLES) {
+      const spec = specWith({ style, text: legend });
+      const page = await browser.newPage({ viewport: { width: 840, height: 1190 }, reducedMotion: "reduce" });
+      await page.setContent(buildPage(spec, recipe).replace("<head>", `<head>${spy}`), { waitUntil: "load" });
+      await page.waitForFunction(() => window.__vyoLuminousDone === true);
+      const printed = await page.evaluate(() => window.ink.join(" "));
+      await page.close();
+      assert.ok(printed.includes(legend), `${style} prints every word of the legend`);
+      assert.deepEqual(await findings(spec, `long-${style}`), [], `${style} long legend`);
+    }
+
+    const off = async (name, over, expected) => {
+      const found = await findings(specWith(over), name);
+      assert.ok(found.every((f) => f.level === "fail"), name);
+      assert.deepEqual(found.map((f) => /^the (\w+) runs off the sheet \(its (\w+) edge at \d+px, the sheet's at \d+px\); shorten it, or move subject\.sanctuary to give it room$/.exec(f.message)?.slice(1).join(" ") ?? f.message), expected, name);
+    };
+    await off("right", { sanctuary: { x: 700, y: 420, w: 140, h: 300 } }, ["header right", "headline right", "legend right"]);
+    await off("bottom", { sanctuary: { x: 40, y: 1080, w: 420, h: 110 } }, ["headline bottom", "legend bottom"]);
+    await off("word", { headline: "Internationalisation-of-housekeeping-and-bookkeeping-for-every-household" }, ["headline right"]);
+    await off("fits", { sanctuary: { x: 40, y: 420, w: 380, h: 300 } }, []);
+  });
+
+  const facts = path.join(tmp, "facts.json");
+  const file = path.join(tmp, "off-sheet.json");
+  fs.writeFileSync(facts, JSON.stringify(recipe));
+  fs.writeFileSync(file, JSON.stringify(specWith({ sanctuary: { x: 700, y: 420, w: 140, h: 300 } })));
+  const render = vyo("render", file, "--facts", facts, "--no-pdf");
+  assert.equal(render.status, 1, `${render.stdout}\n${render.stderr}`);
+  assert.match(render.stderr, /^✗ luminous-copy: /m);
 });
