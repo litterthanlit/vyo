@@ -5,8 +5,8 @@ export {
   luminousOf,
   buildLuminousPayload,
   luminousPage,
+  embedDrawing,
   luminousBatchShell,
   luminousSketchText,
   coreLuminousScript,
-  treatmentScriptFor,
 } from "./luminous/compose.mjs";

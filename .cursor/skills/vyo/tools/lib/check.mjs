@@ -4,7 +4,7 @@ import { validateSpec, textProblems, hasWord, geometryKey } from "./spec.mjs";
 import { isJargon } from "./jargon.mjs";
 import { bandCounts, bandLine } from "./band.mjs";
 import { fontFacesOf, tokensOf, fieldTokensOf, recordText } from "./render.mjs";
-import { frameOf, ROLES, RECORD_FRAMES } from "./frame.mjs";
+import { frameOf, luminousEngine, ROLES, RECORD_FRAMES } from "./frame.mjs";
 import { partsFromFacts, partOptions, regionParts, unplainName, sameNames, dominance } from "./parts.mjs";
 import { shapeMask } from "./mask.mjs";
 import { coverOf } from "./cover-render.mjs";
@@ -592,6 +592,8 @@ export const CHECKS = [
   {
     id: "luminous-subject", level: "warn", stage: "spec", frames: ["luminous"], about: "a luminous subject SVG uses soft-lighting primitives (gradients, blur, or opacity) instead of flat solid fills",
     run: ({ spec }) => {
+      // Animated Contour draws the outline of each face, so a flat face is as good as a shaded one.
+      if (luminousEngine(spec) === "contour") return [];
       const svg = spec.figure?.regions?.find((r) => r?.kind === "luminous")?.subject?.svg;
       if (typeof svg !== "string" || !svg.trim() || svg.trim().startsWith("…")) return [];
       const hasSoft = /<(linearGradient|radialGradient|feGaussianBlur)\b|\b(opacity|fill-opacity|stop-opacity)\s*=/i.test(svg);
@@ -613,9 +615,9 @@ export const CHECKS = [
   },
   {
     id: "luminous-accent", level: "warn", stage: "page", frames: ["luminous"], about: "the focal crimson/vermilion accent covers 3% to 45% of lit mosaic cells",
-    run: ({ page }) => {
+    run: ({ spec, page }) => {
       const m = page.luminous;
-      if (!m || m.style === "raster" || m.style === "collage") return [];
+      if (!m || luminousEngine(spec) !== "core") return [];
       if (m.accentShare < 0.03) return [`accent covers only ${pct(m.accentShare)} of lit cells (under 3%); add a brighter crimson/vermilion focal heart in subject.svg so the accent reads at thumbnail size`];
       if (m.accentShare > 0.45) return [`accent covers ${pct(m.accentShare)} of lit cells (over 45%); restrain crimson/vermilion to one focal heart so cool strata remain dominant`];
       return [];

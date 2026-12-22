@@ -6,7 +6,7 @@ import { hasWord } from "./spec.mjs";
 import { spawnSync } from "node:child_process";
 import os from "node:os";
 import { SHEET, sheetOf, fixedMeasure, corners, flattenPath } from "./geometry.mjs";
-import { frameOf, hasRecord, textSize, lineHeight, ruleText, recordSpot, RECORD, LUMINOUS_OPT_IN_STYLES } from "./frame.mjs";
+import { frameOf, hasRecord, textSize, lineHeight, ruleText, recordSpot, RECORD, luminousEngine } from "./frame.mjs";
 import { bandCounts, bandLine, provenance } from "./band.mjs";
 import { regionParts, partTies } from "./parts.mjs";
 import { FIELDS } from "./fields/index.mjs";
@@ -15,7 +15,7 @@ import { launchChromium } from "./browser.mjs";
 import { placeTexts } from "./place.mjs";
 import { coverPage, COVER_FONTS } from "./cover-render.mjs";
 import { platePage, PLATE_FPS } from "./plate-render.mjs";
-import { luminousPage, luminousBatchShell, buildLuminousPayload, LUMINOUS_FONTS, luminousGroundFor } from "./luminous-render.mjs";
+import { luminousPage, luminousBatchShell, embedDrawing, buildLuminousPayload, LUMINOUS_FONTS, luminousGroundFor } from "./luminous-render.mjs";
 import { COVER, COVER_GROUNDS } from "./cover.mjs";
 
 const TOOLS = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -457,6 +457,22 @@ export async function withBrowser(fn) {
   }
 }
 
+/** A page could not draw its poster, and said in one sentence what to change. */
+export class PageFailure extends Error {}
+
+/** Measure a drawn page, or fail with the sentence it gives for not being drawn. */
+async function inspect(page) {
+  const report = await page.evaluate(inspectScript());
+  if (report.luminousError) throw new PageFailure(report.luminousError);
+  return report;
+}
+
+/** Write the poster's HTML again with the lines its page worked out, when it has any. */
+async function writeDrawing(page, file, html) {
+  const whole = embedDrawing(html, await page.evaluate(() => window.__vyoDrawing));
+  if (whole !== html) fs.writeFileSync(file, whole);
+}
+
 /**
  * Write <base>.html, then render it: PNG at 2x and PDF unless turned off. Returns the page measurements.
  * Pass `browser` to reuse an existing Chromium instance across a batch.
@@ -475,8 +491,8 @@ export async function renderPage({ html, base, png = true, pdf = true, paper = "
       page.on("pageerror", (e) => errors.push(e.message));
       await page.setContent(html, { waitUntil: "load" });
       await page.waitForFunction(() => window.drawn === true || window.__vyoLuminousDone === true, null, { timeout: 120000 }).catch(() => {});
-      const report = await page.evaluate(inspectScript());
-      if (report.luminousError) throw new Error(report.luminousError);
+      const report = await inspect(page);
+      await writeDrawing(page, `${base}.html`, html);
       report.errors = errors;
       report.covered = await coveredText(page);
       if (png) {
@@ -490,7 +506,7 @@ export async function renderPage({ html, base, png = true, pdf = true, paper = "
       if (gif && motion) {
         if (motion.kind === "turn" || motion.kind === "copier") report.loop = await writeTurn(page, base, sheet);
         else if (motion.kind === "pulse" || motion.kind === "signal") report.loop = await writePlateLoop(page, base, sheet);
-        else if (motion.kind === "collage") report.loop = await writeLoop(page, base, motion.seconds);
+        else if (LOOPS[motion.kind]) report.loop = await writeLoop(page, base, motion);
         else report.loop = await writeGif(page, base, motion);
       }
       return report;
@@ -512,9 +528,7 @@ export async function renderPage({ html, base, png = true, pdf = true, paper = "
 export async function renderLuminousBatch(jobs, { png = true, pdf = true, paper = "fit", browser = null } = {}) {
   if (!jobs.length) return [];
   const payloads = jobs.map((j) => buildLuminousPayload(j.spec, j.facts));
-  const treatments = [...new Set(payloads.map((p) => p.style).filter((s) => LUMINOUS_OPT_IN_STYLES.includes(s)))];
-  const includeSerif = treatments.length > 0;
-  const shellHtml = luminousBatchShell(PRELUDE, { includeSerif, treatments, animated: payloads.some(p => p.motion) });
+  const shellHtml = luminousBatchShell(PRELUDE, payloads);
 
   const owned = !browser;
   const activeBrowser = browser ?? await launchChromium();
@@ -532,13 +546,17 @@ export async function renderLuminousBatch(jobs, { png = true, pdf = true, paper 
         const job = jobs[i];
         const payload = payloads[i];
         fs.mkdirSync(path.dirname(job.base), { recursive: true });
-        fs.writeFileSync(`${job.base}.html`, job.html ?? buildPage(job.spec, job.facts));
+        const html = job.html ?? buildPage(job.spec, job.facts);
+        fs.writeFileSync(`${job.base}.html`, html);
 
         const errStart = pageErrors.length;
-        await page.evaluate((p) => window.__vyoRenderLuminous(p), payload);
+        const draw = luminousEngine(payload) === "contour" ? "__vyoRenderContour" : "__vyoRenderLuminous";
+        // The page also keeps its error, and inspect reports that one without a stack.
+        await page.evaluate(([draw, p]) => window[draw](p).catch(() => {}), [draw, payload]);
         await page.waitForFunction(() => window.drawn === true || window.__vyoLuminousDone === true, null, { timeout: 120000 }).catch(() => {});
 
-        const report = await page.evaluate(inspectScript());
+        const report = await inspect(page);
+        await writeDrawing(page, `${job.base}.html`, html);
         report.errors = pageErrors.slice(errStart);
         report.covered = [];
         if (png) {
@@ -576,8 +594,7 @@ export async function renderLuminousSketch({ html, pngPath, browser = null }) {
       page.on("pageerror", (e) => errors.push(e.message));
       await page.setContent(html, { waitUntil: "load" });
       await page.waitForFunction(() => window.drawn === true || window.__vyoLuminousDone === true, null, { timeout: 60000 }).catch(() => {});
-      const report = await page.evaluate(inspectScript());
-      if (report.luminousError) throw new Error(report.luminousError);
+      const report = await inspect(page);
       report.errors = errors;
       await page.locator(".sheet").screenshot({ path: pngPath });
       return report;
@@ -658,14 +675,31 @@ function ffmpeg(args, what) {
   if (r.error || r.status !== 0) throw new GifFailure(`ffmpeg could not write the ${what}: ${(r.stderr || r.error?.message || `exit ${r.status}`).trim()}`);
 }
 
+// How each moving Luminous style is encoded. Collage's thousands of flat chips hide JPEG and dithering. Contour's thin
+// lines on black show both, so its frames stay lossless, the MP4 is close to it, and the GIF is larger and undithered.
+const LOOPS = {
+  collage: {
+    frame: ["image/jpeg", 0.97],
+    mp4: ["-pix_fmt", "yuv420p", "-crf", "16"],
+    gif: "fps=20,scale=420:596:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=bayer:bayer_scale=4",
+  },
+  contour: {
+    frame: ["image/png"],
+    mp4: ["-preset", "slow", "-tune", "animation", "-pix_fmt", "yuv420p", "-crf", "8", "-vf", "scale=out_color_matrix=bt709", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"],
+    gif: "fps=20,scale=560:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle",
+  },
+};
+
 // Render deterministic phases on the existing sheet, without wall-clock playback
 // or a second layout pass. Downsample before transferring each frame to Node.
-async function writeLoop(page, base, seconds) {
+async function writeLoop(page, base, { kind, seconds }) {
   const fps = 30;
   const frames = seconds * fps;
+  const { frame, mp4, gif } = LOOPS[kind];
+  const ext = frame[0].replace("image/", ".");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vyo-loop-"));
   try {
-    await page.evaluate(() => {
+    await page.evaluate((format) => {
       const source = document.getElementById("luminous");
       const output = document.createElement("canvas");
       output.width = source.width / 2;
@@ -675,16 +709,15 @@ async function writeLoop(page, base, seconds) {
       window.captureFrame = phase => {
         window.motionFrame(phase);
         ctx.drawImage(source, 0, 0, output.width, output.height);
-        return output.toDataURL("image/jpeg", 0.97).split(",")[1];
+        return output.toDataURL(...format).split(",")[1];
       };
-    });
+    }, frame);
     for (let i = 0; i < frames; i++) {
       const bytes = await page.evaluate(t => window.captureFrame(t), i / frames);
-      fs.writeFileSync(path.join(dir, i + ".jpg"), Buffer.from(bytes, "base64"));
+      fs.writeFileSync(path.join(dir, i + ext), Buffer.from(bytes, "base64"));
     }
-    const input = ["-framerate", String(fps), "-i", path.join(dir, "%d.jpg")];
-    ffmpeg([...input, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "16", "-movflags", "+faststart", base + ".mp4"], "MP4");
-    const gif = "fps=20,scale=420:596:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=bayer:bayer_scale=4";
+    const input = ["-framerate", String(fps), "-i", path.join(dir, "%d" + ext)];
+    ffmpeg([...input, "-c:v", "libx264", ...mp4, "-movflags", "+faststart", base + ".mp4"], "MP4");
     ffmpeg([...input, "-filter_complex", gif, "-loop", "0", base + ".gif"], "GIF");
     return { frames, fps };
   } finally {

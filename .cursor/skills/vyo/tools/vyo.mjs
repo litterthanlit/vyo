@@ -23,9 +23,9 @@ import { PLATES, PLATE_NAMES } from "./lib/plates/index.mjs";
 import { SILHOUETTES, SILHOUETTE_NAMES } from "./lib/silhouettes.mjs";
 import { SHAPE_KEYS, GRID, ADVANCE, SHEET, FORMAT_NAMES } from "./lib/geometry.mjs";
 import { SHAPE_KINDS, SHAPE_ROOM } from "./lib/mask.mjs";
-import { buildPage, renderPage, renderLuminousSketch, renderLuminousBatch, withBrowser, GifFailure, PAPERS, floorFor, FLOOR_STEP, fieldSpace } from "./lib/render.mjs";
-import { paletteError, palettesForStyle } from "./lib/luminous/palettes.mjs";
-import { ROLES, FRAMES, RECORD_FRAMES, LUMINOUS_THEMES, LUMINOUS_STYLES, LUMINOUS_OPT_IN_STYLES, LUMINOUS_PALETTES, LUMINOUS_PALETTE_WORDS, scaffoldPlaces } from "./lib/frame.mjs";
+import { buildPage, renderPage, renderLuminousSketch, renderLuminousBatch, withBrowser, GifFailure, PageFailure, PAPERS, floorFor, FLOOR_STEP, fieldSpace } from "./lib/render.mjs";
+import { paletteError, palettesFor, startingMotion } from "./lib/luminous/palettes.mjs";
+import { ROLES, FRAMES, RECORD_FRAMES, LUMINOUS_THEMES, LUMINOUS_STYLES, LUMINOUS_PALETTES, LUMINOUS_CORE_PALETTES, LUMINOUS_PALETTE_WORDS, LUMINOUS_MOTION, luminousEngine, motionText, scaffoldPlaces } from "./lib/frame.mjs";
 import { cornersLine } from "./lib/geometry.mjs";
 import { runChecks, CHECKS } from "./lib/check.mjs";
 import { NoBrowser } from "./lib/browser.mjs";
@@ -510,8 +510,8 @@ function composePlate(factsFile, opt, seed) {
 }
 
 /**
- * compose --frame luminous: bespoke soft-lit SVG print refracted through real codebase strata
- * in one of 5 signature print styles (`obsidian`, `alabaster`, `optics`, `riso`, `contour`) and 5 palettes.
+ * compose --frame luminous: one SVG drawn for the repo, as a moving Collage or Contour, or as a still print in any
+ * luminous style and palette.
  */
 function composeLuminous(factsFile, opt, seed) {
   for (const k of ["from", "field", "plate", "look", "crop", "finish", "ground", "layout", "format"]) {
@@ -527,13 +527,15 @@ function composeLuminous(factsFile, opt, seed) {
     throw new Usage(`--palette ${opt.palette} is not a luminous palette; use ${LUMINOUS_PALETTES.join(", ")}`);
   }
   const lead = opt.theme === undefined && opt.palette === undefined ? "collage" : undefined;
-  const resolved = resolveLuminousStyle({ style: opt.style ?? lead, palette: opt.palette, theme: opt.theme });
+  const asked = { style: opt.style ?? lead, palette: opt.palette, theme: opt.theme };
+  asked.motion = startingMotion(asked);
+  const resolved = resolveLuminousStyle(asked);
   const { style, palette, isLight } = resolved;
-  const problem = paletteError(style, palette);
+  const problem = paletteError(asked);
   if (problem) throw new Usage(`--palette ${problem}`);
   const theme = opt.theme ?? resolved.theme;
   const accentWord = LUMINOUS_PALETTE_WORDS[palette] ?? (isLight ? "vermilion" : "crimson");
-  const isOptIn = LUMINOUS_OPT_IN_STYLES.includes(style);
+  const engine = luminousEngine(asked);
 
   const facts = readFacts(factsFile);
   const commit = opt.repo ? git(opt.repo, "%h") : undefined;
@@ -577,19 +579,21 @@ function composeLuminous(factsFile, opt, seed) {
   const needsFactsFlag = path.dirname(path.resolve(out)) !== path.dirname(path.resolve(factsFile))
     || path.basename(factsFile) !== `${facts.repo.name}-facts.json`;
   const factsFlag = needsFactsFlag ? ` --facts ${factsFile}` : "";
-  const subjectLine = style === "raster"
+  const subjectLine = engine === "raster"
     ? `subject.svg: draw one tonally rich subject (viewBox="0 0 840 1190") with broad dark masses, sharp cutouts and internal gradients. Keep the silhouette legible across 93 strokes and reserve a clear pocket for copy.`
-    : style === "collage"
+    : engine === "collage"
       ? `subject.svg: draw one object on black (viewBox="0 0 840 1190"). Shade broad cool faces and mark the active part red. Choose motion.effect (flight, dissolve, join or trace) and motion.seconds (4–12). Remove motion for classic Collage.`
-      : `subject.svg: draw one evocative soft-lit visual metaphor (viewBox="0 0 840 1190") using <radialGradient>, <linearGradient>, <feGaussianBlur>, carved shadow valleys, and a red focal point. The palette prints it in ${accentWord}.`;
-  const microLine = isOptIn
-    ? `microType: omit or leave [] for ${style}. Choose a core style to print labels.`
+      : engine === "contour"
+        ? `subject.svg: draw one object on black (viewBox="0 0 840 1190"). Use a few broad cool faces with clear gaps between them, because each face becomes its own hill of lines, and make one part red. Choose motion.seconds (4–12). For the still Contour, compose with --palette ${LUMINOUS_CORE_PALETTES[0]} or another core palette.`
+        : `subject.svg: draw one evocative soft-lit visual metaphor (viewBox="0 0 840 1190") using <radialGradient>, <linearGradient>, <feGaussianBlur>, carved shadow valleys, and a red focal point. The palette prints it in ${accentWord}.`;
+  const microLine = engine !== "core"
+    ? `microType: omit or leave [] for ${engine === "contour" ? "the animated contour" : style}. Choose a core style to print labels.`
     : `microType: write 18 to 28 plain phrases ({ text, u, v, style: "core" | "part" | "whisper", source? }). Anchor them to the drawing. Cite supporting files by exact facts.files key.`;
   const lines = [
     `Wrote ${out} (luminous ${style} style, ${palette} palette; ${theme} theme). Replace every value that starts with "…" to author your bespoke poster.`,
     `parts (id, share of the code, scanned name). * marks a good accent candidate; - marks code around the product.`,
     ...parts.map((p) => `  ${around(p) ? "-" : share(p) >= 0.05 && share(p) <= 0.45 ? "*" : " "} ${p.id.padEnd(width)} ${pct(share(p)).padStart(4)}  ${p.name}${around(p) ? `  ${around(p)}` : ""}`),
-    `styles: ${LUMINOUS_STYLES.join(", ")}. palettes for ${style}: ${palettesForStyle(style).join(", ")}. One SVG renders natively across styles.`,
+    `styles: ${LUMINOUS_STYLES.join(", ")}. palettes for ${style}: ${palettesFor(asked).join(", ")}. One SVG renders natively across styles.`,
     subjectLine,
     `sanctuary: ${sanctuaryNote}.`,
     `Trace a real input, decision and outcome in the code. Draw that action in one object. Keep type and labels outside the SVG.`,
@@ -640,7 +644,7 @@ function cmdCompose(argv) {
     seed = Number(opt.seed);
   }
   if (preset && opt.style !== undefined) throw new Usage("--style requires a shape field, so leave out --from");
-  const luminous = opt.style === "collage" || (!preset && !opt.field && !opt.style && !opt.theme && !opt.palette && !opt["shapes-log"] && !opt.look && !opt.ground && !opt.layout && !opt.finish && !opt.format && !opt.crop);
+  const luminous = LUMINOUS_MOTION[opt.style] || (!preset && !opt.field && !opt.style && !opt.theme && !opt.palette && !opt["shapes-log"] && !opt.look && !opt.ground && !opt.layout && !opt.finish && !opt.format && !opt.crop);
   const frame = opt.frame ?? (opt.plate !== undefined ? "plate" : luminous ? "luminous" : preset?.frame ?? "loose");
   if (!FRAMES.includes(frame)) throw new Usage(`--frame ${frame} is not a frame; use ${FRAMES.join(" or ")}`);
   if (frame === "luminous") return composeLuminous(pos[0], opt, seed);
@@ -874,9 +878,10 @@ async function luminousSketch(file, spec, opt, print) {
     const page = await renderLuminousSketch({ html, pngPath });
     if (page.luminous) {
       const m = page.luminous;
-      print(
-        `metrics: lit=${pct(m.litShare)}, accent=${pct(m.accentShare)}, tonal=${m.tonalRichness.activeBins} bins / ${pct(m.tonalRichness.midToneRatio)} mid-tones, sanctuary collisions=${m.sanctuaryCollisions}, microType=${m.microPlaced}/${m.microRequested}\n`,
-      );
+      const made = m.tonalRichness
+        ? `tonal=${m.tonalRichness.activeBins} bins / ${pct(m.tonalRichness.midToneRatio)} mid-tones, sanctuary collisions=${m.sanctuaryCollisions}, microType=${m.microPlaced}/${m.microRequested}`
+        : `${m.lines} lines on ${m.faces} faces`;
+      print(`metrics: lit=${pct(m.litShare)}, accent=${pct(m.accentShare)}, ${made}\n`);
     }
     for (const c of CHECKS.filter((x) => x.stage === "page" && x.frames?.includes("luminous"))) {
       for (const m of c.run({ spec: drawn, facts, presets, page })) {
@@ -948,6 +953,13 @@ function outputStem(specFile, spec) {
     : `${spec.product.repo}-poster`;
 }
 
+/** What to do about --gif on a luminous still. */
+function gifNeedsMotion({ style, palette }) {
+  if (!LUMINOUS_MOTION[style]) return "render --gif needs a style that moves; set style to collage or contour and add its motion, or leave out --gif";
+  const print = style === "contour" && palette !== "prism" ? " and palette prism" : "";
+  return `render --gif needs motion on the spec; add motion ${motionText(style)}${print}, or leave out --gif`;
+}
+
 async function poster(specFile, opt, outDir, files) {
   const spec = readJson(specFile, "poster spec");
   const facts = factsFor(specFile, spec, opt);
@@ -957,7 +969,7 @@ async function poster(specFile, opt, outDir, files) {
   if (files.gif && !spec.motion) {
     throw new Failure(
       spec.frame === "luminous"
-        ? "render --gif needs motion on the spec: { kind: 'collage', effect: 'flight', seconds: 8 } (Collage only)"
+        ? gifNeedsMotion(spec)
         : "render --gif needs motion on the spec: { kind, frames, fps }",
     );
   }
@@ -1121,7 +1133,7 @@ export async function main(argv) {
       err(USAGE);
       return 2;
     }
-    if (e instanceof Failure || e instanceof NoBrowser || e instanceof GifFailure || e instanceof MaskFailure) {
+    if (e instanceof Failure || e instanceof NoBrowser || e instanceof GifFailure || e instanceof PageFailure || e instanceof MaskFailure) {
       fail(e.message);
       return 1;
     }
