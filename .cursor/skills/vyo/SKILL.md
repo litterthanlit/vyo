@@ -73,7 +73,7 @@ Follow the Collage steps above with these differences:
 
 **Turn a Collage into a Contour.** Copy its spec, set `style` to `contour`, `palette` to `prism` and `motion` as above. The drawing and the words stay as they are.
 
-Then run `sketch --strict` and `render` on the new spec as for Collage. Working out the lines makes both slower. The HTML keeps the finished lines, so it opens at once. For the still Contour with printed labels, compose with `--palette crimson` or another core palette and follow “Make a luminous poster”.
+Then run `sketch --strict` and `render` on the new spec as for Collage. Working out the lines takes a few seconds. The HTML keeps them, so it opens at once. For the still Contour with printed labels, compose with `--palette crimson` or another core palette and follow “Make a luminous poster”.
 
 ## Pick an art direction
 

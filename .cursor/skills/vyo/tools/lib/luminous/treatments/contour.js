@@ -16,7 +16,6 @@
     try {
       await window.fontsReady;
       const drawing = await drawingOf(cfg);
-      if (!drawing.lines.length) throw new Error("The drawing left no lines. Draw broad, bright faces on black in subject.svg.");
       window.__vyoDrawing = drawing;
       document.documentElement.style.setProperty("--paper", cfg.ground.paper);
       const ctx = document.getElementById("luminous").getContext("2d");

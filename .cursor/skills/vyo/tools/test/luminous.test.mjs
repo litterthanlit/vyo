@@ -788,6 +788,8 @@ test("one answer says what draws a style, and the framed styles' rules follow it
   };
   assert.deepEqual(scripts(still), [false, false, false, true], "the still Contour loads what it always loaded");
   assert.deepEqual(scripts(movingContour()), [true, true, true, false], "the animated Contour brings its own page");
+  const strata = (spec) => luminousPage(spec, recipe, "").includes('"slices":');
+  assert.deepEqual([strata(still), strata(movingContour())], [true, false], "the animated Contour leaves out the scan rows it does not draw");
 
   // A red part of 1% is a finding for a framed print only, and so is a drawing of flat faces.
   const finds = (id, spec) => CHECKS.find((c) => c.id === id).run({ spec, page: { luminous: { accentShare: 0.01 } } }).length;
@@ -820,7 +822,7 @@ test("animated Contour delivers its lines, opens without working them out, and s
   assert.equal(fs.readFileSync(`${jobs[1].base}.html`, "utf8"), buildPage(still, recipe), "a still beside it carries no lines");
 
   const black = movingContour({ svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 1190"><rect width="840" height="1190" fill="#000"/></svg>' });
-  const blank = /^The drawing left no lines\. Draw broad, bright faces on black in subject\.svg\.$/;
+  const blank = /^Contour needs a visible subject\. Draw a light object on black\.$/;
   await assert.rejects(renderPage({ html: buildPage(black, recipe), base: path.join(dir, "black"), pdf: false }), { message: blank });
   await assert.rejects(renderLuminousBatch([{ spec: black, facts: recipe, base: path.join(dir, "black") }], { pdf: false }), { message: blank });
 

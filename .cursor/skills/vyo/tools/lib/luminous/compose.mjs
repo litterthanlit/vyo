@@ -90,7 +90,8 @@ export function buildLuminousPayload(spec, facts) {
   const { style, palette, theme, product, headline, legend, strata, subject, microType, seed } = luminousOf(spec, facts);
   const problem = paletteError(spec);
   if (problem) throw new Error(`palette: ${problem}`);
-  if (luminousEngine(spec) !== "core" && microType.length) {
+  const engine = luminousEngine(spec);
+  if (engine !== "core" && microType.length) {
     throw new Error(`${style} does not print labels. Omit microType or use [].`);
   }
   const ground = luminousGroundFor(spec);
@@ -110,7 +111,8 @@ export function buildLuminousPayload(spec, facts) {
     legend,
     subject,
     seed,
-    strata: { ...strata, slices: strata.slices.map(printRow), topRows: strata.topRows.map(printRow) },
+    // Animated Contour draws from the SVG alone. In a large repo the strata would be most of its file.
+    strata: engine === "contour" ? undefined : { ...strata, slices: strata.slices.map(printRow), topRows: strata.topRows.map(printRow) },
     microType: microType.map(({ source, ...label }) => label),
   };
 }

@@ -484,7 +484,7 @@ Two styles move: `collage` and `contour`. `motion.kind` equals `style` and `seco
 
 - `luminousEngine(spec)` in `lib/frame.mjs` says what draws a spec: `core`, `raster`, `collage` or `contour`. The page scripts, palettes, fonts and checks follow it. Contour without `motion` is `core`. With `motion` it is `contour`, in `prism` on black only.
 - `lib/luminous/stage.js` holds what both share: the caption, the 900px art area, playback and the description for screen readers. It sets `window.motionFrame(phase)`, which draws one phase of the loop, 0 to 1. Phase 0 is the complete still.
-- `lib/luminous/contour-motion.js` sets `window.__vyoContour`. `lines(svg)` turns a drawing into plain JSON and `painter(ctx, drawing, seconds)` returns `paint(phase)`.
+- `lib/luminous/contour-motion.js` sets `window.__vyoContour`. `lines(svg)` turns a drawing into plain JSON and `painter(ctx, drawing, seconds)` returns `paint(phase)`. The lines come from the drawing alone, so the page carries no scan rows.
 - `render` writes that JSON into the HTML as `<script id="drawing" type="application/json">`. A page without it works the lines out when it opens.
 - `render --gif` draws `seconds` × 30 frames through `window.motionFrame`. `LOOPS` in `lib/render.mjs` holds each style's encoder settings.
 
