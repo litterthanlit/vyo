@@ -60,6 +60,23 @@ export const LUMINOUS_THEMES = ["obsidian", "alabaster"];
 export const LUMINOUS_CORE_STYLES = ["obsidian", "alabaster", "optics", "riso", "contour"];
 export const LUMINOUS_OPT_IN_STYLES = ["raster", "collage"];
 export const LUMINOUS_STYLES = [...LUMINOUS_CORE_STYLES, ...LUMINOUS_OPT_IN_STYLES];
+/** The motion each moving style starts with. */
+export const LUMINOUS_MOTION = {
+  collage: { kind: "collage", effect: "flight", seconds: 8 },
+  contour: { kind: "contour", seconds: 8 },
+};
+/** A style's starting motion as an error message prints it, to copy into the spec. */
+export const motionText = (style) => JSON.stringify(LUMINOUS_MOTION[style]).replace(/"(\w+)":/g, " $1: ").replace(/"/g, "'").replace("}", " }");
+/**
+ * What draws a luminous spec, and so which rules it follows. "core" is the five framed styles: printed labels, a copy
+ * block inside the drawing and the red-share check. "raster", "collage" and "contour" bring their own script, set the
+ * caption in the serif and print no labels. Contour is the one style in both: still it is "core", moving it is "contour".
+ * @returns {"core" | "raster" | "collage" | "contour"}
+ */
+export function luminousEngine(spec) {
+  const moving = spec?.style === "contour" && spec.motion !== undefined;
+  return moving || LUMINOUS_OPT_IN_STYLES.includes(spec?.style) ? spec.style : "core";
+}
 export const LUMINOUS_CORE_PALETTES = ["crimson", "pine", "abyss", "vermilion", "cobalt"];
 export const LUMINOUS_OPT_IN_PALETTES = ["straw", "prism"];
 export const LUMINOUS_PALETTES = [...LUMINOUS_CORE_PALETTES, ...LUMINOUS_OPT_IN_PALETTES];

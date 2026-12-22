@@ -237,7 +237,9 @@ type Spec = {
   motion?:
     | { kind: "nodes" | "resolve" | "wipe"; frames: number; fps: number }  // 8–36 frames, 6–24 fps
     | { kind: "turn" | "copier" }                                          // cover only (self-timed)
-    | { kind: "pulse" | "signal" };                                        // plate only (self-timed)
+    | { kind: "pulse" | "signal" }                                         // plate only (self-timed)
+    | { kind: "collage"; effect: "flight" | "dissolve" | "join" | "trace"; seconds: number }  // luminous, style collage. §3e
+    | { kind: "contour"; seconds: number };                                // luminous, style contour. §3e
 };
 
 type Figure = {
@@ -475,6 +477,16 @@ The checks: `cover-shell` (spec stage) on Node's still; `cover-names`, `cover-sh
 
 The page: a 2× vector canvas under `buildLayoutChrome`, setting `window.plate { frames, still, report }` and `window.plateFrame(f, scale)`. The report holds what the canvas drew: `parts` (the ids of the parts with geometry on the sheet), `accentCount` (accent strokes on the sheet) and `labels` (`{ text, rect, need, room, shown }`: the ink of every label that shows, the width its whole text needs, the width of the space it was drawn in, and the width that shows). Labels sit inside the plate's box, pulled in to the template's margin on any edge where the box runs off the sheet (macro), and 8px clear of the layout's chrome cards (Node passes `margin` and `cards` in the page's figure JSON); a label moved off its home onto the plate's geometry gets a ground-coloured backing, and one with no clear place is not drawn. A blueprint chamber's name prints whole or not at all: a row in the header, shrinking from 8.5px to 7px (the share drops first); the row moved into the chamber's part of the safe area; the name wrapped to two lines; turned upright in a tall, thin chamber; a callout in the gutter above or below the chamber with a leader; the first that fits is drawn, clipped to its space, and the page records it; a chamber none fits goes in the report's `unnamed`. Checks: `plate-parts` (page stage) verifies that the plate's slices conserve every non-generated line of `facts.json`, and that the page drew every part and accented geometry for the accent part; `blocks-inside` and `blocks-apart` judge the labels against the sheet, the text blocks and the cards; `labels-whole` fails a label the canvas cut; `legend` checks the accent part's plain name and `PLATES[r.plate].measure`; `part-name`, `part-unplain`, `accent-part`, `record`, `still`, `text-clear`, `palette`, `hot-tagged`, `copy`, `fonts` and `drawn` all run.
 
+
+## 3e. Moving Luminous posters
+
+Two styles move: `collage` and `contour`. `motion.kind` equals `style` and `seconds` is a whole number from 4 to 12. A moving poster has a fixed caption, so it refuses `sanctuary`, `refractMaskSvg` and `refractStrength`. It prints no labels.
+
+- `luminousEngine(spec)` in `lib/frame.mjs` says what draws a spec: `core`, `raster`, `collage` or `contour`. The page scripts, palettes, fonts and checks follow it. Contour without `motion` is `core`. With `motion` it is `contour`, in `prism` on black only.
+- `lib/luminous/stage.js` holds what both share: the caption, the 900px art area, playback and the description for screen readers. It sets `window.motionFrame(phase)`, which draws one phase of the loop, 0 to 1. Phase 0 is the complete still.
+- `lib/luminous/contour-motion.js` sets `window.__vyoContour`. `lines(svg)` turns a drawing into plain JSON and `painter(ctx, drawing, seconds)` returns `paint(phase)`. The lines come from the drawing alone, so the page carries no scan rows.
+- `render` writes that JSON into the HTML as `<script id="drawing" type="application/json">`. A page without it works the lines out when it opens.
+- `render --gif` draws `seconds` × 30 frames through `window.motionFrame`. `LOOPS` in `lib/render.mjs` holds each style's encoder settings.
 
 ## 4. Geometry
 
@@ -741,9 +753,9 @@ The checks are one table, `CHECKS` in `lib/check.mjs`, of `{ id, level, stage, a
 | `headline-lines` | ! | The headline wraps to more than 2 lines. Swiss only |
 | `luminous-source` | ✗ | Each optional `microType[].source` must match a key in `facts.files`. The path stays in the editable spec and is omitted from the print and HTML. The agent verifies that the file supports the label. |
 | `luminous-jargon` | ✗ | Luminous only, spec stage. No banned jargon in `headline`, `legend`, `subject.concept`, or any `microType[].text` |
-| `luminous-subject` | ! | Luminous only, spec stage. Warns when `subject.svg` lacks soft-lighting primitives (`linearGradient`, `radialGradient`, `feGaussianBlur`, or `opacity`) |
-| `luminous-tonal` | ! | Luminous only, page stage. Warns when the rasterized `subject.svg` reads as flat clip-art (`activeBins < 4` or `midToneRatio < 0.18`) |
-| `luminous-accent` | ! | Luminous only, page stage. Warns when focal crimson/vermilion beads cover under 3% or over 45% of lit mosaic cells |
+| `luminous-subject` | ! | Luminous only, spec stage, not for the animated Contour. Warns when `subject.svg` lacks soft-lighting primitives (`linearGradient`, `radialGradient`, `feGaussianBlur`, or `opacity`) |
+| `luminous-tonal` | ! | Luminous only, page stage, not for the animated Contour. Warns when the rasterized `subject.svg` reads as flat clip-art (`activeBins < 4` or `midToneRatio < 0.18`) |
+| `luminous-accent` | ! | Luminous only, page stage, core styles and the animated Contour. In a core style, warns when focal crimson/vermilion beads cover under 3% or over 45% of lit mosaic cells. In an animated Contour, warns when no face is red or every face is |
 | `luminous-sanctuary` | ✗ | Luminous only, page stage. Fails when any bright mosaic cell collides with the rendered frameless headline, header, or legend bounding box |
 | `luminous-copy` | ✗ | Luminous only, page stage, core styles. Fails when the header, headline or legend runs off the sheet, or the headline or legend does not print the spec's whole text |
 

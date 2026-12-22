@@ -1,9 +1,8 @@
-// Browser module. Build a deterministic sheet of cutouts once, then move them by phase.
-// The same frame function drives playback, the still and frame-by-frame export.
+// Browser module. Build a deterministic sheet of cutouts once, then move them by phase on the shared stage.
 (function () {
   "use strict";
 
-  const ART_HEIGHT = 900;
+  const { ART_HEIGHT, open } = window.__vyoStage;
   const MAX_PIECES = 8400;
   const prism = ["#ff1061", "#ff622d", "#ffd44b", "#1dddc3", "#bbff42", "#406aff", "#cc47ff", "#fff5dc"];
   const warm = ["#a00838", "#ef1644", "#ff3923", "#ff6924", "#ffbc52"];
@@ -133,36 +132,6 @@
     }
   }
 
-  function caption(ctx, cfg, pal) {
-    const wrap = window.__VYO_SERIF__.wrapSerifBalanced;
-    function fit(text, font, max, min, width, count, ok = () => true) {
-      for (let size = max; size >= min; size--) {
-        ctx.font = font(size);
-        const lines = wrap(ctx, text, width);
-        if (lines.length <= count && lines.every(l => ctx.measureText(l).width <= width) && ok(lines, size)) {
-          return { lines, size };
-        }
-      }
-      throw new Error("Collage caption is too long. Shorten the product name, headline or legend.");
-    }
-    const serif = size => '400 ' + size + 'px Newsreader';
-    ctx.fillStyle = pal.ink;
-    const title = fit(cfg.product.name, serif, 128, 28, cfg.legend ? 455 : 730, 1);
-    ctx.fillText(title.lines[0], 50, 1040);
-    const headline = fit(cfg.headline, s => '600 ' + s + 'px "Inter Display"', 22, 16, 728, 2);
-    headline.lines.forEach((line, i) => ctx.fillText(line, 55, 1112 + i * 27));
-    if (cfg.legend) {
-      const topOf = (lines, size) => 1070 - (lines.length - 1) * Math.round(size * 1.18) - 34;
-      const body = fit(cfg.legend, serif, 23, 15, 258, 7, (lines, size) => topOf(lines, size) >= ART_HEIGHT + 8);
-      const leading = Math.round(body.size * 1.18);
-      const start = 1070 - (body.lines.length - 1) * leading;
-      ctx.fillStyle = "#ff4026";
-      ctx.fillRect(530, start - 34, 28, 4);
-      ctx.fillStyle = pal.ink;
-      body.lines.forEach((line, i) => ctx.fillText(line, 530, start + i * leading));
-    }
-  }
-
   // Every effect starts and ends on the complete print. Only the red channel
   // carries the signal. Non-red surfaces keep their own tonal hierarchy.
   function paint(ctx, pieces, effect, phase) {
@@ -230,58 +199,9 @@
     }
   }
 
-  function playback(canvas, frame, seconds) {
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    let paused = reduced.matches, elapsed = 0, last = 0, id;
-    function tick(now) {
-      if (last && now - last < 1000 / 30 - 1) {
-        id = requestAnimationFrame(tick);
-        return;
-      }
-      if (last) elapsed += Math.min(100, now - last);
-      last = now;
-      frame(elapsed / (1000 * seconds));
-      id = requestAnimationFrame(tick);
-    }
-    function sync() {
-      cancelAnimationFrame(id);
-      last = 0;
-      if (!paused && !document.hidden) id = requestAnimationFrame(tick);
-    }
-    function toggle() { paused = !paused; sync(); }
-    canvas.tabIndex = 0;
-    canvas.setAttribute("role", "button");
-    canvas.setAttribute("aria-label", "Play or pause animation");
-    canvas.onclick = toggle;
-    canvas.onkeydown = e => {
-      if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggle(); }
-    };
-    reduced.onchange = () => { paused = reduced.matches; sync(); };
-    document.addEventListener("visibilitychange", sync);
-    sync();
-  }
-
   window.__vyoMovingCollage = (ctx, norm, cfg, pal, helpers, drawFragment) => {
     const { pieces, litShare, accentShare } = cutouts(norm, cfg, helpers, drawFragment);
-    const { W, H } = helpers;
-    ctx.fillStyle = pal.ground;
-    ctx.fillRect(0, 0, W, H);
-    caption(ctx, cfg, pal);
-    function frame(phase) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, 0, W, ART_HEIGHT);
-      ctx.clip();
-      ctx.fillStyle = pal.ground;
-      ctx.fillRect(0, 0, W, ART_HEIGHT);
-      paint(ctx, pieces, cfg.motion.effect, phase % 1);
-      ctx.restore();
-    }
-    frame(0);
-    if (!window.__VYO_LUMINOUS_DEFER__) {
-      window.collageFrame = frame;
-      playback(ctx.canvas, frame, cfg.motion.seconds);
-    }
+    open(ctx, cfg, pal, phase => paint(ctx, pieces, cfg.motion.effect, phase));
     return { slices: pieces.length, litShare, accentShare, sanctuaryCollisions: 0, microPlaced: 0, microRequested: 0 };
   };
 })();

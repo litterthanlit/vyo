@@ -6,12 +6,12 @@ description: >-
   codebase for someone who does not code, help someone sell or talk about their
   product, visualize the repo as a poster or cover, or draw the codebase.
   Trace a real behavior in the source and draw an original soft-lit object.
-  Vyo animates it as Collage or prints it in the requested style.
+  Vyo animates it as Collage or Contour, or prints it in the requested style.
 ---
 
 # vyo
 
-**Lead with animated Collage.** Follow “Make an animated Collage” unless the user or project context requests another style.
+**Lead with animated Collage.** Follow “Make an animated Collage” unless the user or project context requests another style. For moving lines follow “Make an animated Contour”.
 
 Run commands from the target repo. `<repo>` is the app's directory, `<name>` its folder name, and `<facts>` is `<repo>/vyo/<name>-facts.json`.
 
@@ -57,6 +57,24 @@ npx vyo render vyo/<name>-poster.json
 
 Share the standalone animated HTML and a PNG preview. Click or press Space on the focused poster to pause. Reduced motion starts paused. Add `--gif` to render for MP4 and GIF with ffmpeg. For the original static Collage layout remove `motion` and follow the sanctuary guidance below. For other styles compose a fresh scaffold with the desired style. Follow “Reply in chat” when delivering.
 
+## Make an animated Contour
+
+Contour draws the object as thin glowing lines on black. Each face is its own hill of lines. In the loop the lines sink away, the faces draw back one after another and the red part comes last.
+
+```bash
+npx vyo compose vyo/<name>-facts.json --frame luminous --style contour --repo . --out vyo/<name>-contour.json
+```
+
+Follow the Collage steps above with these differences:
+
+- Keep `"style": "contour"`, `"palette": "prism"` and `"motion": {"kind":"contour","seconds":8}`. Contour has one motion, so it takes no `effect`. Use 4–12 whole seconds.
+- Draw a few broad cool faces with clear black gaps between them and one red part. The gaps keep the faces apart at thumbnail size. A narrow sliver has no room for lines.
+- Check the PNG and the thumbnail. Every face should read as a separate hill and the red part should be the first thing you see.
+
+**Turn a Collage into a Contour.** Copy its spec, set `style` to `contour`, `palette` to `prism` and `motion` as above. The drawing and the words stay as they are.
+
+Then run `sketch --strict` and `render` on the new spec as for Collage. Working out the lines takes a few seconds. The HTML keeps them, so it opens at once. For the still Contour with printed labels, compose with `--palette crimson` or another core palette and follow “Make a luminous poster”.
+
 ## Pick an art direction
 
 Keep the chosen medium when revising an existing poster.
@@ -64,6 +82,7 @@ Keep the chosen medium when revising an existing poster.
 | Art direction | Command | Best for |
 |---|---|---|
 | **Animated Collage** | `compose` | One action in a looping cutout illustration |
+| **Animated Contour** | `compose --frame luminous --style contour` | One object with clear faces, in looping lines |
 | **Luminous Print** | `compose --frame luminous --style obsidian\|alabaster\|optics\|riso\|contour --palette crimson\|pine\|abyss\|vermilion\|cobalt` | Bespoke visual explanation of *whatever* the repo is: author ONE soft-lit SVG metaphor (radial/linear gradients, Gaussian blur glow, shadow cavities, one glowing focal accent heart), and vyo refracts it through real codebase LOC/import strata into any of **5 print styles** (`obsidian`, `alabaster`, `optics`, `riso`, `contour`) with zone-anchored plain-language micro-type and frameless typography |
 | **Data-as-Art Vector Plate** | `compose --frame plate --plate topo\|blueprint --layout editorial\|blueprint\|macro\|classic --ground obsidian\|carbon\|abyss\|graphite\|bone` | Album-cover / gallery print driven straight from the codebase: marching-squares topographic elevation maps (`topo`) or octilinear PCB circuit schematics wired from real imports (`blueprint`), with `pulse`/`signal` looping GIFs |
 | **Studio-Lit 3D Cover** | `compose --frame cover --finish studio\|halftone\|wireframe\|type --layout editorial\|classic\|blueprint\|macro --ground obsidian\|carbon\|abyss\|graphite\|bone` | Sculpted 3D product object cut by real line shares: continuous-tone studio lighting (`studio`: softbox key + Fresnel rim + distance-field AO + film grain), precision 22.5° `halftone` dot-matrix, smoked-glass `wireframe` contours, or classic 6px Commit Mono `type` relief across 22 ready silhouettes or traced PNG masks |
@@ -84,7 +103,7 @@ A luminous poster lets you draw **whatever the repo actually is** — one evocat
 - **`alabaster`** — crisp daylight `7px` mineral-slate & vermilion/cobalt screenprint mosaic.
 - **`optics`** — full-resolution continuous darkroom refraction with horizontal slice cuts, kinetic trails, cyan-paired chromatic dispersion, specular halation, and fine 35mm monochrome film grain.
 - **`riso`** — 3-plate tactile risograph on warm archival washi paper (`#F6F3EB`) with codebase-driven horizontal plate misregistration, optical `multiply` overprint, and 2-octave cotton-fiber ink grain.
-- **`contour`** — sculpted Marching Squares topographic elevation iso-lines (works on both dark carbon and warm bone grounds) with glowing accent contours, codebase fault-line ticks, and cartographic label breaks.
+- **`contour`** — sculpted Marching Squares topographic elevation iso-lines (works on both dark carbon and warm bone grounds) with glowing accent contours, codebase fault-line ticks, and cartographic label breaks. Compose this still print with a core `--palette` or `--theme alabaster`. Without either, compose starts the animated Contour.
 
 **2 editorial treatments (`--style`):**
 - **`raster`** *(opt-in, default palette `straw`)* — two-ink vertical-stroke print (`#152347` deep indigo on `#EFE2BE` warm straw) built from 93 evenly spaced strokes (`18px` physical pitch = `3.0px` at `280px` thumbnail for zero moiré), unprinted straw highlights, and quiet `Newsreader` serif typography in the sanctuary pocket. Omit `microType` or leave it empty. Labels are unsupported.
@@ -93,8 +112,8 @@ A luminous poster lets you draw **whatever the repo actually is** — one evocat
 **Curated palettes (`--palette`):**
 - Core dark grounds: **`crimson`** (`#090A0D` + crimson, default for dark styles), **`pine`** (`#0A1311` + molten amber), **`abyss`** (`#070C18` + electric cyan).
 - Core light grounds: **`vermilion`** (`#F2F3F6` / warm `#F6F3EB` + vermilion, default for light styles), **`cobalt`** (`#EFECE6` / warm `#F4F1EA` + Klein cobalt).
-- Core styles accept the five core palettes. Raster also supports straw and prism. Collage supports prism, crimson, pine and abyss.
-- Opt-in editorial grounds: **`straw`** (`#EFE2BE` warm straw + `#152347` deep indigo, default for `raster`), **`prism`** (`#050507` deep black + warm ivory type & full-spectrum cutouts, default for `collage`).
+- Core styles accept the five core palettes. The animated Contour takes only prism. Raster also supports straw and prism. Collage supports prism, crimson, pine and abyss.
+- Opt-in editorial grounds: **`straw`** (`#EFE2BE` warm straw + `#152347` deep indigo, default for `raster`), **`prism`** (`#050507` deep black + warm ivory type & full-spectrum cutouts, default for `collage` and the animated Contour).
 
 **Auto dark/light SVG normalization:** You only need to author **one** tonally rich `subject.svg` (whether painted on `#000000` or `#FFFFFF`). The engine automatically detects the SVG's source polarity, extracts continuous normalized channels, preserves your typography sanctuary pocket, and renders natively across all styles without redrawing. For batch sets (`npx vyo series`), Vyo shares one Chromium instance and reuses subject preprocessing across styles of the same drawing.
 

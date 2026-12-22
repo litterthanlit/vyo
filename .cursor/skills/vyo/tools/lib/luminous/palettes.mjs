@@ -1,18 +1,27 @@
 // Luminous palette definitions and style/ground resolution. Pure module.
-import { LUMINOUS_CORE_PALETTES, LUMINOUS_STYLES, LUMINOUS_PALETTES } from "../frame.mjs";
+import { LUMINOUS_CORE_PALETTES, LUMINOUS_STYLES, LUMINOUS_PALETTES, LUMINOUS_MOTION, luminousEngine, motionText } from "../frame.mjs";
 
 // Only advertise grounds with a distinct implementation in the selected renderer.
-const collagePalettes = ["prism", "crimson", "pine", "abyss"];
+const ENGINE_PALETTES = {
+  core: LUMINOUS_CORE_PALETTES,
+  raster: LUMINOUS_PALETTES,
+  collage: ["prism", "crimson", "pine", "abyss"],
+  contour: ["prism"],
+};
 
-export function palettesForStyle(style) {
-  if (style === "raster") return LUMINOUS_PALETTES;
-  if (style === "collage") return collagePalettes;
-  return LUMINOUS_CORE_PALETTES;
-}
+export const palettesFor = (spec) => ENGINE_PALETTES[luminousEngine(spec)];
 
-export function paletteError(style, palette) {
-  const allowed = palettesForStyle(style);
-  if (!allowed.includes(palette)) return `"${palette}" is unavailable for ${style}. Choose ${allowed.join(", ")}`;
+/** What is wrong with a spec's palette, given its style and motion, or undefined. */
+export function paletteError(spec) {
+  const { style, palette: resolved } = resolveLuminousStyle(spec);
+  const palette = spec.palette ?? resolved;
+  const allowed = palettesFor(spec);
+  if (allowed.includes(palette)) return;
+  if (luminousEngine(spec) === "contour") return `"${palette}" is unavailable for the animated contour; use prism, or remove motion for the still`;
+  if (style === "contour" && palette === "prism") {
+    return `"prism" is unavailable for the still contour; add motion ${motionText("contour")}, or use ${allowed.join(", ")}`;
+  }
+  return `"${palette}" is unavailable for ${style}. Choose ${allowed.join(", ")}`;
 }
 
 export const LUMINOUS_PALETTE_DEFS = {
@@ -31,6 +40,15 @@ export const LUMINOUS_GROUNDS = {
   alabaster: { paper: "#F2F3F6", ink: "#111316", hot: "#CC262F" },
 };
 
+/**
+ * The motion a fresh scaffold starts with, or undefined for a still. Collage always moves. Contour moves too, unless a
+ * core palette or the light theme asks for the still print.
+ */
+export function startingMotion({ style, palette, theme }) {
+  if (style === "contour" && (theme === "alabaster" || (palette ?? "prism") !== "prism")) return undefined;
+  return LUMINOUS_MOTION[style];
+}
+
 /** Resolve effective print style, palette, polarity, and legacy theme from a luminous spec. */
 export function resolveLuminousStyle(spec) {
   const style = LUMINOUS_STYLES.includes(spec?.style)
@@ -41,7 +59,7 @@ export function resolveLuminousStyle(spec) {
   const defaultLight = style === "alabaster" || style === "riso" || style === "raster" || (style === "contour" && spec?.theme === "alabaster");
   const defaultPalette = style === "raster"
     ? "straw"
-    : style === "collage"
+    : style === "collage" || luminousEngine(spec) === "contour"
       ? "prism"
       : defaultLight
         ? "vermilion"

@@ -19,10 +19,10 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { scanRepo } from "../lib/scan/index.mjs";
 import { buildLuminousStrata } from "../lib/luminous-strata.mjs";
-import { luminousOf, luminousPage, luminousSketchText } from "../lib/luminous-render.mjs";
-import { LUMINOUS_CORE_STYLES, LUMINOUS_OPT_IN_STYLES, LUMINOUS_STYLES, LUMINOUS_CORE_PALETTES, LUMINOUS_OPT_IN_PALETTES, LUMINOUS_PALETTES, LUMINOUS_PALETTE_WORDS } from "../lib/frame.mjs";
+import { embedDrawing, luminousOf, luminousPage, luminousSketchText } from "../lib/luminous-render.mjs";
+import { LUMINOUS_CORE_STYLES, LUMINOUS_OPT_IN_STYLES, LUMINOUS_STYLES, LUMINOUS_CORE_PALETTES, LUMINOUS_OPT_IN_PALETTES, LUMINOUS_PALETTES, LUMINOUS_PALETTE_WORDS, luminousEngine } from "../lib/frame.mjs";
 import { luminousScaffold, validateSpec } from "../lib/spec.mjs";
-import { runChecks } from "../lib/check.mjs";
+import { CHECKS, runChecks } from "../lib/check.mjs";
 import { buildPage, renderPage, renderLuminousBatch, withBrowser } from "../lib/render.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -108,15 +108,17 @@ const SAMPLE_MICRO = [
   { text: "pantry shelf", u: 0.80, v: 0.62, style: "whisper" },
 ];
 
+/** A finished spec. "contour" is the still print here; movingContour below is the animated one. */
 function filledLuminousSpec({ style = "obsidian", palette, theme, svg } = {}) {
   const spec = luminousScaffold(recipe, {
     commit: "04186f4",
     date: "2026-11-07",
     accent: "area:lib/plan",
     style,
-    palette,
+    palette: palette ?? (style === "contour" ? "crimson" : undefined),
     theme,
   });
+  if (style === "contour") delete spec.motion;
   const colorWord = LUMINOUS_PALETTE_WORDS[spec.palette] || "crimson";
   spec.product.name = "Pantry";
   spec.headline = "A week of dinners, planned from the recipes you already cook.";
@@ -174,6 +176,7 @@ test("luminousScaffold, styles x palettes validation, backwards-compatibility, a
 
   // Unfilled scaffold fails validation with clear placeholder messages and palette-matched color words
   for (const [pal, word] of Object.entries(LUMINOUS_PALETTE_WORDS)) {
+    if (pal === "prism") continue; // Contour in prism is the animated one, whose placeholders name no colour.
     const raw = luminousScaffold(recipe, { commit: "04186f4", date: "2026-11-07", style: "contour", palette: pal });
     assert.ok(raw.figure.regions[0].subject.svg.includes(word), `subject.svg placeholder mentions ${word} for ${pal}`);
     assert.ok(raw.figure.texts[0].text.includes(word), `legend placeholder mentions ${word} for ${pal}`);
@@ -569,13 +572,13 @@ test("animated Collage loops deterministically with a stationary caption", async
       const ctx = canvas.getContext("2d");
       const footer = () => ctx.getImageData(0, Math.ceil(canvas.height * 900 / 1190), canvas.width, 200).data;
       const start = canvas.toDataURL(), caption = footer();
-      window.collageFrame(0.45);
+      window.motionFrame(0.45);
       const moved = start !== canvas.toDataURL();
       const next = footer();
       // Test just before wrap so phase % 1 exercises the actual end-of-loop return branch.
-      window.collageFrame(1 - 1e-12);
+      window.motionFrame(1 - 1e-12);
       const endMatches = start === canvas.toDataURL();
-      window.collageFrame(1);
+      window.motionFrame(1);
       return { moved, fixed: caption.every((v, i) => v === next[i]), loop: endMatches && start === canvas.toDataURL() };
     });
     assert.deepEqual(result, { moved: true, fixed: true, loop: true }, effect);
@@ -595,7 +598,7 @@ test("animated Collage keeps a max-length legend and its accent bar below the an
   await page.setContent(buildPage(spec, recipe));
   await page.waitForFunction(() => window.__vyoLuminousDone);
   const redPx = await page.evaluate(() => {
-    window.collageFrame(0.45);
+    window.motionFrame(0.45);
     const canvas = document.querySelector("#luminous");
     const ctx = canvas.getContext("2d");
     const data = ctx.getImageData(1050, 1800, 80, 340).data;
@@ -679,6 +682,297 @@ test("bare compose starts an agent-authored animated Collage and routes flags cl
   const empty = vyo("compose", facts, "--out", path.join(dir, "empty.json"));
   assert.equal(empty.status, 1);
   assert.match(empty.stderr, /no parts to draw/);
+});
+
+// Two cool faces and a red bar: the least a moving Contour needs, so its lines are quick to work out.
+const FACES_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 1190"><rect width="840" height="1190" fill="#000"/>
+  <path d="M120 180H560L420 620H120Z" fill="#6fefff"/><path d="M180 680H400L360 860H180Z" fill="#2c6cf0"/><path d="M610 240L720 300L560 700L470 660Z" fill="#ff1010"/></svg>`;
+
+function movingContour({ svg = FACES_SVG, seconds = 8, ...over } = {}) {
+  const spec = filledLuminousSpec({ style: "contour", svg });
+  spec.palette = "prism";
+  spec.motion = { kind: "contour", seconds };
+  spec.figure.regions[0].microType = [];
+  spec.figure.texts[0].text = "The red bar carries the plan.";
+  return { ...spec, ...over };
+}
+
+test("animated Contour takes one motion in prism, and each mistake gets one plain fix", () => {
+  assert.deepEqual(validateSpec(movingContour()), []);
+  for (const key of ["palette", "theme"]) {
+    const bare = movingContour();
+    delete bare[key];
+    assert.deepEqual(validateSpec(bare), [], `${key} may be left out`);
+    assert.equal(luminousOf(bare, recipe).palette, "prism");
+  }
+  for (const seconds of [4, 12]) assert.deepEqual(validateSpec(movingContour({ seconds })), []);
+
+  const subject = (over) => {
+    const spec = movingContour();
+    Object.assign(spec.figure.regions[0].subject, over);
+    return spec;
+  };
+  const labelled = movingContour();
+  labelled.figure.regions[0].microType = [{ text: "saved recipes", u: 0.5, v: 0.3 }];
+  const still = movingContour();
+  delete still.motion;
+  still.figure.regions[0].microType = SAMPLE_MICRO;
+  const fixedCaption = "motion: an animated contour has a fixed caption; remove sanctuary, refractMaskSvg and refractStrength";
+  const seconds = "motion.seconds: a whole number from 4 to 12";
+  const cases = [
+    [movingContour({ motion: "contour" }), "motion: use { kind: 'contour', seconds: 8 }"],
+    [movingContour({ motion: { kind: "contour", effect: "flight", seconds: 8 } }), "motion.effect: contour has one motion; remove effect"],
+    [movingContour({ motion: { kind: "collage", seconds: 8 } }), "motion.kind: use contour, the same as style"],
+    [movingContour({ motion: { kind: "contour", seconds: 8, fps: 30 } }), "motion.fps: unknown field"],
+    [movingContour({ seconds: 3 }), seconds],
+    [movingContour({ seconds: 13 }), seconds],
+    [movingContour({ seconds: 6.5 }), seconds],
+    [movingContour({ palette: "crimson" }), 'palette: "crimson" is unavailable for the animated contour; use prism, or remove motion for the still'],
+    [movingContour({ theme: "alabaster" }), "theme: the animated contour is drawn on black; use obsidian, or remove motion for the light still"],
+    [still, `palette: "prism" is unavailable for the still contour; add motion { kind: 'contour', seconds: 8 }, or use ${LUMINOUS_CORE_PALETTES.join(", ")}`],
+    [labelled, "figure.regions[0].microType: the animated contour does not print labels; use [], or remove motion for the still, which prints them"],
+    [subject({ sanctuary: { x: 0, y: 400, w: 300, h: 300 } }), fixedCaption],
+    [subject({ refractMaskSvg: FACES_SVG }), fixedCaption],
+    [subject({ refractStrength: 0 }), fixedCaption],
+    [movingContour({ style: "optics", palette: "pine" }), "motion: only collage and contour move; remove motion for a still, or set style to one of them"],
+  ];
+  for (const [spec, message] of cases) assert.ok(validateSpec(spec).includes(message), `${message}\n  got: ${validateSpec(spec).join("\n  ")}`);
+  assert.throws(() => buildPage(movingContour({ palette: "crimson" }), recipe), /unavailable for the animated contour/);
+});
+
+test("compose starts Contour moving, and as today's still for a core palette or the light theme", (t) => {
+  const moving = { kind: "contour", seconds: 8 };
+  for (const over of [{}, { palette: "prism" }, { theme: "obsidian" }]) {
+    const spec = luminousScaffold(recipe, { style: "contour", ...over });
+    assert.deepEqual([spec.motion, spec.palette, spec.theme, spec.figure.regions[0].microType], [moving, "prism", "obsidian", []], JSON.stringify(over));
+    assert.match(spec.figure.regions[0].subject.svg, /one object on black.*clear gaps.*one red part/);
+  }
+  for (const [over, palette, theme] of [[{ palette: "abyss" }, "abyss", "obsidian"], [{ palette: "cobalt" }, "cobalt", "alabaster"], [{ theme: "alabaster" }, "vermilion", "alabaster"]]) {
+    const spec = luminousScaffold(recipe, { style: "contour", ...over });
+    assert.deepEqual([spec.motion, spec.palette, spec.theme], [undefined, palette, theme], JSON.stringify(over));
+    assert.ok(spec.figure.regions[0].microType.length, "the still keeps its labels");
+  }
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vyo-contour-compose-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const facts = path.join(dir, "recipe-facts.json");
+  fs.writeFileSync(facts, JSON.stringify(recipe));
+  const compose = (name, ...flags) => {
+    const out = path.join(dir, `${name}.json`);
+    const run = vyo("compose", facts, ...flags, "--out", out);
+    assert.equal(run.status, 0, run.stderr);
+    return { said: run.stdout, spec: JSON.parse(fs.readFileSync(out, "utf8")) };
+  };
+  const live = compose("live", "--frame", "luminous", "--style", "contour");
+  assert.deepEqual([live.spec.motion, live.spec.palette], [moving, "prism"]);
+  assert.match(live.said, /clear gaps between them/);
+  assert.match(live.said, /palettes for contour: prism\./);
+  assert.match(live.said, /--gif for GIF and MP4/);
+  assert.deepEqual(compose("short", "--style", "contour").spec, live.spec, "--style contour needs no --frame");
+  const still = compose("still", "--frame", "luminous", "--style", "contour", "--palette", "pine");
+  assert.deepEqual([still.spec.motion, still.spec.palette], [undefined, "pine"]);
+  assert.match(still.said, /18 to 28 plain phrases/);
+  assert.equal(compose("light", "--frame", "luminous", "--style", "contour", "--theme", "alabaster").spec.motion, undefined);
+});
+
+test("one answer says what draws a style, and the framed styles' rules follow it", () => {
+  const still = filledLuminousSpec({ style: "contour" });
+  const engines = Object.fromEntries(LUMINOUS_STYLES.map((style) => [style, luminousEngine({ style })]));
+  assert.deepEqual(engines, { obsidian: "core", alabaster: "core", optics: "core", riso: "core", contour: "core", raster: "raster", collage: "collage" });
+  assert.equal(luminousEngine({}), "core");
+  assert.equal(luminousEngine(movingContour()), "contour");
+
+  const scripts = (spec) => {
+    const html = luminousPage(spec, recipe, "");
+    return ["__VYO_SERIF__ =", "__vyoStage =", "__vyoContour =", "__vyoRenderLuminous ="].map((mark) => html.includes(mark));
+  };
+  assert.deepEqual(scripts(still), [false, false, false, true], "the still Contour loads what it always loaded");
+  assert.deepEqual(scripts(movingContour()), [true, true, true, false], "the animated Contour brings its own page");
+  const strata = (spec) => luminousPage(spec, recipe, "").includes('"slices":');
+  assert.deepEqual([strata(still), strata(movingContour())], [true, false], "the animated Contour leaves out the scan rows it does not draw");
+
+  // A red part of 1% is a finding for a framed print only, and so is a drawing of flat faces.
+  const finds = (id, spec) => CHECKS.find((c) => c.id === id).run({ spec, page: { luminous: { accentShare: 0.01, faces: 3, redFaces: 1 } } }).length;
+  const flat = filledLuminousSpec({ style: "contour", svg: FACES_SVG });
+  for (const id of ["luminous-accent", "luminous-subject"]) assert.deepEqual([finds(id, flat), finds(id, movingContour())], [1, 0], id);
+});
+
+test("animated Contour delivers its lines, opens without working them out, and stays sharp", { timeout: 240_000 }, async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vyo-contour-page-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const spec = movingContour();
+  const base = path.join(dir, "contour");
+  const report = await renderPage({ html: buildPage(spec, recipe), base, pdf: false });
+  assert.deepEqual(report.errors, []);
+  assert.deepEqual(runChecks("page", { spec, facts: recipe, presets: {}, page: report }), []);
+  assert.ok(report.luminous.faces === 3 && report.luminous.lines > 10, JSON.stringify(report.luminous));
+  assert.ok(report.luminous.litShare > 0.1 && report.luminous.accentShare > 0.05);
+
+  const html = fs.readFileSync(`${base}.html`, "utf8");
+  const drawing = JSON.parse(/<script id="drawing" type="application\/json">(.+?)<\/script>/.exec(html)[1]);
+  assert.equal(drawing.lines.length, report.luminous.lines);
+  assert.equal(html, embedDrawing(buildPage(spec, recipe), drawing), "the lines are the one thing render adds");
+
+  // The batch page draws several posters in turn. Each must come out as it does alone.
+  const still = filledLuminousSpec({ style: "contour" });
+  const jobs = [["batch-moving", spec], ["batch-still", still]].map(([name, spec]) => ({ spec, facts: recipe, base: path.join(dir, name) }));
+  await renderLuminousBatch(jobs, { pdf: false });
+  assert.equal(fs.readFileSync(`${jobs[0].base}.html`, "utf8"), html);
+  assert.ok(fs.readFileSync(`${jobs[0].base}.png`).equals(fs.readFileSync(`${base}.png`)), "the same print");
+  assert.equal(fs.readFileSync(`${jobs[1].base}.html`, "utf8"), buildPage(still, recipe), "a still beside it carries no lines");
+
+  const black = movingContour({ svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 1190"><rect width="840" height="1190" fill="#000"/></svg>' });
+  const blank = /^Contour needs a visible subject\. Draw a light object on black\.$/;
+  await assert.rejects(renderPage({ html: buildPage(black, recipe), base: path.join(dir, "black"), pdf: false }), { message: blank });
+  await assert.rejects(renderLuminousBatch([{ spec: black, facts: recipe, base: path.join(dir, "black") }], { pdf: false }), { message: blank });
+
+  const hostile = embedDrawing(buildPage(spec, recipe), { ...drawing, faces: ["</script><script>window.broken = true</script>"] });
+  assert.equal(hostile.match(/<script/g).length, html.match(/<script/g).length, "text in the lines cannot open a script");
+
+  await withBrowser(async (browser) => {
+    const open = async (page, content) => {
+      const file = path.join(dir, "open.html");
+      fs.writeFileSync(file, content);
+      page.asked = [];
+      page.on("request", (r) => { if (!/^(data:|blob:)/.test(r.url()) && r.url() !== `file://${file}`) page.asked.push(r.url()); });
+      // Working the lines out again fails the page, so a page that draws has used the ones it carries.
+      await page.addInitScript(() => {
+        let engine;
+        Object.defineProperty(window, "__vyoContour", { get: () => engine, set: (v) => (engine = { ...v, lines: () => { throw new Error("worked out again"); } }) });
+      });
+      await page.goto(`file://${file}`);
+      await page.waitForFunction(() => window.__vyoLuminousDone);
+      return page;
+    };
+    const still = { viewport: { width: 840, height: 1190 }, reducedMotion: "reduce" };
+
+    const bare = await open(await browser.newPage(still), buildPage(spec, recipe));
+    assert.equal(await bare.evaluate(() => window.__vyoLuminousError), "worked out again");
+    const page = await open(await browser.newPage(still), html);
+    assert.equal(await page.evaluate(() => window.__vyoLuminousError), null);
+
+    const seen = await page.evaluate(() => {
+      const canvas = document.querySelector("#luminous"), ctx = canvas.getContext("2d");
+      const foot = canvas.height * 900 / 1190;
+      const at = (phase) => { window.motionFrame(phase); return { all: canvas.toDataURL(), words: ctx.getImageData(0, foot, canvas.width, canvas.height - foot).data.join() }; };
+      const first = canvas.toDataURL(), start = at(0);
+      const during = [0.25, 0.3, 0.45, 0.6, 0.7].map(at);
+      return {
+        opensOnStill: first === start.all,
+        moves: during.every((f) => f.all !== start.all),
+        wordsStay: during.every((f) => f.words === start.words),
+        // Just before the wrap, so the real end of the loop is drawn and not phase 0 again.
+        closes: at(1 - 1e-12).all === start.all && at(1).all === start.all,
+      };
+    });
+    assert.deepEqual(seen, { opensOnStill: true, moves: true, wordsStay: true, closes: true });
+
+    // The still waits under reduced motion; Space and Enter start and stop it.
+    const canvas = page.locator("#luminous");
+    const shot = () => page.evaluate(() => document.querySelector("#luminous").toDataURL());
+    const changes = async () => { const was = await shot(); await page.waitForTimeout(400); return was !== await shot(); };
+    await page.evaluate(() => window.motionFrame(0.4));
+    assert.equal(await changes(), false, "reduced motion starts paused");
+    await canvas.focus();
+    await page.keyboard.press("Space");
+    await page.waitForTimeout(1800); // past the held still
+    assert.equal(await changes(), true, "Space plays");
+    await page.keyboard.press("Enter");
+    assert.equal(await changes(), false, "Enter pauses");
+    assert.deepEqual([await canvas.getAttribute("role"), await canvas.getAttribute("aria-label")], ["button", "Play or pause animation"]);
+    const about = await page.evaluate(() => document.getElementById(document.querySelector("#luminous").getAttribute("aria-describedby")).textContent);
+    assert.equal(about, [`${spec.product.name}.`, spec.headline, spec.figure.regions[0].subject.concept, spec.figure.texts[0].text].join(" "));
+
+    // One canvas pixel for each pixel on screen, before and after a resize.
+    const width = () => page.evaluate(() => document.querySelector("#luminous").width);
+    assert.equal(await width(), 840);
+    await page.setViewportSize({ width: 420, height: 900 });
+    await page.waitForFunction(() => document.querySelector("#luminous").width === 420, null, { timeout: 5000 });
+    assert.deepEqual(page.asked, [], "the page asks for nothing");
+
+    // The longest legend, drawn mid-loop, keeps its red bar whole under the art.
+    const wordy = movingContour();
+    wordy.figure.texts[0].text = "Background workers watch incoming requests, match each address against registered routes, and hand finished responses back to the browser.";
+    assert.deepEqual(validateSpec(wordy), []);
+    const long = await open(await browser.newPage(still), embedDrawing(buildPage(wordy, recipe), drawing));
+    const bar = await long.evaluate(() => {
+      window.motionFrame(0.45);
+      const canvas = document.querySelector("#luminous"), data = canvas.getContext("2d").getImageData(525, 900, 40, 170).data;
+      let red = 0;
+      for (let i = 0; i < data.length; i += 4) if (data[i] > 220 && data[i + 1] < 100 && data[i + 2] < 80) red++;
+      return red;
+    });
+    assert.equal(bar, 28 * 4, "the legend's red bar is whole");
+  });
+});
+
+test("animated Contour warns when nothing is red and when everything is", { timeout: 120_000 }, async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vyo-contour-red-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const found = async (name, svg) => {
+    const spec = movingContour({ svg });
+    const page = await renderPage({ html: buildPage(spec, recipe), base: path.join(dir, name), png: false, pdf: false });
+    return runChecks("page", { spec, facts: recipe, presets: {}, page });
+  };
+  const warns = (message) => [{ id: "luminous-accent", level: "warn", message }];
+  assert.deepEqual(await found("one-red-part", FACES_SVG), []);
+  assert.deepEqual(await found("no-red", FACES_SVG.replace("#ff1010", "#3aa0ff")),
+    warns("no part of the drawing is red, so the loop has nothing to end on; paint the part where the action happens red in subject.svg"));
+  assert.deepEqual(await found("all-red", FACES_SVG.replace("#6fefff", "#ff1010").replace("#2c6cf0", "#ff1010")),
+    warns("every part of the drawing is red, so none stands out; keep one part red and paint the rest of the object blue in subject.svg"));
+});
+
+test("animated Contour works end to end from the command line, alone and beside other styles", { timeout: 600_000 }, (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vyo-contour-cli-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const facts = path.join(dir, "recipe-facts.json");
+  fs.writeFileSync(facts, JSON.stringify(recipe));
+  const write = (name, spec) => {
+    const file = path.join(dir, `${name}.json`);
+    fs.writeFileSync(file, JSON.stringify(spec));
+    return file;
+  };
+  const sha = (file) => createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+  const run = (...args) => {
+    const r = vyo(...args);
+    assert.equal(r.status, 0, `${args[0]}: ${r.stdout}\n${r.stderr}`);
+    assert.doesNotMatch(r.stderr, /^[✗!]/m, args[0]);
+    return r.stdout;
+  };
+  const file = write("moving", movingContour({ seconds: 4 }));
+
+  const sketch = run("sketch", file, "--strict");
+  assert.match(sketch, /^motion: contour over 4s/m);
+  assert.match(sketch, /^metrics: lit=\d+%, accent=\d+%, \d+ lines on 3 faces$/m);
+  assert.ok(fs.existsSync(path.join(dir, "moving-sketch.png")));
+  assert.match(run("check", file), /^PASS$/m);
+
+  const ffmpeg = spawnSync("ffmpeg", ["-version"]).status === 0;
+  const made = run("render", file, ...(ffmpeg ? ["--gif"] : []));
+  assert.match(made, /^PASS$/m);
+  for (const suffix of [".html", ".png", "-thumb.png", ".pdf"]) assert.ok(made.includes(`moving${suffix}`), suffix);
+  if (ffmpeg) {
+    const probe = (name) => spawnSync("ffprobe", ["-v", "error", "-count_frames", "-select_streams", "v", "-show_entries", "stream=width,height,nb_read_frames", "-of", "csv=p=0", path.join(dir, name)], { encoding: "utf8" }).stdout.trim();
+    assert.equal(probe("moving.mp4"), "840,1190,120");
+    assert.equal(probe("moving.gif"), "560,793,80");
+  }
+
+  const still = filledLuminousSpec({ style: "contour" });
+  const collage = filledLuminousSpec({ style: "collage" });
+  collage.figure.regions[0].microType = [];
+  run("series", file, write("still", still), write("collage", collage), "--out", path.join(dir, "series"));
+  assert.ok(fs.statSync(path.join(dir, "series.png")).size > 1024);
+
+  const noMotion = vyo("render", path.join(dir, "still.json"), "--gif", "--no-png", "--no-pdf");
+  assert.equal(noMotion.status, 1);
+  assert.match(noMotion.stderr, /add motion \{ kind: 'contour', seconds: 8 \} and palette prism/);
+
+  const wordy = movingContour();
+  wordy.figure.texts[0].text = "W".repeat(120);
+  const tooLong = vyo("render", write("wordy", wordy), "--no-pdf");
+  assert.equal(tooLong.status, 1);
+  assert.equal(tooLong.stderr.split("\n")[0], "✗ The caption is too long. Shorten the product name, headline or legend.");
+  assert.doesNotMatch(tooLong.stderr, /\n +at /, "a page failure is a sentence, not a stack");
 });
 
 test("core styles print the whole legend and fail copy that runs off the sheet", { timeout: 240_000 }, async (t) => {

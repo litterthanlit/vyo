@@ -8,8 +8,8 @@ import { RINGS } from "./fields/shape-rings.mjs";
 import { SHAPE_KINDS, opKind, shapeMask } from "./mask.mjs";
 // Loads a traced shape's image for shapeMask, in Node.
 import "./png-mask.mjs";
-import { paletteError, resolveLuminousStyle } from "./luminous/palettes.mjs";
-import { ROLES as FRAME_ROLES, FRAMES, RECORD_FRAMES, LUMINOUS_THEMES, LUMINOUS_STYLES, LUMINOUS_OPT_IN_STYLES, LUMINOUS_PALETTES, LUMINOUS_PALETTE_WORDS, frameOf, sizeRange, LIST } from "./frame.mjs";
+import { paletteError, resolveLuminousStyle, startingMotion } from "./luminous/palettes.mjs";
+import { ROLES as FRAME_ROLES, FRAMES, RECORD_FRAMES, LUMINOUS_THEMES, LUMINOUS_STYLES, LUMINOUS_PALETTES, LUMINOUS_PALETTE_WORDS, LUMINOUS_MOTION, luminousEngine, motionText, frameOf, sizeRange, LIST } from "./frame.mjs";
 import { SILHOUETTES, SILHOUETTE_NAMES } from "./silhouettes.mjs";
 import { COVER_GROUNDS, COVER_STRATA, COVER_LOOKS, COVER_CROPS, COVER_SOLID_KINDS, COVER_LAYOUTS, COVER_FINISHES, coverLegend } from "./cover.mjs";
 import { PLATES, PLATE_NAMES } from "./plates/index.mjs";
@@ -476,8 +476,7 @@ function checkSafeSvg(where, svg, err) {
   if (/https?:\/\//i.test(stripped)) err(`${where}: external http/https URLs are not allowed in SVG`);
 }
 
-function checkLuminous(f, r, err, copy, style) {
-  const optInStyle = LUMINOUS_OPT_IN_STYLES.includes(style);
+function checkLuminous(f, r, err, copy, engine) {
   if (isPlaceholder(r.accent)) err(`${f}.accent: still the placeholder; write the id of the part the product is about (compose and vyo parts list the ids)`);
   else if (r.accent !== undefined) {
     const okId = (id) => isStr(id) && /^area:\S+$/.test(id);
@@ -521,9 +520,11 @@ function checkLuminous(f, r, err, copy, style) {
   }
 
   const [mLo, mHi] = LIMITS.microType;
-  if (optInStyle) {
+  if (engine !== "core") {
     if (r.microType !== undefined && !(Array.isArray(r.microType) && !r.microType.length)) {
-      err(`${f}.microType: ${style} does not print labels. Omit microType, use [], or choose a core style to keep the labels.`);
+      err(engine === "contour"
+        ? `${f}.microType: the animated contour does not print labels; use [], or remove motion for the still, which prints them`
+        : `${f}.microType: ${engine} does not print labels. Omit microType, use [], or choose a core style to keep the labels.`);
     }
     return;
   }
@@ -596,7 +597,7 @@ function checkText(f, t, err, copy, frame, placed) {
   if (t.align !== undefined && !["left", "right", "center"].includes(t.align)) err(`${f}.align: left, right or center`);
 }
 
-function checkFigure(fig, err, copy, frame, style) {
+function checkFigure(fig, err, copy, frame, engine) {
   if (!isObj(fig)) return err("figure: must be { fits, regions, texts }");
   unknownKeys(fig, KEYS.figure, "figure.", err);
   if (frame === "plate" || frame === "luminous") {
@@ -631,7 +632,7 @@ function checkFigure(fig, err, copy, frame, style) {
         checkPlate(f, r, err, copy);
       } else if (r.kind === "luminous") {
         if (frame !== "luminous") err(`${f}.kind: a luminous region draws only in the luminous frame; set frame to luminous`);
-        checkLuminous(f, r, err, copy, style);
+        checkLuminous(f, r, err, copy, engine);
       } else checkField(f, r, err, copy, frame);
       for (const [k, list] of [["words", r.words], ["lines", r.lines]]) if (Array.isArray(list) && !list.some(isPlaceholder)) list.forEach((w, j) => isStr(w) && copy.push([`${f}.${k}[${j}]`, w]));
     });
@@ -651,8 +652,8 @@ function checkFigure(fig, err, copy, frame, style) {
     err("figure.regions: the signal frame draws a field or a fill; add one, or set frame to swiss");
   }
 
-  const optInLuminous = frame === "luminous" && LUMINOUS_OPT_IN_STYLES.includes(style);
-  const minTexts = optInLuminous ? 0 : 1;
+  const serifCaption = frame === "luminous" && engine !== "core";
+  const minTexts = serifCaption ? 0 : 1;
   if (!Array.isArray(fig.texts) || fig.texts.length < minTexts || fig.texts.length > LIMITS.texts) return err(`figure.texts: ${minTexts} to ${LIMITS.texts} texts`);
   const placed = RECORD_FRAMES.includes(frame) && Array.isArray(fig.regions) && fig.regions.some((r) => isObj(r) && r.kind === "field" && r.field === "shape");
   fig.texts.forEach((t, i) => {
@@ -666,9 +667,25 @@ function checkFigure(fig, err, copy, frame, style) {
     checkText(f, t, err, copy, frame, placed && t.role !== "mark");
   });
   for (const [role, { count: [lo, hi] }] of Object.entries(FRAME_ROLES[frame])) {
-    const minRole = optInLuminous && role === "legend" ? 0 : lo;
+    const minRole = serifCaption && role === "legend" ? 0 : lo;
     const n = fig.texts.filter((t) => isObj(t) && t.role === role).length;
     if (n < minRole || n > hi) err(`figure.texts: ${n} ${role}s; use ${minRole === hi ? `exactly ${minRole}` : `${minRole} to ${hi}`}`);
+  }
+}
+
+function checkLuminousMotion(spec, err) {
+  const { style, motion: m } = spec;
+  if (!LUMINOUS_MOTION[style]) return err("motion: only collage and contour move; remove motion for a still, or set style to one of them");
+  if (!isObj(m)) return err(`motion: use ${motionText(style)}`);
+  if (style === "contour" && m.effect !== undefined) err("motion.effect: contour has one motion; remove effect");
+  unknownKeys(m, ["kind", "effect", "seconds"], "motion.", err);
+  if (m.kind !== style) err(`motion.kind: use ${style}, the same as style`);
+  if (style === "collage" && !["flight", "dissolve", "join", "trace"].includes(m.effect)) err("motion.effect: use flight, dissolve, join or trace");
+  if (!Number.isInteger(m.seconds) || !inRange(m.seconds, 4, 12)) err("motion.seconds: a whole number from 4 to 12");
+  if (style === "contour" && spec.theme === "alabaster") err("theme: the animated contour is drawn on black; use obsidian, or remove motion for the light still");
+  const subject = spec.figure?.regions?.[0]?.subject;
+  if (subject?.sanctuary || subject?.refractMaskSvg || subject?.refractStrength !== undefined) {
+    err(`motion: an animated ${style} has a fixed caption; remove sanctuary, refractMaskSvg and refractStrength`);
   }
 }
 
@@ -748,7 +765,7 @@ export function validateSpec(spec) {
     if (spec.style !== undefined && !LUMINOUS_STYLES.includes(spec.style)) err(`style: "${spec.style}" is not a luminous style; use ${LUMINOUS_STYLES.join(", ")}`);
     if (spec.palette !== undefined && !LUMINOUS_PALETTES.includes(spec.palette)) err(`palette: "${spec.palette}" is not a luminous palette; use ${LUMINOUS_PALETTES.join(", ")}`);
     else if (spec.palette !== undefined) {
-      const problem = paletteError(resolveLuminousStyle(spec).style, spec.palette);
+      const problem = paletteError(spec);
       if (problem) err(`palette: ${problem}`);
     }
     if (spec.theme !== undefined && !LUMINOUS_THEMES.includes(spec.theme)) err(`theme: "${spec.theme}" is not a luminous theme; use ${LUMINOUS_THEMES.join(" or ")}`);
@@ -769,7 +786,7 @@ export function validateSpec(spec) {
   };
   field("headline", spec.headline, LIMITS.headline);
   const before = errors.length;
-  checkFigure(spec.figure, err, copy, frame, spec.style);
+  checkFigure(spec.figure, err, copy, frame, luminousEngine(spec));
   const figureOk = errors.length === before;
 
   // A field's part names come from facts.json, so its hot word, if any, is checked on the page. A plate or luminous takes none.
@@ -810,21 +827,7 @@ export function validateSpec(spec) {
   if (spec.audience !== undefined) field("audience", spec.audience, LIMITS.audience);
 
   if (spec.motion !== undefined) {
-    if (frame === "luminous") {
-      const m = spec.motion;
-      if (spec.style !== "collage") err("motion: only Collage supports Luminous motion. Remove motion for a still.");
-      else if (!isObj(m)) err("motion: use { kind: 'collage', effect: 'flight', seconds: 8 }");
-      else {
-        unknownKeys(m, ["kind", "effect", "seconds"], "motion.", err);
-        if (m.kind !== "collage") err("motion.kind: use collage");
-        if (!["flight", "dissolve", "join", "trace"].includes(m.effect)) err("motion.effect: use flight, dissolve, join or trace");
-        if (!Number.isInteger(m.seconds) || !inRange(m.seconds, 4, 12)) err("motion.seconds: a whole number from 4 to 12");
-        const subject = spec.figure?.regions?.[0]?.subject;
-        if (subject?.sanctuary || subject?.refractMaskSvg || subject?.refractStrength !== undefined) {
-          err("motion: animated Collage reserves a fixed caption. Remove sanctuary, refractMaskSvg and refractStrength.");
-        }
-      }
-    }
+    if (frame === "luminous") checkLuminousMotion(spec, err);
     else if (!isObj(spec.motion)) err("motion: must be { kind, frames, fps }");
     else {
       unknownKeys(spec.motion, KEYS.motion, "motion.", err);
@@ -1047,24 +1050,26 @@ export function plateScaffold(facts, { plate = "topo", commit, date, accent, spl
 }
 
 /**
- * The spec `compose --frame luminous` writes: a luminous print poster in one of 5 styles
- * (`obsidian`, `alabaster`, `optics`, `riso`, `contour`) and 5 curated palettes, with
+ * The spec `compose --frame luminous` writes: a moving Collage or Contour, or a still print in any luminous style, with
  * placeholders for product.name, headline, legend, accent, subject.concept, subject.svg, and microType.
  * @param {{ hash: string, repo: { name: string } }} facts
  * @param {{ commit?: string, date: string, accent?: string | string[], theme?: "obsidian" | "alabaster", style?: string, palette?: string, parts?: { id: string, name: string }[], split?: string[], seed?: number }} o
  */
 export function luminousScaffold(facts, { commit, date, accent, theme, style, palette, parts = [], split, seed } = {}) {
   if (style === undefined && theme === undefined && palette === undefined) style = "collage";
-  const { style: effStyle, palette: effPalette, isLight } = resolveLuminousStyle({ style, palette, theme });
+  const motion = startingMotion({ style, palette, theme });
+  const { style: effStyle, palette: effPalette, isLight } = resolveLuminousStyle({ style, palette, theme, motion });
   const effTheme = LUMINOUS_THEMES.includes(theme) ? theme : isLight ? "alabaster" : "obsidian";
   const accentWord = LUMINOUS_PALETTE_WORDS[effPalette] ?? (isLight ? "vermilion" : "crimson");
-  const isOptIn = LUMINOUS_OPT_IN_STYLES.includes(effStyle);
-  const svgHint = effStyle === "raster"
+  const engine = luminousEngine({ style: effStyle, motion });
+  const svgHint = engine === "raster"
     ? `self-contained continuous-tone <svg viewBox="0 0 840 1190"> with soft chiaroscuro gradients on a clean ground; dark values become thick vertical ${accentWord} strokes and pale areas stay open straw`
-    : effStyle === "collage"
+    : engine === "collage"
       ? `draw one object on black in the upper 900px of <svg viewBox="0 0 840 1190">. Use cool gradients, open negative space and a red moving part`
-      : `self-contained soft-lit <svg viewBox="0 0 840 1190"> with radialGradient/linearGradient, feGaussianBlur, carved shadow valleys, and one red focal point that prints in ${accentWord}`;
-  const legendHint = isOptIn
+      : engine === "contour"
+        ? `draw one object on black in <svg viewBox="0 0 840 1190">. Use a few broad cool faces with clear gaps between them and one red part`
+        : `self-contained soft-lit <svg viewBox="0 0 840 1190"> with radialGradient/linearGradient, feGaussianBlur, carved shadow valleys, and one red focal point that prints in ${accentWord}`;
+  const legendHint = engine !== "core"
     ? `one short plain sentence explaining what happens in the drawing, at most ${FRAME_ROLES.luminous.legend.max} characters`
     : `${accentWord} marks <the accent's plain name>; one short plain line, at most ${FRAME_ROLES.luminous.legend.max} characters`;
   return {
@@ -1075,7 +1080,7 @@ export function luminousScaffold(facts, { commit, date, accent, theme, style, pa
     theme: effTheme,
     style: effStyle,
     palette: effPalette,
-    ...(effStyle === "collage" ? { motion: { kind: "collage", effect: "flight", seconds: 8 } } : {}),
+    ...(motion ? { motion: { ...motion } } : {}),
     headline: hold(`one plain sentence about what the product does for a person, at most ${LIMITS.headline} characters`),
     figure: {
       regions: [
@@ -1089,7 +1094,7 @@ export function luminousScaffold(facts, { commit, date, accent, theme, style, pa
             concept: hold("one plain sentence describing the bespoke visual metaphor you are drawing for this product"),
             svg: hold(svgHint),
           },
-          microType: isOptIn
+          microType: engine !== "core"
             ? []
             : [
                 { text: hold("plain phrase for the glowing accent heart"), u: 0.64, v: 0.32, style: "core" },

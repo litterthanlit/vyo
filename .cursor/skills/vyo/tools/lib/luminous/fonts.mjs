@@ -14,7 +14,7 @@ export const LUMINOUS_FONTS = [
   ["Inter Display", 600, "inter-display-600.woff2", "font/woff2"],
 ];
 
-/** Additional editorial serif face bundled for opt-in treatments (raster, collage) and shared batch shells. */
+/** Additional editorial serif face bundled for every engine that sets its caption in the serif, and for batch shells that hold one. */
 export const LUMINOUS_SERIF_FONTS = [
   ["Newsreader", 400, "newsreader-400.ttf", "font/ttf"],
 ];
@@ -31,9 +31,8 @@ function fontFaceRule([family, weight, file, type]) {
   return rule;
 }
 
-/** Return `@font-face` CSS for a luminous style. Core styles keep exact 3 core faces; opt-in styles include Newsreader. */
-export function luminousFontFaces(style, { includeAll = false } = {}) {
-  const needsSerif = includeAll || style === "raster" || style === "collage";
-  const list = needsSerif ? [...LUMINOUS_FONTS, ...LUMINOUS_SERIF_FONTS] : LUMINOUS_FONTS;
+/** Return `@font-face` CSS for a luminous engine. The core keeps exact 3 core faces; the others include Newsreader. */
+export function luminousFontFaces(engine) {
+  const list = engine === "core" ? LUMINOUS_FONTS : [...LUMINOUS_FONTS, ...LUMINOUS_SERIF_FONTS];
   return list.map(fontFaceRule).join("\n");
 }

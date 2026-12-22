@@ -5,13 +5,20 @@ import { fileURLToPath } from "node:url";
 import { buildLuminousStrata } from "../luminous-strata.mjs";
 import { partsFromFacts } from "../parts.mjs";
 import { SHEET } from "../geometry.mjs";
-import { LUMINOUS_OPT_IN_STYLES } from "../frame.mjs";
+import { luminousEngine } from "../frame.mjs";
 import { paletteError, resolveLuminousStyle, luminousGroundFor } from "./palettes.mjs";
 import { luminousFontFaces } from "./fonts.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const LIB = path.join(HERE, "..");
-const TREATMENTS_DIR = path.join(HERE, "treatments");
+
+// The browser scripts of each engine beside the core page, in the order they load. Later ones use what earlier ones set.
+const ENGINE_SCRIPTS = {
+  core: [],
+  raster: ["serif.js", "treatments/raster.js"],
+  collage: ["serif.js", "treatments/collage.js"],
+  contour: ["serif.js", "stage.js", "contour-motion.js", "treatments/contour.js"],
+};
 
 const specCache = new WeakMap();
 const scriptCache = new Map();
@@ -31,11 +38,16 @@ export function coreLuminousScript() {
   return readCachedScript(path.join(LIB, "luminous-page.js"));
 }
 
-/** Return the cached browser script for an opt-in treatment (`raster` or `collage`), or `""` for core styles. */
-export function treatmentScriptFor(style) {
-  if (!LUMINOUS_OPT_IN_STYLES.includes(style)) return "";
-  return readCachedScript(path.join(TREATMENTS_DIR, `${style}.js`));
+function scriptsOf(payload) {
+  const engine = luminousEngine(payload);
+  // Collage is the one engine that also prints without motion.
+  const motion = engine === "collage" && payload.motion ? ["stage.js", "collage-motion.js"] : [];
+  return [...ENGINE_SCRIPTS[engine], ...motion];
 }
+
+/** The script tags `payloads` need beside the core page, each script once. */
+const scriptTags = (payloads) =>
+  [...new Set(payloads.flatMap(scriptsOf))].map((file) => `<script>${readCachedScript(path.join(HERE, file))}</script>`).join("");
 
 /**
  * Compute the luminous frame model once per spec object: region, real codebase strata,
@@ -76,9 +88,10 @@ export function luminousOf(spec, facts) {
 /** Build the browser payload for a luminous spec + facts pair (with evidence paths stripped). */
 export function buildLuminousPayload(spec, facts) {
   const { style, palette, theme, product, headline, legend, strata, subject, microType, seed } = luminousOf(spec, facts);
-  const problem = paletteError(style, spec.palette ?? palette);
+  const problem = paletteError(spec);
   if (problem) throw new Error(`palette: ${problem}`);
-  if (LUMINOUS_OPT_IN_STYLES.includes(style) && microType.length) {
+  const engine = luminousEngine(spec);
+  if (engine !== "core" && microType.length) {
     throw new Error(`${style} does not print labels. Omit microType or use [].`);
   }
   const ground = luminousGroundFor(spec);
@@ -98,26 +111,28 @@ export function buildLuminousPayload(spec, facts) {
     legend,
     subject,
     seed,
-    strata: { ...strata, slices: strata.slices.map(printRow), topRows: strata.topRows.map(printRow) },
+    // Animated Contour draws from the SVG alone. In a large repo the strata would be most of its file.
+    strata: engine === "contour" ? undefined : { ...strata, slices: strata.slices.map(printRow), topRows: strata.topRows.map(printRow) },
     microType: microType.map(({ source, ...label }) => label),
   };
 }
 
-function treatmentScripts(styles, animated) {
-  const scripts = [...new Set(styles)].map(treatmentScriptFor).filter(Boolean);
-  if (!scripts.length) return "";
-  if (animated) scripts.push(readCachedScript(path.join(HERE, "collage-motion.js")));
-  scripts.unshift(readCachedScript(path.join(HERE, "serif.js")));
-  return scripts.map((code) => `<script>${code}</script>`).join("");
-}
+// Where an animated Contour's lines go. Spec text cannot forge the tag: the page escapes every "<" it writes.
+const drawingTag = (drawing) => `<script id="drawing" type="application/json">${drawing ? json(drawing) : ""}</script>`;
+
+/** Put the lines a page worked out into its HTML, so that opening it draws them at once. Other pages are returned unchanged. */
+export const embedDrawing = (html, drawing) => (drawing ? html.replace(drawingTag(), () => drawingTag(drawing)) : html);
 
 /** Build one self-contained HTML page for the luminous frame. */
 export function luminousPage(spec, facts, prelude) {
   const payload = buildLuminousPayload(spec, facts);
   const G = payload.ground;
-  const treatmentTag = treatmentScripts([payload.style], payload.motion);
+  const engine = luminousEngine(spec);
+  // Animated Contour draws its own page, so it carries its lines in place of the core script.
+  const contour = engine === "contour";
+  const core = contour ? "" : `<script>${coreLuminousScript()}</script>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(payload.product.name)} luminous poster</title><style>
-${luminousFontFaces(payload.style)}
+${luminousFontFaces(engine)}
 * { box-sizing: border-box; margin: 0; padding: 0 }
 :root { --paper:${G.paper}; --ink:${G.ink}; --hot:${G.hot} }
 html, body { background: var(--paper) }
@@ -126,17 +141,16 @@ html, body { background: var(--paper) }
 ${payload.motion ? `@media screen { body { display:grid;place-items:center;min-height:100vh } .sheet, #luminous { width:min(100vw,70.5882353vh);height:auto;aspect-ratio:840/1190 } #luminous { cursor:pointer } }` : ""}
 </style><script>${prelude}</script></head><body><div class="sheet">
 <canvas id="luminous" width="${SHEET.width}" height="${SHEET.height}"></canvas>
-</div><script>window.__VYO_LUMINOUS__ = ${json(payload)};</script>${treatmentTag}<script>${coreLuminousScript()}</script></body></html>`;
+</div><script>window.__VYO_LUMINOUS__ = ${json(payload)};</script>${contour ? drawingTag() : ""}${scriptTags([payload])}${core}</body></html>`;
 }
 
 /**
- * Build a reusable blank luminous batch shell HTML with all fonts, core engine, and opt-in treatments
- * preloaded once so `renderLuminousBatch` can render N styles on one warm page sharing subject preprocessing.
+ * Build a reusable blank luminous batch shell HTML with the core page and every font and engine script `payloads` need,
+ * so `renderLuminousBatch` can render N styles on one warm page sharing subject preprocessing.
  */
-export function luminousBatchShell(prelude, { includeSerif = false, treatments = [], animated = false } = {}) {
-  const treatmentTags = treatmentScripts(treatments, animated);
+export function luminousBatchShell(prelude, payloads) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Vyo luminous batch</title><style>
-${luminousFontFaces(includeSerif ? "raster" : "obsidian", { includeAll: includeSerif })}
+${luminousFontFaces(payloads.map(luminousEngine).find((engine) => engine !== "core") ?? "core")}
 * { box-sizing: border-box; margin: 0; padding: 0 }
 :root { --paper:#090A0D; --ink:#FFFFFF; --hot:#E52D38 }
 html, body { background: var(--paper) }
@@ -144,7 +158,7 @@ html, body { background: var(--paper) }
 #luminous { position: absolute; left: 0; top: 0; width: ${SHEET.width}px; height: ${SHEET.height}px; display: block }
 </style><script>${prelude}</script></head><body><div class="sheet">
 <canvas id="luminous" width="${SHEET.width}" height="${SHEET.height}"></canvas>
-</div><script>window.__VYO_LUMINOUS_DEFER__ = true;</script>${treatmentTags}<script>${coreLuminousScript()}</script></body></html>`;
+</div><script>window.__VYO_LUMINOUS_DEFER__ = true;</script>${scriptTags(payloads)}<script>${coreLuminousScript()}</script></body></html>`;
 }
 
 /** Print a crisp CLI sketch report for a luminous poster. */
@@ -166,7 +180,7 @@ export function luminousSketchText(spec, facts) {
   const lines = [
     `luminous: ${style} style (${palette} palette, ${theme} theme); ${strata.totalFiles} files, ${strata.totalLoc.toLocaleString("en-US")} lines, ${strata.totalImports} imports, ${strata.slices.length} strata slices (${strata.accentFiles} accent files, ${strata.faultRows.length} fault rows)`,
     `concept: ${typeof subject?.concept === "string" ? subject.concept : "(missing)"}`,
-    spec.motion ? `motion: ${spec.motion.effect} over ${spec.motion.seconds}s, click to pause. The upper 900px hold the drawing.` :
+    spec.motion ? `motion: ${spec.motion.effect ?? spec.motion.kind} over ${spec.motion.seconds}s, click to pause. The upper 900px hold the drawing.` :
     `subject: ${svgReady ? `soft-lit SVG (${svgStr.length} bytes)` : "placeholder / not yet authored"}; refractMask: ${subject?.refractMaskSvg ? "custom SVG" : "auto-derived"}, strength: ${subject?.refractStrength ?? 1}`,
     `sanctuary: x=${sBox.x} y=${sBox.y} w=${sBox.w} h=${sBox.h} (${subject?.sanctuary ? "custom" : `default ${theme}`})`,
     `microType: ${microType.length} phrases (${core} core, ${part} part, ${whisper} whisper)`,

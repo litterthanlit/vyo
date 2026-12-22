@@ -6,6 +6,8 @@
 
 Run `vyo init` again after upgrading to refresh the agent instructions and install four worked examples. Bare `vyo compose <facts.json>` starts an eight-second loop. Choose `flight`, `dissolve`, `join` or `trace` in the spec. Existing Collage specs without motion keep their original print layout. Raster and all five optical styles remain available with `--frame luminous --style <style>`.
 
+**Contour moves too.** `vyo compose <facts.json> --frame luminous --style contour` starts a loop of thin lines that draw the object face by face, with its red part last. To turn a Collage into a Contour, set `style` to `contour`, `palette` to `prism` and `motion` to `{"kind":"contour","seconds":8}`. Add `--palette crimson` or another core palette to compose for the still Contour.
+
 <table align="center">
   <tr>
     <td align="center" valign="top">
@@ -23,6 +25,24 @@ Run `vyo init` again after upgrading to refresh the agent instructions and insta
     <td align="center" valign="top">
       <img src="site/assets/img/vyo-riso-960.webp" width="210" alt="vyo riso poster: a translucent 3D glass prism splitting source files into a Klein-cobalt and charcoal 3-plate risograph overprint on warm washi paper."><br>
       <sub><strong>vyo</strong> &middot; <code>riso &middot; cobalt</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top">
+      <img src="site/assets/img/hypher-contour-loop.webp" width="210" alt="A paper plane drawn in thin blue contour lines with a red fold. The lines sink away, then the wings draw back one after another and the red fold comes last."><br>
+      <sub><strong>Hypher</strong> &middot; <code>contour &middot; prism</code></sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="site/assets/img/redis-contour-480.webp" width="210" alt="A key drawn in nested blue contour lines on black, with a red collar between its ring and its teeth."><br>
+      <sub><strong>Redis</strong> &middot; <code>contour &middot; prism</code></sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="site/assets/img/git-contour-480.webp" width="210" alt="Two interlocked chain links drawn in blue contour lines on black, red where they cross."><br>
+      <sub><strong>Git</strong> &middot; <code>contour &middot; prism</code></sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="site/assets/img/express-contour-480.webp" width="210" alt="A road that forks into two arrows, drawn in blue contour lines on black, with a red route running up the left branch."><br>
+      <sub><strong>Express</strong> &middot; <code>contour &middot; prism</code></sub>
     </td>
   </tr>
 </table>
