@@ -4,7 +4,7 @@
 
 **Your agent reads the repo, then draws it as a poster.**
 
-**Animated Collage leads Vyo 0.4.0.** Your agent traces one action in the source and draws an object that explains it. Vyo turns the drawing into moving cutouts with a fixed caption. Open the standalone HTML to play or pause it. PNG and PDF capture the complete object. Add `--gif` to `vyo render` for MP4 and GIF with ffmpeg.
+**Animated Collage leads Vyo 0.5.0, and animated Contour is new.** Your agent traces one action in the source and draws an object that explains it. Vyo turns the drawing into moving cutouts with a fixed caption. Open the standalone HTML to play or pause it. PNG and PDF capture the complete object. Add `--gif` to `vyo render` for MP4 and GIF with ffmpeg.
 
 Run `vyo init` again after upgrading to refresh the agent instructions and install four worked examples. Bare `vyo compose <facts.json>` starts an eight-second loop. Choose `flight`, `dissolve`, `join` or `trace` in the spec. Existing Collage specs without motion keep their original print layout. Raster and all five optical styles remain available with `--frame luminous --style <style>`.
 
