@@ -154,7 +154,7 @@ test("the approved Hypher and Git lines stay where they were", async () => {
 
 test("a drawing is traced in seconds and leaves a dark moat round the red", async () => {
   const drawing = await trace(poster("git")), cool = outlines(drawing, 0);
-  assert.ok(Math.min(...points(outlines(drawing, 1)).map(p => gap(p, cool))) > 2);
+  assert.ok(Math.min(...points(outlines(drawing, 1)).map(p => gap(p, cool))) > 5);
   // It takes about 3 seconds alone and took 20 before; the rest is room for a busy machine.
   for (const name of ["hypher", "git"]) assert.ok(await seconds(poster(name)) < 12, `${name} took ${await seconds(poster(name))} seconds`);
 });
@@ -232,11 +232,11 @@ test("a drawing that cannot work says in one sentence what to change", async () 
     empty: [svg(""), visible], black: [svg('<rect x="100" y="50" width="600" height="200" fill="#0a0a0c"/>'), visible],
     faint: [svg('<rect x="100" y="50" width="600" height="200" fill="#fff" opacity=".3"/>'), visible], ground: [svg(`<rect width="800" height="300" fill="${BLUE}"/>`), visible],
     hairline: [svg(`<path d="M60 200Q400 -100 740 200" fill="none" stroke="${BLUE}" stroke-width="1.5"/>`), broad],
-    torn: ['<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0', /^Contour cannot read the drawing\. Write it as one complete, well-formed <svg>\.$/],
-    crowded: [svg('<circle r="2"/>'.repeat(6001)), crowded],
+    torn: [svg(`<rect x="100" y="50" width="600" height="200" fill="${BLUE}"/><path d="M0 0`).slice(0, -8), /^Contour cannot read the drawing\. Write it as one complete, well-formed <svg>\.$/],
+    crowded: [svg("<g/>".repeat(6001) + `<rect x="100" y="50" width="600" height="200" fill="${BLUE}"/>`), crowded],
     dense: [svg(`<rect x="100" y="50" width="600" height="200" fill="${BLUE}"/>`.repeat(400)), crowded],
     padded: [svg("<g/>".repeat(5000) + `<rect x="100" y="50" width="600" height="200" fill="${BLUE}"/>`.repeat(40)), crowded],
-    crumbled: [svg(`<path fill="${BLUE}" d="${Array.from({ length: 1000 }, (_, i) => `M${20 + i % 40 * 20} ${20 + Math.floor(i / 40) * 20}h17v17h-17z`).join("")}"/>`, 'viewBox="0 0 840 1190"'), crowded],
+    crumbled: [svg(`<path fill="${BLUE}" d="${Array.from({ length: 600 }, (_, i) => `M${20 + i % 40 * 20} ${20 + Math.floor(i / 40) * 20}h17v17h-17z`).join("")}"/>`, 'viewBox="0 0 840 1190"'), crowded],
     speck: [svg(`<circle cx="400" cy="150" r="1e-9" fill="${BLUE}"/>`), visible],
   };
   for (const [name, [text, message]] of Object.entries(cases)) {
