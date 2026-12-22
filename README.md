@@ -96,7 +96,7 @@ The [Optics spec](docs/express/express-optics.json) includes the drawing and sou
 - **`riso`** — 3-plate tactile risograph on warm archival washi paper (`#F6F3EB`) with codebase-driven plate misregistration, optical `multiply` overprint, and cotton-fiber ink grain.
 - **`contour`** — 24-level Marching Squares topographic elevation iso-lines with glowing accent contours, codebase fault-line ticks, and cartographic label breaks.
 
-All five styles pair with **5 curated palettes (`--palette`)**: `crimson`, `pine`, and `abyss` on dark grounds; `vermilion` and `cobalt` on light grounds. Author one SVG once — the engine auto-detects polarity and translates it across all five mediums without redrawing.
+There are **5 curated palettes (`--palette`)**: `crimson`, `pine`, and `abyss` on dark grounds; `vermilion` and `cobalt` on light grounds. `obsidian` and `optics` take the dark three, `alabaster` and `riso` print the light two, and the still `contour` takes all five. Author one SVG once — the engine auto-detects polarity and translates it across all five mediums without redrawing.
 
 **Legacy frames remain supported:** Data-as-Art Vector Plates (`--frame plate`: `topo`, `blueprint`), Sculptural 3D Covers (`--frame cover`: `studio`, `halftone`, `wireframe`, `type`, plus `xerox`/`spin` looks and `vyo render --gif`), Editorial Shape & Field Posters (`--frame loose`, `--frame signal`, `--frame swiss`), and multi-poster contact sheets (`vyo series`).
 

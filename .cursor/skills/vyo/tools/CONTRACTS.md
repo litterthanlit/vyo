@@ -483,6 +483,7 @@ The page: a 2× vector canvas under `buildLayoutChrome`, setting `window.plate {
 Two styles move: `collage` and `contour`. `motion.kind` equals `style` and `seconds` is a whole number from 4 to 12. A moving poster has a fixed caption, so it refuses `sanctuary`, `refractMaskSvg` and `refractStrength`. It prints no labels.
 
 - `luminousEngine(spec)` in `lib/frame.mjs` says what draws a spec: `core`, `raster`, `collage` or `contour`. The page scripts, palettes, fonts and checks follow it. Contour without `motion` is `core`. With `motion` it is `contour`, in `prism` on black only.
+- Stills: `obsidian` and `optics` take `crimson`, `pine` and `abyss`. `palettesFor` in `lib/luminous/palettes.mjs` holds the list. A spec with `palette` `vermilion` or `cobalt`, no `style` and no `theme` `obsidian` resolves to `alabaster`.
 - `lib/luminous/stage.js` holds what both share: the caption, the 900px art area, playback and the description for screen readers. It sets `window.motionFrame(phase)`, which draws one phase of the loop, 0 to 1. Phase 0 is the complete still.
 - `lib/luminous/contour-motion.js` sets `window.__vyoContour`. `lines(svg)` turns a drawing into plain JSON and `painter(ctx, drawing, seconds)` returns `paint(phase)`. The lines come from the drawing alone, so the page carries no scan rows.
 - `render` writes that JSON into the HTML as `<script id="drawing" type="application/json">`. A page without it works the lines out when it opens.

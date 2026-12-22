@@ -11,7 +11,7 @@ Run `vyo init` again after upgrading to refresh the agent instructions and insta
 **Contour moves too.** `vyo compose <facts.json> --frame luminous --style contour` starts a loop of thin lines that draw the object face by face, with its red part last. To turn a Collage into a Contour, set `style` to `contour`, `palette` to `prism` and `motion` to `{"kind":"contour","seconds":8}`. Add `--palette crimson` or another core palette to compose for the still Contour.
 
 - **Print styles (`--style`):** `obsidian` (7px dark luminous mosaic), `alabaster` (7px daylight museum screenprint), `optics` (continuous darkroom refraction with RGB fringe and 35mm grain), `riso` (3-plate multiply risograph on warm washi paper), and `contour` (24-level Marching Squares topographic iso-lines).
-- **Curated palettes (`--palette`):** `crimson`, `pine`, `abyss` (dark grounds) and `vermilion`, `cobalt` (light grounds).
+- **Curated palettes (`--palette`):** `crimson`, `pine`, `abyss` (dark grounds) and `vermilion`, `cobalt` (light grounds). `obsidian` and `optics` take the dark three, `alabaster` and `riso` print the light two, and the still `contour` takes all five.
 - **One drawing, five mediums:** Author one soft-lit SVG once; vyo auto-detects polarity and renders natively across all five styles.
 - **Automated checks:** `luminous-tonal`, `luminous-accent`, `luminous-sanctuary`, `luminous-copy` and `luminous-jargon` inspect every rendered sheet so flat clip-art, blown-out highlights, code jargon, file paths, placeholders, artwork colliding with typography, or copy running off the sheet fail with exact fix instructions.
 
