@@ -59,7 +59,7 @@
   function readDrawing(svgText) {
     const source = new DOMParser().parseFromString(svgText, "image/svg+xml");
     const root = source.documentElement;
-    if (root.namespaceURI !== SVG || root.localName !== "svg" || source.querySelector("parsererror")) {
+    if (root.namespaceURI !== SVG || root.localName !== "svg") {
       throw new Error("Contour cannot read the drawing. Write it as one complete, well-formed <svg>.");
     }
     let nodes = 0;
@@ -802,7 +802,6 @@
     const loose = s => s.free ? [s.box[0] - 200, s.box[1] - 200, s.box[2] + 200, s.box[3] + 200] : s.box;
     for (const s of shapes) s.box = loose(s);
     const drawn = shapes.filter(s => !s.ground);
-    if (!drawn.length) throw new Error(EMPTY);
     const low = n => Math.min(...drawn.map(s => s.box[n])), high = n => Math.max(...drawn.map(s => s.box[n]));
     const extent = Math.max(high(2) - low(0), high(3) - low(1));
     if (!(extent > 0.01)) throw new Error(EMPTY);
