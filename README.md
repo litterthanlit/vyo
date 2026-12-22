@@ -27,6 +27,24 @@ Run `vyo init` again after upgrading to refresh the agent instructions and insta
       <sub><strong>vyo</strong> &middot; <code>riso &middot; cobalt</code></sub>
     </td>
   </tr>
+  <tr>
+    <td align="center" valign="top">
+      <img src="site/assets/img/hypher-contour-loop.webp" width="210" alt="A paper plane drawn in thin blue contour lines with a red fold. The lines sink away, then the wings draw back one after another and the red fold comes last."><br>
+      <sub><strong>Hypher</strong> &middot; <code>contour &middot; prism</code></sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="site/assets/img/redis-contour-480.webp" width="210" alt="A key drawn in nested blue contour lines on black, with a red collar between its ring and its teeth."><br>
+      <sub><strong>Redis</strong> &middot; <code>contour &middot; prism</code></sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="site/assets/img/git-contour-480.webp" width="210" alt="Two interlocked chain links drawn in blue contour lines on black, red where they cross."><br>
+      <sub><strong>Git</strong> &middot; <code>contour &middot; prism</code></sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="site/assets/img/express-contour-480.webp" width="210" alt="A road that forks into two arrows, drawn in blue contour lines on black, with a red route running up the left branch."><br>
+      <sub><strong>Express</strong> &middot; <code>contour &middot; prism</code></sub>
+    </td>
+  </tr>
 </table>
 
 [Reproduce the Hypher, Redis, Git and Express animations from their scans and drawings.](docs/collage/)
