@@ -28,6 +28,7 @@
         litShare: drawing.litShare,
         accentShare: drawing.accentShare,
         faces: drawing.faces.length,
+        redFaces: drawing.faces.filter((face) => face.hot).length,
         lines: drawing.lines.length,
         sanctuaryCollisions: 0,
         microPlaced: 0,

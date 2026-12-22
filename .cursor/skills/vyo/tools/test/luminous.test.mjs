@@ -792,7 +792,7 @@ test("one answer says what draws a style, and the framed styles' rules follow it
   assert.deepEqual([strata(still), strata(movingContour())], [true, false], "the animated Contour leaves out the scan rows it does not draw");
 
   // A red part of 1% is a finding for a framed print only, and so is a drawing of flat faces.
-  const finds = (id, spec) => CHECKS.find((c) => c.id === id).run({ spec, page: { luminous: { accentShare: 0.01 } } }).length;
+  const finds = (id, spec) => CHECKS.find((c) => c.id === id).run({ spec, page: { luminous: { accentShare: 0.01, faces: 3, redFaces: 1 } } }).length;
   const flat = filledLuminousSpec({ style: "contour", svg: FACES_SVG });
   for (const id of ["luminous-accent", "luminous-subject"]) assert.deepEqual([finds(id, flat), finds(id, movingContour())], [1, 0], id);
 });
@@ -904,6 +904,22 @@ test("animated Contour delivers its lines, opens without working them out, and s
     });
     assert.equal(bar, 28 * 4, "the legend's red bar is whole");
   });
+});
+
+test("animated Contour warns when nothing is red and when everything is", { timeout: 120_000 }, async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vyo-contour-red-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const found = async (name, svg) => {
+    const spec = movingContour({ svg });
+    const page = await renderPage({ html: buildPage(spec, recipe), base: path.join(dir, name), png: false, pdf: false });
+    return runChecks("page", { spec, facts: recipe, presets: {}, page });
+  };
+  const warns = (message) => [{ id: "luminous-accent", level: "warn", message }];
+  assert.deepEqual(await found("one-red-part", FACES_SVG), []);
+  assert.deepEqual(await found("no-red", FACES_SVG.replace("#ff1010", "#3aa0ff")),
+    warns("no part of the drawing is red, so the loop has nothing to end on; paint the part where the action happens red in subject.svg"));
+  assert.deepEqual(await found("all-red", FACES_SVG.replace("#6fefff", "#ff1010").replace("#2c6cf0", "#ff1010")),
+    warns("every part of the drawing is red, so none stands out; keep one part red and paint the rest of the object blue in subject.svg"));
 });
 
 test("animated Contour works end to end from the command line, alone and beside other styles", { timeout: 600_000 }, (t) => {

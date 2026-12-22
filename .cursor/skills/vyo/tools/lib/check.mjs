@@ -614,10 +614,15 @@ export const CHECKS = [
     },
   },
   {
-    id: "luminous-accent", level: "warn", stage: "page", frames: ["luminous"], about: "the focal crimson/vermilion accent covers 3% to 45% of lit mosaic cells",
+    id: "luminous-accent", level: "warn", stage: "page", frames: ["luminous"], about: "the focal crimson/vermilion accent covers 3% to 45% of lit mosaic cells; in an animated Contour some faces are red and some are not",
     run: ({ spec, page }) => {
       const m = page.luminous;
-      if (!m || luminousEngine(spec) !== "core") return [];
+      const engine = luminousEngine(spec);
+      if (m && engine === "contour") {
+        if (m.redFaces === 0) return ["no part of the drawing is red, so the loop has nothing to end on; paint the part where the action happens red in subject.svg"];
+        if (m.redFaces === m.faces) return ["every part of the drawing is red, so none stands out; keep one part red and paint the rest of the object blue in subject.svg"];
+      }
+      if (!m || engine !== "core") return [];
       if (m.accentShare < 0.03) return [`accent covers only ${pct(m.accentShare)} of lit cells (under 3%); add a brighter crimson/vermilion focal heart in subject.svg so the accent reads at thumbnail size`];
       if (m.accentShare > 0.45) return [`accent covers ${pct(m.accentShare)} of lit cells (over 45%); restrain crimson/vermilion to one focal heart so cool strata remain dominant`];
       return [];
