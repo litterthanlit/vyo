@@ -930,10 +930,12 @@
   }
 
   // ---------------------------------------------------------------- the painter
+  // Lines lie closest at the edge and open toward the crest, so their weight grows with the room
+  // they have: shrunk to a thumbnail the poster stays bright, at full size the gaps stay open.
   const LOOK = {
-    fine: 0.82, heavy: 1.85, edge: 1.4, hotWeight: 1.1, shade: 0.3, haze: "#4f6f9a", haloAlpha: 0.8,
-    blue: [[0, "#2d69cc"], [0.35, "#4a90e6"], [0.7, "#8fcbff"], [1, "#f3faff"]],
-    red: [[0, "#d41f30"], [0.5, "#ff3b32"], [1, "#ff7a5c"]],
+    fine: 0.92, heavy: 1.6, edge: 1.45, hotWeight: 1.1, open: 1.04, swell: 0.7, most: 2, shade: 0.12, haze: "#5a7fb0", haloAlpha: 0.8,
+    blue: [[0, "#3888ff"], [0.35, "#58a8ff"], [0.7, "#92d5ff"], [1, "#dff4ff"]],
+    red: [[0, "#ff2436"], [0.5, "#ff4133"], [1, "#ff8357"]],
   };
   const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 0.5 - Math.cos(Math.PI * x) / 2;
   const mix = (stops, t) => {
@@ -954,11 +956,12 @@
       path.moveTo(l.pts[0][0], l.pts[0][1]);
       for (let k = 1; k < l.pts.length; k++) path.lineTo(l.pts[k][0], l.pts[k][1]);
       if (l.face < 0) return { ...l, path, width: LOOK.fine, color: LOOK.haze, alpha: LOOK.haloAlpha * Math.pow(1 - l.i / l.n, 1.3) };
-      const heavy = l.i % 4 === 0, up = l.n > 1 ? l.i / (l.n - 1) : 1;
+      const heavy = l.i % 4 === 0, up = l.n > 1 ? l.i / (l.n - 1) : 1, high = l.n > 1 ? up : 0; // a line alone is an edge
+      const swell = Math.min(LOOK.most, Math.pow(LOOK.open, l.i) * (1 + LOOK.swell * clamp((high - 0.55) / 0.45, 0, 1)));
       return {
         ...l, path, up, alpha: 1,
-        width: (l.hot ? LOOK.hotWeight : 1) * (heavy ? (l.i || l.hot ? LOOK.heavy : LOOK.edge) : LOOK.fine),
-        color: mix(l.hot ? LOOK.red : LOOK.blue, l.hot ? up : up * (1 - LOOK.shade * (1 - l.tone))),
+        width: swell * (l.hot ? LOOK.hotWeight : 1) * (heavy ? (l.i || l.hot ? LOOK.heavy : LOOK.edge) : LOOK.fine),
+        color: mix(l.hot ? LOOK.red : LOOK.blue, l.hot ? high : high * (1 - LOOK.shade * (1 - l.tone))),
       };
     });
 
