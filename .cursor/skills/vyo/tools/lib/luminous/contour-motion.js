@@ -42,7 +42,10 @@
     dx dy scale xChannelSelector yChannelSelector baseFrequency numOctaves seed stitchTiles radius order kernelMatrix
     divisor bias targetX targetY edgeMode preserveAlpha surfaceScale diffuseConstant specularConstant specularExponent
     azimuth elevation z pointsAtX pointsAtY pointsAtZ limitingConeAngle`);
-  const MAX_NODES = 6000;
+  // Every shape is pictured with the whole drawing hidden round it, so what counts is shapes times nodes:
+  // this many keep the page near a gigabyte. PATIENCE is in milliseconds, ten times what a drawing takes.
+  const MAX_NODES = 6000, MAX_PICTURED = 120000, PATIENCE = 30000;
+  const CROWDED = "Contour cannot hold this much detail. Draw one object with fewer, simpler shapes.";
 
   const local = value => !/\\|\b(url|src|image|image-set|cross-fade)\s*\(/i.test(value.replace(/url\(\s*(["']?)#[^"'()\\]*\1\s*\)/gi, ""));
   const safeStyle = style => [...style].filter(p => PROPERTIES.has(p) && local(style.getPropertyValue(p)))
@@ -64,7 +67,7 @@
     function copy(from, within) {
       const name = from.localName;
       if (from.namespaceURI !== SVG || !ELEMENTS.has(name)) return null;
-      if (++nodes > MAX_NODES) throw new Error("Contour cannot hold this much detail. Draw one object with fewer shapes.");
+      if (++nodes > MAX_NODES) throw new Error(CROWDED);
       const to = document.createElementNS(SVG, name === "use" ? "g" : name);
       for (const { localName, namespaceURI, value } of from.attributes) {
         if (localName === "style") to.setAttribute("style", safeStyle(from.style));
@@ -150,7 +153,9 @@
     for (const { el } of shapes) { el.hush = el.style.visibility; el.style.setProperty("visibility", "hidden", "important"); }
 
     // A picture of one shape in its real paint, with every group effect around it, on nothing.
+    const start = performance.now();
     async function picture({ el }, box, pw, ph, warp) {
+      if (performance.now() - start > PATIENCE) throw new Error(CROWDED);
       if (el.hush) el.style.setProperty("visibility", el.hush); else el.style.removeProperty("visibility");
       if (warp) lens.setAttribute("transform", `matrix(${warp.join(" ")})`);
       look(box, pw, ph);
@@ -162,7 +167,7 @@
       await img.decode();
       return img;
     }
-    return { shapes, sheet, place, picture, remove: () => host.remove() };
+    return { shapes, nodes: svg.querySelectorAll("*").length, sheet, place, picture, remove: () => host.remove() };
   }
 
   // ---------------------------------------------------------------- what the eye sees
@@ -172,13 +177,13 @@
     return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
   }
 
-  // The three inner loops of `see`, one row at a time.
-  function own(data, i, end, owner, o, id) {
+  // The inner loops of `see`, one row at a time.
+  function own(data, i, end, owner, o, id, hole) {
     let first = -1, last = -1;
     for (; i < end; i++, o++) {
       const p = data[i];
       if (p < 0x7f000000) continue;
-      owner[o] = p & 0xf0f0f0 ? id : -1;
+      owner[o] = p & 0xf0f0f0 ? id : hole;
       if (first < 0) first = i;
       last = i;
     }
@@ -193,73 +198,88 @@
       color[c + 2] += (((p >>> 16) & 255) - color[c + 2]) * a;
     }
   }
-  function tally(owner, o, w, fine, casts, y, color) {
-    let last = -1, s, row = 0;
-    for (let i = 0; i < w * fine; i++, o++) {
-      const k = owner[o];
+  function add(s, cell, samples) {
+    if (s.size === s.cells.length) {
+      const cells = new Int32Array(2 * s.size), fill = new Uint8Array(2 * s.size);
+      cells.set(s.cells); fill.set(s.fill);
+      s.cells = cells; s.fill = fill;
+    }
+    s.cells[s.size] = cell;
+    s.fill[s.size++] = samples;
+  }
+  function tally(owner, w, y, fine, shapes, color) {
+    const row = y * w * fine * fine, wide = w * fine, mid = fine >> 1;
+    for (let x = 0; x < w; x++) {
+      const o = row + x * fine, first = owner[o], cell = y * w + x;
+      let same = 1;
+      for (let j = 0, q = o; j < fine; j++, q += wide) for (let i = 0; i < fine; i++) if (owner[q + i] !== first) same = 0;
+      if (same) {
+        if (first >= 0) add(shapes[first], cell, fine * fine);
+        else if (first < -1) shapes[-2 - first].seen = true;
+      } else {
+        for (let j = 0; j < fine; j++) for (let i = 0; i < fine; i++) {
+          const k = owner[o + j * wide + i], s = shapes[k < -1 ? -2 - k : k];
+          if (k < -1) s.seen = true;
+          else if (k >= 0) { if (s.size && s.cells[s.size - 1] === cell) s.fill[s.size - 1]++; else add(s, cell, 1); }
+        }
+      }
+      const k = owner[o + mid * wide + mid];
       if (k < 0) continue;
-      if (k !== last) { last = k; s = casts[k].s; row = (y - s.at.y0) * s.at.w - s.at.x0; }
-      const x = (i / fine) | 0;
-      s.count[row + x]++;
-      if (!color || i % fine !== fine >> 1) continue;
-      const c = 3 * (y * w + x);
-      s.sum[0] += color[c]; s.sum[1] += color[c + 1]; s.sum[2] += color[c + 2]; s.sum[3]++;
+      const { sum } = shapes[k], c = 3 * cell;
+      sum[0] += color[c]; sum[1] += color[c + 1]; sum[2] += color[c + 2]; sum[3]++;
     }
   }
 
   // Paint the shapes in order on a grid of `w` x `h` cells whose first cell starts at [left, top].
   // Each cell is sampled `fine` x `fine` times, so a shared edge lands in the same place from both
   // sides. A sample belongs to the topmost shape that is at least half opaque there; near-black
-  // paint, and paint that covers the whole sheet, belongs to nothing. Leaves in every shape `at`,
-  // the block of cells it lies in, `count`, its samples in each, and `rgb`, its colour as seen.
+  // paint, and paint that covers the whole sheet, belongs to nothing. Leaves in every shape `cells`
+  // and `fill`, the cells it shows in and its samples in each, and `rgb`, its colour as seen. Only
+  // one shape is pictured at a time: what this holds grows with the sheet, not with the shapes.
   async function see(drawing, shapes, { left, top, w, h, cell }, fine, warp) {
-    const BAND = 96, color = new Uint8ClampedArray(w * h * 3), casts = [], rough = !shapes.some(s => s.spans);
-    for (const s of shapes) {
-      s.count = null;
-      const bent = warp && warp.shapes.has(s), box = bent ? moveBox(s.box, warp.matrix) : s.box;
-      const x0 = clamp(Math.floor((box[0] - left) / cell) - 1, 0, w), x1 = clamp(Math.ceil((box[2] - left) / cell) + 1, x0, w);
-      const y0 = clamp(Math.floor((box[1] - top) / cell) - 1, 0, h), y1 = clamp(Math.ceil((box[3] - top) / cell) + 1, y0, h);
-      if (x1 === x0 || y1 === y0) continue;
-      s.at = { x0, y0, w: x1 - x0, h: y1 - y0 };
-      s.count = new Uint8Array(s.at.w * s.at.h);
-      s.sum = [0, 0, 0, 0];
-      const img = await drawing.picture(s, [left + x0 * cell, top + y0 * cell, s.at.w * cell, s.at.h * cell], s.at.w * fine, s.at.h * fine, bent && warp.matrix);
-      casts.push({ s, img, spans: !bent && s.spans });
-      if (rough) s.spans = Array.from({ length: s.at.h }, () => [Infinity, -Infinity]);
-    }
-    const pen = new OffscreenCanvas(w * fine, BAND * fine).getContext("2d", { willReadFrequently: true });
-    const owner = new Int16Array(w * fine * BAND * fine), mid = fine >> 1;
-    for (let y = 0; y < h; y += BAND) {
-      const foot = Math.min(y + BAND, h);
-      owner.fill(-1);
-      for (let k = 0; k < casts.length; k++) {
-        const { s, img, spans } = casts[k], from = Math.max(y, s.at.y0), to = Math.min(foot, s.at.y0 + s.at.h);
-        let x0 = s.at.x0, x1 = x0 + s.at.w;
-        if (spans) { // the rough look already knows which columns of these rows the shape is in
-          const rows = spans.filter(r => r.y1 >= top + from * cell && r.y0 <= top + to * cell);
+    const BAND = 96, color = new Uint8ClampedArray(w * h * 3), rough = !shapes.some(s => s.spans), mid = fine >> 1;
+    const owner = new Int16Array(w * h * fine * fine).fill(-1), pen = new OffscreenCanvas(w * fine, BAND * fine).getContext("2d", { willReadFrequently: true });
+    for (let k = 0; k < shapes.length; k++) {
+      const s = shapes[k], bent = warp && warp.shapes.has(s), box = bent ? moveBox(s.box, warp.matrix) : s.box;
+      Object.assign(s, { size: 0, cells: new Int32Array(64), fill: new Uint8Array(64), sum: [0, 0, 0, 0], seen: false });
+      const left0 = clamp(Math.floor((box[0] - left) / cell) - 1, 0, w), right0 = clamp(Math.ceil((box[2] - left) / cell) + 1, left0, w);
+      const top0 = clamp(Math.floor((box[1] - top) / cell) - 1, 0, h), foot0 = clamp(Math.ceil((box[3] - top) / cell) + 1, top0, h);
+      if (right0 === left0 || foot0 === top0) continue;
+      const img = await drawing.picture(s, [left + left0 * cell, top + top0 * cell, (right0 - left0) * cell, (foot0 - top0) * cell], (right0 - left0) * fine, (foot0 - top0) * fine, bent && warp.matrix);
+      const known = !bent && s.spans, spans = rough && Array.from({ length: foot0 - top0 }, () => [Infinity, -Infinity]);
+      for (let from = top0, to; from < foot0; from = to) {
+        to = Math.min(from - from % BAND + BAND, foot0);
+        let x0 = left0, x1 = right0;
+        if (known) { // the rough look already knows which columns of these rows the shape is in
+          const rows = known.filter(r => r.y1 >= top + from * cell && r.y0 <= top + to * cell);
           x0 = Math.max(x0, Math.floor((Math.min(...rows.map(r => r.x0)) - left) / cell) - 1);
           x1 = Math.min(x1, Math.ceil((Math.max(...rows.map(r => r.x1)) - left) / cell) + 1);
         }
-        if (from >= to || x0 >= x1) continue;
-        const pw = (x1 - x0) * fine, ph = (to - from) * fine, id = s.ground ? -1 : k;
+        if (x0 >= x1) continue;
+        const pw = (x1 - x0) * fine, ph = (to - from) * fine, hole = -2 - k;
         pen.clearRect(0, 0, pw, ph);
-        pen.drawImage(img, (s.at.x0 - x0) * fine, (s.at.y0 - from) * fine);
+        pen.drawImage(img, (left0 - x0) * fine, (top0 - from) * fine);
         const data = new Uint32Array(pen.getImageData(0, 0, pw, ph).data.buffer);
         for (let j = 0; j < ph; j++) {
-          const [first, last] = own(data, j * pw, (j + 1) * pw, owner, ((from - y) * fine + j) * w * fine + x0 * fine, id);
+          const [first, last] = own(data, j * pw, (j + 1) * pw, owner, (from * fine + j) * w * fine + x0 * fine, s.ground ? hole : k, hole);
           if (!rough || first < 0) continue;
-          const row = s.spans[from + ((j / fine) | 0) - s.at.y0];
+          const row = spans[from + ((j / fine) | 0) - top0];
           row[0] = Math.min(row[0], x0 + (first - j * pw) / fine);
           row[1] = Math.max(row[1], x0 + (last + 1 - j * pw) / fine);
         }
         for (let cy = from; cy < to; cy++) tint(data, ((cy - from) * fine + mid) * pw + mid, fine, color, 3 * (cy * w + x0), 3 * (cy * w + x1));
+        data.buffer.transfer?.(0); // free the pixels now: left to the collector, a hundred shapes pile up a gigabyte
       }
-      for (let j = 0; j < (foot - y) * fine; j++) tally(owner, j * w * fine, w, fine, casts, y + ((j / fine) | 0), j % fine === mid && color);
-    }
-    for (const { s } of casts) s.rgb = s.sum.slice(0, 3).map(v => v / Math.max(1, s.sum[3]) / 255);
-    if (rough) for (const { s } of casts) {
-      s.spans = s.spans.map(([x0, x1], i) => ({ x0: left + (x0 - 1) * cell, x1: left + (x1 + 1) * cell, y0: top + (s.at.y0 + i - 1) * cell, y1: top + (s.at.y0 + i + 2) * cell })).filter(r => r.x1 > r.x0);
+      if (!rough) continue;
+      s.spans = spans.map(([x0, x1], i) => ({ x0: left + (x0 - 1) * cell, x1: left + (x1 + 1) * cell, y0: top + (top0 + i - 1) * cell, y1: top + (top0 + i + 2) * cell })).filter(r => r.x1 > r.x0);
       if (!s.spans.length) s.spans = null;
+    }
+    for (let y = 0; y < h; y++) tally(owner, w, y, fine, shapes, color);
+    for (const s of shapes) {
+      s.cells = s.cells.slice(0, s.size);
+      s.fill = s.fill.slice(0, s.size);
+      s.seen ||= s.size > 0;
+      s.rgb = s.sum.slice(0, 3).map(v => v / Math.max(1, s.sum[3]) / 255);
     }
     return color;
   }
@@ -545,6 +565,24 @@
     return face;
   }
 
+  // Faces wait their turn with their grids open while there is room, and packed to the cells they cover
+  // when there is not, so many large thin shapes cost no more than the sheet they share.
+  const OPEN_CELLS = 4e6;
+  function pack(face) {
+    let n = 0;
+    for (const v of face.cov) if (v) n++;
+    const cells = new Int32Array(n), fill = new Float32Array(n);
+    for (let i = 0, k = 0; i < face.cov.length; i++) if (face.cov[i]) { cells[k] = i; fill[k++] = face.cov[i]; }
+    Object.assign(face, { packed: { cells, fill }, cov: null, inside: null, near: null, dist: null });
+  }
+  function unpack(face) {
+    if (face.cov) return face;
+    face.cov = new Float32Array(face.w * face.h);
+    face.packed.cells.forEach((c, i) => { face.cov[c] = face.packed.fill[i]; });
+    face.packed = null;
+    return face;
+  }
+
   function pour(to, from) {
     for (let y = 0, i = 0; y < from.h; y++) for (let x = 0, o = (from.y + y - to.y) * to.w + from.x - to.x; x < from.w; x++, i++, o++) {
       if (from.cov[i]) to.cov[o] = Math.min(1, to.cov[o] + from.cov[i]);
@@ -572,9 +610,21 @@
   // their seam, and a cool strip too narrow for a hill joins the neighbour along its longest edge.
   function coolFaces(shapes, full, room, color, w, h) {
     const faces = [], labels = new Int16Array(w * h);
+    let open = 0;
+    const at = id => unpack(faces[id - 1]);
+    const rest = id => {
+      const face = faces[id - 1];
+      if (face && (open += face.w * face.h) > OPEN_CELLS) pack(face);
+    };
     for (const s of shapes) {
-      const { x0, y0, w: sw, h: sh } = s.at, sharp = new Float32Array(sw * sh);
-      for (let i = 0; i < sharp.length; i++) if (s.count[i]) sharp[i] = Math.min(s.count[i] / full, room[(y0 + ((i / sw) | 0)) * w + x0 + i % sw]);
+      let x0 = w, y0 = h, x1 = 0, y1 = 0;
+      for (const c of s.cells) {
+        const x = c % w, y = (c / w) | 0;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+      x0 -= 2; y0 -= 2;
+      const sw = x1 + 3 - x0, sh = y1 + 3 - y0, sharp = new Float32Array(sw * sh);
+      for (let i = 0; i < s.size; i++) sharp[(((s.cells[i] / w) | 0) - y0) * sw + s.cells[i] % w - x0] = Math.min(s.fill[i] / full, room[s.cells[i]]);
       const cov = soften(sharp, sw);
       for (const cells of components(solid(cov), sw, sh)) {
         if (cells.length < 6) continue;
@@ -585,15 +635,16 @@
           labels[o] = faces.length;
           for (let n = 0; n < 3; n++) face.rgb[n] += color[3 * o + n];
         }
+        rest(faces.length);
       }
     }
-    const at = id => faces[id - 1];
     function join(a, b) {
       const A = at(a), B = at(b), x = Math.min(A.x, B.x), y = Math.min(A.y, B.y);
       const both = blank(x, y, Math.max(A.x + A.w, B.x + B.w) - x, Math.max(A.y + A.h, B.y + B.h) - y);
       faces[a - 1] = pour(pour(both, A), B);
       faces[b - 1] = null;
       for (let i = B.y; i < B.y + B.h; i++) for (let j = Math.max(0, B.x); j < Math.min(w, B.x + B.w); j++) if (labels[i * w + j] === b) labels[i * w + j] = a;
+      rest(a);
     }
 
     // One surface under two paints: the colour is read a few cells back from the seam, clear of the blur.
@@ -664,12 +715,12 @@
       return out;
     };
     const touching = new Set([...seams.keys()].flatMap(key => [root(Math.floor(key / 65536)), root(key % 65536)]).filter((id, i, all) => all[i ^ 1] !== id));
-    for (const id of touching) {
+    function trim(id) {
       const face = at(id), { inside: mask, dist, radius } = measure(face), least = SLIVER * RES;
       if (radius < least) {
         const [to] = face.size > 12 * radius * radius ? longest(edges(cellsOf(face, mask), n => labels[n] === id)) : [0];
         if (to) join(to, id);
-        continue;
+        return;
       }
       // What a disc that size cannot reach from inside is either a tapering corner or a strip.
       const { dist: gap } = nearestOutside(where(dist, d => d < least), face.w, face.h);
@@ -707,6 +758,10 @@
         join(to, faces.length);
       }
     }
+    for (const id of touching) {
+      trim(id);
+      rest(id);
+    }
     return faces.filter(Boolean);
   }
 
@@ -726,6 +781,7 @@
     // Paint that covers the whole sheet is the ground, whatever its colour.
     const { sheet } = drawing;
     let shapes = drawing.shapes, light = null;
+    if (shapes.length * drawing.nodes > MAX_PICTURED) throw new Error(CROWDED);
     for (const s of shapes) {
       const [x0, y0, x1, y1] = s.box;
       if (x0 > 1 || y0 > 1 || x1 < sheet.w - 1 || y1 < sheet.h - 1) continue;
@@ -748,21 +804,24 @@
     const drawn = shapes.filter(s => !s.ground);
     if (!drawn.length) throw new Error(EMPTY);
     const low = n => Math.min(...drawn.map(s => s.box[n])), high = n => Math.max(...drawn.map(s => s.box[n]));
-    const extent = Math.max(high(2) - low(0), high(3) - low(1)), cell = extent < 400 ? 1 / Math.ceil(400 / extent) : Math.max(1, Math.ceil(extent / 2400));
+    const extent = Math.max(high(2) - low(0), high(3) - low(1));
+    if (!(extent > 0.01)) throw new Error(EMPTY);
+    const cell = extent < 400 ? 1 / Math.ceil(400 / extent) : Math.max(1, Math.ceil(extent / 2400));
     // Half a cell up, so a drawing whose top edge falls between two rows still lands on whole sheet units.
     const rough = { left: Math.floor(low(0) / cell) * cell, top: (Math.floor(low(1) / cell) - 0.5) * cell, cell };
     rough.w = Math.ceil((high(2) - rough.left) / cell) + 1;
     rough.h = Math.ceil((high(3) - rough.top) / cell) + 1;
     await see(drawing, shapes, rough, 2);
     if (light && Math.max(...light) > 0.06) { // on a light ground, paint of the same colour is a hole too
-      const holes = drawn.filter(s => s.sum && s.sum[3] && Math.hypot(...s.rgb.map((v, n) => v - light[n])) < 0.06);
+      const holes = drawn.filter(s => s.sum[3] && Math.hypot(...s.rgb.map((v, n) => v - light[n])) < 0.06);
       for (const s of holes) s.ground = true;
       if (holes.length) await see(drawing, shapes, rough, 2);
     }
+    shapes = shapes.filter(s => s.seen); // what others hide needs no closer look
     // What a list of shapes covers of every cell.
     const spread = (list, { w, h }, samples) => {
       const cov = new Float32Array(w * h);
-      for (const { at, count } of list) if (count) for (let y = 0, i = 0; y < at.h; y++) for (let x = 0, o = (at.y0 + y) * w + at.x0; x < at.w; x++, i++, o++) if (count[i]) cov[o] += count[i] / samples;
+      for (const { cells, fill } of list) for (let i = 0; i < cells.length; i++) cov[cells[i]] += fill[i] / samples;
       return cov;
     };
     const seen = spread(shapes, rough, 4);
@@ -778,7 +837,7 @@
     for (const s of shapes) {
       s.box = onStage(s.box);
       s.spans = s.spans && s.spans.map(r => { const [x0, y0, x1, y1] = onStage([r.x0, r.y0, r.x1, r.y1]); return { x0, y0, x1, y1 }; });
-      s.hot = !s.ground && !!s.sum && s.rgb[0] > 0.45 && s.rgb[0] > 1.7 * Math.max(s.rgb[1], s.rgb[2]);
+      s.hot = !s.ground && s.rgb[0] > 0.45 && s.rgb[0] > 1.7 * Math.max(s.rgb[1], s.rgb[2]);
     }
     // The cells of the stage that hold a box.
     const FINE = 3, FULL = FINE * FINE, gridOver = ([x0, y0, x1, y1], extra) => {
@@ -796,18 +855,21 @@
     const { w, h } = grid, whole = spread(shapes, grid, FULL);
 
     // Keep a dark moat between the signal and everything else.
-    const room = new Float32Array(w * h).fill(1), redCells = [], warmFaces = [];
+    const room = new Float32Array(w * h).fill(1), redCells = [];
+    let warm = null, warmFaces = [];
     for (let i = 0; i < red.length; i++) if (red[i]) redCells.push(i);
     if (redCells.length) {
       const near = cut(redCells, red, w, 0, 0), soft = soften(near.cov, near.w), inside = solid(soft);
       const { dist } = edgeBand(isolines(soft, near.w, 0.5, border(inside, near.w, near.h)), near.w, near.h, MOAT * RES + 2);
       for (let i = 0; i < soft.length; i++) room[(near.y + ((i / near.w) | 0)) * w + near.x + i % near.w] = inside[i] ? 0 : clamp(dist[i] - MOAT * RES + 0.5, 0, 1);
-      for (const cells of components(inside, near.w, near.h)) warmFaces.push(cut(cells, soft, near.w, near.x, near.y));
+      warm = { soft, near };
+      warmFaces = components(inside, near.w, near.h);
     }
 
     const out = [], stats = [], ends = {};
-    for (const face of coolFaces(shapes.filter(s => !s.hot && s.count), FULL, room, color, w, h)) contours(face, false);
-    for (const face of warmFaces) contours(face, true);
+    const coolOnes = coolFaces(shapes.filter(s => !s.hot && s.size), FULL, room, color, w, h);
+    while (coolOnes.length) contours(unpack(coolOnes.shift()), false);
+    for (const cells of warmFaces) contours(cut(cells, warm.soft, warm.near.w, warm.near.x, warm.near.y), true);
 
     function emit(loop, from, meta, lead, { x, y }, res) {
       const pts = loop.map(([px, py]) => [(px + x + 0.5) / res, (py + y + 0.5) / res]);
@@ -815,8 +877,9 @@
     }
 
     function contours(part, isHot) {
-      const pieces = part.single ? [part] : components(solid(part.cov), part.w, part.h).map(cells => cut(cells, part.cov, part.w, part.x, part.y));
-      for (const f of pieces) {
+      const pieces = part.single ? [null] : components(solid(part.cov), part.w, part.h);
+      for (const cells of pieces) {
+        const f = cells ? cut(cells, part.cov, part.w, part.x, part.y) : part;
         if (!f.inside) measure(f);
         const radius = f.radius / RES, x = f.x + grid.x, y = f.y + grid.y;
         if (radius < 1.5) continue;
@@ -867,13 +930,16 @@
     halo(whole, grid, emit);
     // Tone runs from the darkest cool paint in the drawing to the lightest.
     const tones = stats.filter(s => !s.hot).map(s => s.light), lo = Math.min(...tones), hi = Math.max(...tones);
-    const pack = tolerance => out.map(({ loop, ...l }) => {
+    const pared = tolerance => out.map(({ loop, ...l }) => {
       const pts = simplify(loop, tolerance).map(([x, y]) => [+x.toFixed(2), +y.toFixed(2)]), s = stats[l.face];
       return { ...l, len: +lengthOf(pts).toFixed(1), pts, tone: !s || l.hot || hi - lo < 0.02 ? 1 : +((s.light - lo) / (hi - lo)).toFixed(3) };
     });
-    let tolerance = TOLERANCE, packed = pack(tolerance);
-    while (JSON.stringify(packed).length > MAX_CHARS) packed = pack(tolerance *= 1.4);
-    return { lines: packed, ends, litShare: lit / (W * H * RES * RES), accentShare: accent / lit, faces: stats };
+    const result = { lines: [], ends, litShare: lit / (W * H * RES * RES), accentShare: accent / lit, faces: stats };
+    for (let tolerance = TOLERANCE; tolerance < 1; tolerance *= 1.4) { // past half a line's width the curves would show corners
+      result.lines = pared(tolerance);
+      if (JSON.stringify(result).length < MAX_CHARS) return result;
+    }
+    throw new Error(CROWDED);
   }
 
   // A red sliver too thin to hold its lines is opened about its own long axis; both tips stay put.
@@ -900,9 +966,9 @@
     if (wide > 6 * radius) return null; // it bends: opening it would only pull it out of shape
     const inMain = new Uint8Array(w * h), whole = new Set();
     for (const c of main) inMain[c] = 1;
-    for (const s of shapes) if (s.count) {
+    for (const s of shapes) {
       let here = 0, all = 0;
-      for (let i = 0; i < s.count.length; i++) if (s.count[i] > 4) { all++; here += inMain[(s.at.y0 + ((i / s.at.w) | 0)) * w + s.at.x0 + i % s.at.w]; }
+      for (let i = 0; i < s.size; i++) if (s.fill[i] > 4) { all++; here += inMain[s.cells[i]]; }
       if (here > 0.9 * all) whole.add(s);
     }
     const m = Math.min(by, 5) - 1, matrix = [1 + m * nx * nx, m * nx * ny, m * nx * ny, 1 + m * ny * ny];
