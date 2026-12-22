@@ -106,7 +106,7 @@ The agent follows the skill and writes a 2× PNG (`1680×2380`), a thumbnail, an
 2. **`vyo compose`** scaffolds a `--frame luminous` spec for your chosen `--style` and `--palette`. Your coding agent reads the repo, invents and draws a bespoke soft-lit SVG metaphor explaining the product, names each part in plain words, and places zone-anchored micro-type.
 3. **`vyo sketch`** renders a fast preview of the artwork, strata refraction, and typography sanctuary so the agent can inspect and refine before the full optical pass.
 4. **`vyo render`** prints the final HTML, 2× PNG, thumbnail, and print-ready PDF in headless Chromium.
-5. **Automated checks** measure the finished sheet: `luminous-tonal` flags flat clip-art SVGs, `luminous-accent` verifies focal balance, `luminous-sanctuary` fails if bright artwork collides with typography, and `luminous-jargon` rejects code jargon, file paths, and leftover placeholders. Any `✗` finding exits 1 and names the exact change to make.
+5. **Automated checks** measure the finished sheet: `luminous-tonal` flags flat clip-art SVGs, `luminous-accent` verifies focal balance, `luminous-sanctuary` fails if bright artwork collides with typography, `luminous-copy` fails if the header, headline or legend is cut or off the sheet, and `luminous-jargon` rejects code jargon, file paths, and leftover placeholders. Any `✗` finding exits 1 and names the exact change to make.
 
 ## What it reads
 

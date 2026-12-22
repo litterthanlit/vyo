@@ -125,7 +125,7 @@ A luminous poster lets you draw **whatever the repo actually is** — one evocat
    ```bash
    npx vyo sketch <repo>/vyo/<name>-obsidian.json
    ```
-   Open `<name>-obsidian-sketch.png`. Verify 0.5-second recognizability, rich chiaroscuro (`luminous-tonal`), balanced focal heart (`luminous-accent` on core styles), clean sanctuary (`luminous-sanctuary`), and zero jargon (`luminous-jargon`). Iterate if needed.
+   Open `<name>-obsidian-sketch.png`. Verify 0.5-second recognizability, rich chiaroscuro (`luminous-tonal`), balanced focal heart (`luminous-accent` on core styles), clean sanctuary (`luminous-sanctuary`), whole copy on the sheet (`luminous-copy` on core styles), and zero jargon (`luminous-jargon`). Iterate if needed.
 7. Render the final `1680×2380` PNG, `280px` thumbnail, and PDF (luminous output files derive their stem from the spec filename, so multiple styles can sit in the same folder without overwriting each other):
    ```bash
    npx vyo render <repo>/vyo/<name>-obsidian.json

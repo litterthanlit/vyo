@@ -11,7 +11,7 @@ Run `vyo init` again after upgrading to refresh the agent instructions and insta
 - **Print styles (`--style`):** `obsidian` (7px dark luminous mosaic), `alabaster` (7px daylight museum screenprint), `optics` (continuous darkroom refraction with RGB fringe and 35mm grain), `riso` (3-plate multiply risograph on warm washi paper), and `contour` (24-level Marching Squares topographic iso-lines).
 - **Curated palettes (`--palette`):** `crimson`, `pine`, `abyss` (dark grounds) and `vermilion`, `cobalt` (light grounds).
 - **One drawing, five mediums:** Author one soft-lit SVG once; vyo auto-detects polarity and renders natively across all five styles.
-- **Automated checks:** `luminous-tonal`, `luminous-accent`, `luminous-sanctuary` and `luminous-jargon` inspect every rendered sheet so flat clip-art, blown-out highlights, code jargon, file paths, placeholders, or artwork colliding with typography fail with exact fix instructions.
+- **Automated checks:** `luminous-tonal`, `luminous-accent`, `luminous-sanctuary`, `luminous-copy` and `luminous-jargon` inspect every rendered sheet so flat clip-art, blown-out highlights, code jargon, file paths, placeholders, artwork colliding with typography, or copy running off the sheet fail with exact fix instructions.
 
 Legacy frames (`plate`, `cover`, `loose`, `signal`, `swiss`) and `vyo series` remain fully supported.
 

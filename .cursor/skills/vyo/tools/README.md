@@ -287,6 +287,7 @@ Both themes define all five, plus `paper` and `hot`. `accent` in the spec replac
 | `luminous-tonal` | ! | Luminous only, page stage. Warns when the rasterized `subject.svg` reads as flat clip-art (`activeBins < 4` or `midToneRatio < 0.18`) |
 | `luminous-accent` | ! | Luminous only, page stage. Warns when focal crimson/vermilion beads cover under 3% or over 45% of lit mosaic cells |
 | `luminous-sanctuary` | ✗ | Luminous only, page stage. Fails when any bright mosaic cell collides with the rendered frameless headline, header, or legend bounding box |
+| `luminous-copy` | ✗ | Luminous only, page stage, core styles. Fails when the header, headline or legend runs off the sheet, or the headline or legend does not print the spec's whole text |
 
 ## Sketch output
 
