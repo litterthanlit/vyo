@@ -3,21 +3,25 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { luminousEngine } from "../frame.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FONT_DIR = path.join(HERE, "..", "..", "..", "fonts");
 
-/** Core fonts bundled into every luminous HTML page. */
-export const LUMINOUS_FONTS = [
-  ["Commit Mono", 400, "commit-400.otf", "font/otf"],
-  ["Commit Mono", 700, "commit-700.otf", "font/otf"],
-  ["Inter Display", 600, "inter-display-600.woff2", "font/woff2"],
-];
+const MONO = ["Commit Mono", 400, "commit-400.otf", "font/otf"];
+const MONO_BOLD = ["Commit Mono", 700, "commit-700.otf", "font/otf"];
+const GROTESQUE = ["Inter Display", 600, "inter-display-600.woff2", "font/woff2"];
+const SERIF = ["Newsreader", 400, "newsreader-400.ttf", "font/ttf"];
 
-/** Additional editorial serif face bundled for every engine that sets its caption in the serif, and for batch shells that hold one. */
-export const LUMINOUS_SERIF_FONTS = [
-  ["Newsreader", 400, "newsreader-400.ttf", "font/ttf"],
-];
+// The faces each way of setting type uses, and no others: a face is up to 217 KB of the HTML file.
+const FACES = {
+  core: [MONO, MONO_BOLD, GROTESQUE], // luminous-page.js
+  print: [SERIF], // serif.js: Raster and still Collage
+  moving: [SERIF, GROTESQUE], // the caption in stage.js
+};
+
+/** The faces a luminous poster sets type in, as `[family, weight, file, type]`. */
+export const luminousFaces = (spec) => FACES[luminousEngine(spec) === "core" ? "core" : spec.motion ? "moving" : "print"];
 
 const ruleCache = new Map();
 
@@ -31,8 +35,5 @@ function fontFaceRule([family, weight, file, type]) {
   return rule;
 }
 
-/** Return `@font-face` CSS for a luminous engine. The core keeps exact 3 core faces; the others include Newsreader. */
-export function luminousFontFaces(engine) {
-  const list = engine === "core" ? LUMINOUS_FONTS : [...LUMINOUS_FONTS, ...LUMINOUS_SERIF_FONTS];
-  return list.map(fontFaceRule).join("\n");
-}
+/** Return `@font-face` CSS for every face the posters in `specs` set type in, each once. */
+export const luminousFontFaces = (specs) => [...new Set(specs.flatMap(luminousFaces))].map(fontFaceRule).join("\n");

@@ -19,7 +19,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { scanRepo } from "../lib/scan/index.mjs";
 import { buildLuminousStrata } from "../lib/luminous-strata.mjs";
-import { embedDrawing, luminousOf, luminousPage, luminousSketchText } from "../lib/luminous-render.mjs";
+import { buildLuminousPayload, embedDrawing, luminousBatchShell, luminousOf, luminousPage, luminousSketchText } from "../lib/luminous-render.mjs";
 import { LUMINOUS_CORE_STYLES, LUMINOUS_OPT_IN_STYLES, LUMINOUS_STYLES, LUMINOUS_CORE_PALETTES, LUMINOUS_OPT_IN_PALETTES, LUMINOUS_PALETTES, LUMINOUS_PALETTE_WORDS, luminousEngine } from "../lib/frame.mjs";
 import { luminousScaffold, validateSpec } from "../lib/spec.mjs";
 import { CHECKS, runChecks } from "../lib/check.mjs";
@@ -1026,4 +1026,68 @@ test("core styles print the whole legend and fail copy that runs off the sheet",
   const render = vyo("render", file, "--facts", facts, "--no-pdf");
   assert.equal(render.status, 1, `${render.stdout}\n${render.stderr}`);
   assert.match(render.stderr, /^✗ luminous-copy: /m);
+});
+
+// Records the family and weight of every run of text a page measures or draws.
+const TYPE_SPY = `<script>window.__typed = new Set(); for (const name of ["fillText", "strokeText", "measureText"]) {
+  const real = CanvasRenderingContext2D.prototype[name];
+  CanvasRenderingContext2D.prototype[name] = function (...args) {
+    const [, weight, family] = /^(?:(bold|\\d+) )?[\\d.]+px "?([^",]+)/.exec(this.font);
+    window.__typed.add(family + " " + (weight === "bold" ? 700 : weight ?? 400));
+    return real.apply(this, args);
+  };
+}</script>`;
+const embedded = (html) => [...html.matchAll(/@font-face\{font-family:"([^"]+)";font-weight:(\d+)/g)].map((m) => `${m[1]} ${m[2]}`).sort();
+
+/** Open a page and give back the faces it set type in, after `draw` has run in it. */
+async function typedOn(browser, html, draw = () => {}, arg) {
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  try {
+    await page.setContent(html.replace("<head>", () => `<head>${TYPE_SPY}`), { waitUntil: "load" });
+    await page.evaluate(draw, arg);
+    await page.waitForFunction(() => window.__vyoLuminousDone === true);
+    assert.equal(await page.evaluate(() => window.__vyoLuminousError), null);
+    return (await page.evaluate(() => [...window.__typed])).sort();
+  } finally {
+    await page.close();
+  }
+}
+
+test("each luminous page carries exactly the faces it sets type in, and a batch carries them all", async (t) => {
+  const plain = (over) => {
+    const spec = filledLuminousSpec(over);
+    spec.figure.regions[0].microType = [];
+    return spec;
+  };
+  const stillCollage = plain({ style: "collage" });
+  delete stillCollage.motion;
+  const specs = {
+    core: filledLuminousSpec({ style: "obsidian" }),
+    raster: plain({ style: "raster" }),
+    "still collage": stillCollage,
+    "moving collage": plain({ style: "collage" }),
+    "moving contour": movingContour(),
+  };
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vyo-faces-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+  await withBrowser(async (browser) => {
+    for (const [name, spec] of Object.entries(specs)) {
+      const html = buildPage(spec, recipe);
+      assert.deepEqual(embedded(html), await typedOn(browser, html), name);
+    }
+
+    const payloads = [specs.core, specs["moving contour"]].map((spec) => buildLuminousPayload(spec, recipe));
+    const shell = luminousBatchShell("window.fontsReady = document.fonts.ready;", payloads);
+    const typed = await typedOn(browser, shell, async (all) => {
+      await window.__vyoRenderLuminous(all[0]);
+      await window.__vyoRenderContour(all[1]);
+    }, payloads);
+    assert.deepEqual(embedded(shell), typed, "a batch of a framed print and a moving Contour");
+
+    // A page that lost a face it needs fails the font check.
+    const short = buildPage(specs["moving collage"], recipe).replace(/@font-face\{font-family:"Newsreader"[^}]*\}/, "");
+    const report = await renderPage({ html: short, base: path.join(dir, "short"), png: false, pdf: false, browser });
+    assert.deepEqual(CHECKS.find((c) => c.id === "fonts").run({ spec: specs["moving collage"], page: report }), ["Newsreader 400 did not load"]);
+  });
 });
