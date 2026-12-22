@@ -2,7 +2,7 @@
 
 **Your agent reads the repo, then draws it as a poster.**
 
-**Animated Collage leads Vyo 0.4.0.** Your agent traces one action in the source and draws an object that explains it. Vyo turns the drawing into moving cutouts with a fixed caption. Open the standalone HTML to play or pause it. PNG and PDF capture the complete object. Add `--gif` to `vyo render` for MP4 and GIF with ffmpeg.
+**Animated Collage leads Vyo 0.5.0, and animated Contour is new.** Your agent traces one action in the source and draws an object that explains it. Vyo turns the drawing into moving cutouts with a fixed caption. Open the standalone HTML to play or pause it. PNG and PDF capture the complete object. Add `--gif` to `vyo render` for MP4 and GIF with ffmpeg.
 
 Run `vyo init` again after upgrading to refresh the agent instructions and install four worked examples. Bare `vyo compose <facts.json>` starts an eight-second loop. Choose `flight`, `dissolve`, `join` or `trace` in the spec. Existing Collage specs without motion keep their original print layout. Raster and all five optical styles remain available with `--frame luminous --style <style>`.
 
@@ -96,7 +96,7 @@ The [Optics spec](docs/express/express-optics.json) includes the drawing and sou
 - **`riso`** — 3-plate tactile risograph on warm archival washi paper (`#F6F3EB`) with codebase-driven plate misregistration, optical `multiply` overprint, and cotton-fiber ink grain.
 - **`contour`** — 24-level Marching Squares topographic elevation iso-lines with glowing accent contours, codebase fault-line ticks, and cartographic label breaks.
 
-All five styles pair with **5 curated palettes (`--palette`)**: `crimson`, `pine`, and `abyss` on dark grounds; `vermilion` and `cobalt` on light grounds. Author one SVG once — the engine auto-detects polarity and translates it across all five mediums without redrawing.
+There are **5 curated palettes (`--palette`)**: `crimson`, `pine`, and `abyss` on dark grounds; `vermilion` and `cobalt` on light grounds. `obsidian` and `optics` take the dark three, `alabaster` and `riso` print the light two, and the still `contour` takes all five. Author one SVG once — the engine auto-detects polarity and translates it across all five mediums without redrawing.
 
 **Legacy frames remain supported:** Data-as-Art Vector Plates (`--frame plate`: `topo`, `blueprint`), Sculptural 3D Covers (`--frame cover`: `studio`, `halftone`, `wireframe`, `type`, plus `xerox`/`spin` looks and `vyo render --gif`), Editorial Shape & Field Posters (`--frame loose`, `--frame signal`, `--frame swiss`), and multi-poster contact sheets (`vyo series`).
 

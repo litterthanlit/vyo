@@ -132,7 +132,7 @@ export function luminousPage(spec, facts, prelude) {
   const contour = engine === "contour";
   const core = contour ? "" : `<script>${coreLuminousScript()}</script>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(payload.product.name)} luminous poster</title><style>
-${luminousFontFaces(engine)}
+${luminousFontFaces([payload])}
 * { box-sizing: border-box; margin: 0; padding: 0 }
 :root { --paper:${G.paper}; --ink:${G.ink}; --hot:${G.hot} }
 html, body { background: var(--paper) }
@@ -150,7 +150,7 @@ ${payload.motion ? `@media screen { body { display:grid;place-items:center;min-h
  */
 export function luminousBatchShell(prelude, payloads) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Vyo luminous batch</title><style>
-${luminousFontFaces(payloads.map(luminousEngine).find((engine) => engine !== "core") ?? "core")}
+${luminousFontFaces(payloads)}
 * { box-sizing: border-box; margin: 0; padding: 0 }
 :root { --paper:#090A0D; --ink:#FFFFFF; --hot:#E52D38 }
 html, body { background: var(--paper) }

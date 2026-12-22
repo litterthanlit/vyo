@@ -15,7 +15,7 @@ import { launchChromium } from "./browser.mjs";
 import { placeTexts } from "./place.mjs";
 import { coverPage, COVER_FONTS } from "./cover-render.mjs";
 import { platePage, PLATE_FPS } from "./plate-render.mjs";
-import { luminousPage, luminousBatchShell, embedDrawing, buildLuminousPayload, LUMINOUS_FONTS, luminousGroundFor } from "./luminous-render.mjs";
+import { luminousPage, luminousBatchShell, embedDrawing, buildLuminousPayload, luminousFaces, luminousGroundFor } from "./luminous-render.mjs";
 import { COVER, COVER_GROUNDS } from "./cover.mjs";
 
 const TOOLS = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -32,9 +32,11 @@ const GROT_FONTS = [
   ["Inter Display", 900, "inter-display-900.woff2", "font/woff2"],
 ];
 export const FONT_FACES = FONTS.map(([family, weight]) => ({ family, weight }));
-/** The faces a poster in `frame` loads. */
-export const fontFacesOf = (frame) =>
-  (frame === "luminous" ? LUMINOUS_FONTS : frame === "cover" || frame === "plate" ? COVER_FONTS : FONTS).map(([family, weight]) => ({ family, weight }));
+/** The faces a poster's page loads. */
+export const fontFacesOf = (spec) => {
+  const frame = frameOf(spec);
+  return (frame === "luminous" ? luminousFaces(spec) : frame === "cover" || frame === "plate" ? COVER_FONTS : FONTS).map(([family, weight]) => ({ family, weight }));
+};
 const MAST_FONT = `"Inter Display", Inter, "Helvetica Neue", Helvetica, Arial, sans-serif`;
 export { SHEET };
 

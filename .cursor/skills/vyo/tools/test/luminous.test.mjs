@@ -19,8 +19,8 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { scanRepo } from "../lib/scan/index.mjs";
 import { buildLuminousStrata } from "../lib/luminous-strata.mjs";
-import { embedDrawing, luminousOf, luminousPage, luminousSketchText } from "../lib/luminous-render.mjs";
-import { LUMINOUS_CORE_STYLES, LUMINOUS_OPT_IN_STYLES, LUMINOUS_STYLES, LUMINOUS_CORE_PALETTES, LUMINOUS_OPT_IN_PALETTES, LUMINOUS_PALETTES, LUMINOUS_PALETTE_WORDS, luminousEngine } from "../lib/frame.mjs";
+import { buildLuminousPayload, embedDrawing, luminousBatchShell, luminousOf, luminousPage, luminousSketchText } from "../lib/luminous-render.mjs";
+import { LUMINOUS_CORE_STYLES, LUMINOUS_OPT_IN_STYLES, LUMINOUS_STYLES, LUMINOUS_CORE_PALETTES, LUMINOUS_OPT_IN_PALETTES, LUMINOUS_PALETTES, LUMINOUS_PALETTE_WORDS, LUMINOUS_MOTION, luminousEngine } from "../lib/frame.mjs";
 import { luminousScaffold, validateSpec } from "../lib/spec.mjs";
 import { CHECKS, runChecks } from "../lib/check.mjs";
 import { buildPage, renderPage, renderLuminousBatch, withBrowser } from "../lib/render.mjs";
@@ -1026,4 +1026,138 @@ test("core styles print the whole legend and fail copy that runs off the sheet",
   const render = vyo("render", file, "--facts", facts, "--no-pdf");
   assert.equal(render.status, 1, `${render.stdout}\n${render.stderr}`);
   assert.match(render.stderr, /^✗ luminous-copy: /m);
+});
+
+// Records the family and weight of every run of text a page measures or draws.
+const TYPE_SPY = `<script>window.__typed = new Set(); for (const name of ["fillText", "strokeText", "measureText"]) {
+  const real = CanvasRenderingContext2D.prototype[name];
+  CanvasRenderingContext2D.prototype[name] = function (...args) {
+    const [, weight, family] = /^(?:(bold|\\d+) )?[\\d.]+px "?([^",]+)/.exec(this.font);
+    window.__typed.add(family + " " + (weight === "bold" ? 700 : weight ?? 400));
+    return real.apply(this, args);
+  };
+}</script>`;
+const embedded = (html) => [...html.matchAll(/@font-face\{font-family:"([^"]+)";font-weight:(\d+)/g)].map((m) => `${m[1]} ${m[2]}`).sort();
+
+/** Open a page and give back the faces it set type in, after `draw` has run in it. */
+async function typedOn(browser, html, draw = () => {}, arg) {
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  try {
+    await page.setContent(html.replace("<head>", () => `<head>${TYPE_SPY}`), { waitUntil: "load" });
+    await page.evaluate(draw, arg);
+    await page.waitForFunction(() => window.__vyoLuminousDone === true);
+    assert.equal(await page.evaluate(() => window.__vyoLuminousError), null);
+    return (await page.evaluate(() => [...window.__typed])).sort();
+  } finally {
+    await page.close();
+  }
+}
+
+test("each luminous page carries exactly the faces it sets type in, and a batch carries them all", async (t) => {
+  const plain = (over) => {
+    const spec = filledLuminousSpec(over);
+    spec.figure.regions[0].microType = [];
+    return spec;
+  };
+  const stillCollage = plain({ style: "collage" });
+  delete stillCollage.motion;
+  const specs = {
+    core: filledLuminousSpec({ style: "obsidian" }),
+    raster: plain({ style: "raster" }),
+    "still collage": stillCollage,
+    "moving collage": plain({ style: "collage" }),
+    "moving contour": movingContour(),
+  };
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vyo-faces-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+  await withBrowser(async (browser) => {
+    for (const [name, spec] of Object.entries(specs)) {
+      const html = buildPage(spec, recipe);
+      assert.deepEqual(embedded(html), await typedOn(browser, html), name);
+    }
+
+    const payloads = [specs.core, specs["moving contour"]].map((spec) => buildLuminousPayload(spec, recipe));
+    const shell = luminousBatchShell("window.fontsReady = document.fonts.ready;", payloads);
+    const typed = await typedOn(browser, shell, async (all) => {
+      await window.__vyoRenderLuminous(all[0]);
+      await window.__vyoRenderContour(all[1]);
+    }, payloads);
+    assert.deepEqual(embedded(shell), typed, "a batch of a framed print and a moving Contour");
+
+    // A page that lost a face it needs fails the font check.
+    const short = buildPage(specs["moving collage"], recipe).replace(/@font-face\{font-family:"Newsreader"[^}]*\}/, "");
+    const report = await renderPage({ html: short, base: path.join(dir, "short"), png: false, pdf: false, browser });
+    assert.deepEqual(CHECKS.find((c) => c.id === "fonts").run({ spec: specs["moving collage"], page: report }), ["Newsreader 400 did not load"]);
+  });
+});
+
+test("every luminous style and palette is refused in one sentence or draws without a page error", async () => {
+  const rows = [
+    ...LUMINOUS_STYLES.map((style) => ({ style })),
+    ...Object.entries(LUMINOUS_MOTION).map(([style, motion]) => ({ style, motion })),
+    { theme: "obsidian" },
+    { theme: "alabaster" },
+  ];
+  const drawable = [];
+  for (const { style, motion, theme } of rows) {
+    const base = motion && style === "contour" ? movingContour() : filledLuminousSpec({ style });
+    if (motion) base.motion = motion;
+    else delete base.motion;
+    if (!style) delete base.style;
+    if (theme) base.theme = theme;
+    if (luminousEngine(base) !== "core") base.figure.regions[0].microType = [];
+    for (const palette of LUMINOUS_PALETTES) {
+      const name = `${style ?? `no style, ${theme} theme`}${motion ? " moving" : ""} in ${palette}`;
+      const spec = { ...base, palette };
+      const errors = validateSpec(spec);
+      assert.ok(errors.length <= 1, `${name}: ${errors.join(" | ")}`);
+      if (!errors.length) drawable.push({ name, payload: buildLuminousPayload(spec, recipe) });
+    }
+  }
+
+  const failed = [];
+  await withBrowser(async (browser) => {
+    const page = await browser.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.setContent(luminousBatchShell("window.fontsReady = document.fonts.ready;", drawable.map((d) => d.payload)), { waitUntil: "load" });
+    for (const { name, payload } of drawable) {
+      const draw = luminousEngine(payload) === "contour" ? "__vyoRenderContour" : "__vyoRenderLuminous";
+      const error = await page.evaluate(([draw, p]) => window[draw](p).then(() => null, (e) => e.message), [draw, payload]);
+      if (error || errors.length) failed.push(`${name}: ${error ?? errors.join(" | ")}`);
+      errors.length = 0;
+    }
+  });
+  assert.deepEqual(failed, []);
+});
+
+test("a light palette with no style composes alabaster, and the dark prints refuse it", (t) => {
+  const refused = (palette, style) => `"${palette}" is unavailable for ${style}; use crimson, pine, abyss, or print ${palette} with style alabaster, riso or contour`;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vyo-light-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const facts = path.join(dir, "recipe-facts.json");
+  fs.writeFileSync(facts, JSON.stringify(recipe));
+  const compose = (...flags) => vyo("compose", facts, "--frame", "luminous", ...flags, "--out", path.join(dir, "out.json"), "--force");
+  const written = () => JSON.parse(fs.readFileSync(path.join(dir, "out.json"), "utf8"));
+
+  for (const palette of ["vermilion", "cobalt"]) {
+    for (const flags of [[], ["--theme", "alabaster"]]) {
+      const run = compose("--palette", palette, ...flags);
+      assert.equal(run.status, 0, run.stderr);
+      assert.deepEqual([written().style, written().palette, written().theme], ["alabaster", palette, "alabaster"]);
+      assert.match(run.stdout, /luminous alabaster style/);
+    }
+    for (const [flags, style] of [[["--theme", "obsidian"], "obsidian"], [["--style", "obsidian"], "obsidian"], [["--style", "optics"], "optics"]]) {
+      const run = compose("--palette", palette, ...flags);
+      assert.equal(run.status, 2, run.stdout);
+      assert.ok(run.stderr.includes(`--palette ${refused(palette, style)}\n`), run.stderr);
+    }
+    const spec = filledLuminousSpec({ style: "optics" });
+    assert.deepEqual(validateSpec({ ...spec, palette }), [`palette: ${refused(palette, "optics")}`]);
+  }
+  const dark = compose("--palette", "pine");
+  assert.equal(dark.status, 0, dark.stderr);
+  assert.deepEqual([written().style, written().theme], ["obsidian", "obsidian"]);
+  assert.match(dark.stdout, /palettes for obsidian: crimson, pine, abyss\./);
 });

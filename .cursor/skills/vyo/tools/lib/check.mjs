@@ -254,9 +254,9 @@ export const CHECKS = [
     ],
   },
   {
-    id: "fonts", level: "fail", stage: "page", about: "the poster's faces loaded: Commit Mono 400 and 700, and Newsreader 400 (a cover: Inter 500 and Inter Display 600)",
+    id: "fonts", level: "fail", stage: "page", about: "the poster's faces loaded: Commit Mono 400 and 700, and Newsreader 400 (a cover: Inter 500 and Inter Display 600; a luminous poster: the faces its style sets type in)",
     run: ({ spec, page }) =>
-      fontFacesOf(frameOf(spec)).filter(({ family, weight }) => !page.faces.some((f) => f.family === family && f.weight === String(weight) && f.status === "loaded")).map(
+      fontFacesOf(spec).filter(({ family, weight }) => !page.faces.some((f) => f.family === family && f.weight === String(weight) && f.status === "loaded")).map(
         ({ family, weight }) => `${family} ${weight} did not load`,
       ),
   },

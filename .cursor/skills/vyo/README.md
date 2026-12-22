@@ -4,14 +4,14 @@
 
 **Your agent reads the repo, then draws it as a poster.**
 
-**Animated Collage leads Vyo 0.4.0.** Your agent traces one action in the source and draws an object that explains it. Vyo turns the drawing into moving cutouts with a fixed caption. Open the standalone HTML to play or pause it. PNG and PDF capture the complete object. Add `--gif` to `vyo render` for MP4 and GIF with ffmpeg.
+**Animated Collage leads Vyo 0.5.0, and animated Contour is new.** Your agent traces one action in the source and draws an object that explains it. Vyo turns the drawing into moving cutouts with a fixed caption. Open the standalone HTML to play or pause it. PNG and PDF capture the complete object. Add `--gif` to `vyo render` for MP4 and GIF with ffmpeg.
 
 Run `vyo init` again after upgrading to refresh the agent instructions and install four worked examples. Bare `vyo compose <facts.json>` starts an eight-second loop. Choose `flight`, `dissolve`, `join` or `trace` in the spec. Existing Collage specs without motion keep their original print layout. Raster and all five optical styles remain available with `--frame luminous --style <style>`.
 
 **Contour moves too.** `vyo compose <facts.json> --frame luminous --style contour` starts a loop of thin lines that draw the object face by face, with its red part last. To turn a Collage into a Contour, set `style` to `contour`, `palette` to `prism` and `motion` to `{"kind":"contour","seconds":8}`. Add `--palette crimson` or another core palette to compose for the still Contour.
 
 - **Print styles (`--style`):** `obsidian` (7px dark luminous mosaic), `alabaster` (7px daylight museum screenprint), `optics` (continuous darkroom refraction with RGB fringe and 35mm grain), `riso` (3-plate multiply risograph on warm washi paper), and `contour` (24-level Marching Squares topographic iso-lines).
-- **Curated palettes (`--palette`):** `crimson`, `pine`, `abyss` (dark grounds) and `vermilion`, `cobalt` (light grounds).
+- **Curated palettes (`--palette`):** `crimson`, `pine`, `abyss` (dark grounds) and `vermilion`, `cobalt` (light grounds). `obsidian` and `optics` take the dark three, `alabaster` and `riso` print the light two, and the still `contour` takes all five.
 - **One drawing, five mediums:** Author one soft-lit SVG once; vyo auto-detects polarity and renders natively across all five styles.
 - **Automated checks:** `luminous-tonal`, `luminous-accent`, `luminous-sanctuary`, `luminous-copy` and `luminous-jargon` inspect every rendered sheet so flat clip-art, blown-out highlights, code jargon, file paths, placeholders, artwork colliding with typography, or copy running off the sheet fail with exact fix instructions.
 

@@ -1,5 +1,5 @@
 // Luminous palette definitions and style/ground resolution. Pure module.
-import { LUMINOUS_CORE_PALETTES, LUMINOUS_STYLES, LUMINOUS_PALETTES, LUMINOUS_MOTION, luminousEngine, motionText } from "../frame.mjs";
+import { LUMINOUS_CORE_PALETTES, LUMINOUS_CORE_STYLES, LUMINOUS_STYLES, LUMINOUS_PALETTES, LUMINOUS_MOTION, luminousEngine, motionText } from "../frame.mjs";
 
 // Only advertise grounds with a distinct implementation in the selected renderer.
 const ENGINE_PALETTES = {
@@ -9,7 +9,14 @@ const ENGINE_PALETTES = {
   contour: ["prism"],
 };
 
-export const palettesFor = (spec) => ENGINE_PALETTES[luminousEngine(spec)];
+// These two print light on a dark ground, and their page code reads colours that only the dark palettes have.
+const DARK_ONLY = ["obsidian", "optics"];
+const isLightPalette = (palette) => LUMINOUS_PALETTE_DEFS[palette]?.mode === "light";
+
+export function palettesFor(spec) {
+  const allowed = ENGINE_PALETTES[luminousEngine(spec)];
+  return DARK_ONLY.includes(resolveLuminousStyle(spec).style) ? allowed.filter((palette) => !isLightPalette(palette)) : allowed;
+}
 
 /** What is wrong with a spec's palette, given its style and motion, or undefined. */
 export function paletteError(spec) {
@@ -20,6 +27,10 @@ export function paletteError(spec) {
   if (luminousEngine(spec) === "contour") return `"${palette}" is unavailable for the animated contour; use prism, or remove motion for the still`;
   if (style === "contour" && palette === "prism") {
     return `"prism" is unavailable for the still contour; add motion ${motionText("contour")}, or use ${allowed.join(", ")}`;
+  }
+  if (DARK_ONLY.includes(style) && LUMINOUS_CORE_PALETTES.includes(palette)) {
+    const light = LUMINOUS_CORE_STYLES.filter((s) => !DARK_ONLY.includes(s));
+    return `"${palette}" is unavailable for ${style}; use ${allowed.join(", ")}, or print ${palette} with style ${light.slice(0, -1).join(", ")} or ${light.at(-1)}`;
   }
   return `"${palette}" is unavailable for ${style}. Choose ${allowed.join(", ")}`;
 }
@@ -49,11 +60,14 @@ export function startingMotion({ style, palette, theme }) {
   return LUMINOUS_MOTION[style];
 }
 
+/** A light core palette asks for a light print, unless the dark theme is asked for by name. */
+const wantsLight = (spec) => spec?.theme === "alabaster" || (spec?.theme !== "obsidian" && LUMINOUS_CORE_PALETTES.includes(spec?.palette) && isLightPalette(spec.palette));
+
 /** Resolve effective print style, palette, polarity, and legacy theme from a luminous spec. */
 export function resolveLuminousStyle(spec) {
   const style = LUMINOUS_STYLES.includes(spec?.style)
     ? spec.style
-    : spec?.theme === "alabaster"
+    : wantsLight(spec)
       ? "alabaster"
       : "obsidian";
   const defaultLight = style === "alabaster" || style === "riso" || style === "raster" || (style === "contour" && spec?.theme === "alabaster");
@@ -65,7 +79,7 @@ export function resolveLuminousStyle(spec) {
         ? "vermilion"
         : "crimson";
   const palette = LUMINOUS_PALETTES.includes(spec?.palette) ? spec.palette : defaultPalette;
-  const paletteIsLight = LUMINOUS_PALETTE_DEFS[palette]?.mode === "light";
+  const paletteIsLight = isLightPalette(palette);
   const isLight = style === "alabaster" || style === "riso" || ((style === "contour" || style === "raster") && paletteIsLight);
   const theme = isLight ? "alabaster" : "obsidian";
   return { style, palette, isLight, theme };
