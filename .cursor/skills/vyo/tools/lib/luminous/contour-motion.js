@@ -109,6 +109,7 @@
     const unit = Math.min(W / width, H / height), sheet = { w: width * unit, h: height * unit };
     const frame = document.createElementNS(SVG, "svg"), lens = document.createElementNS(SVG, "g"), host = document.createElement("div");
     host.style.cssText = `position:absolute;left:-9999px;top:0;width:${W}px;height:${H}px;contain:strict;visibility:hidden`;
+    frame.setAttribute("preserveAspectRatio", "none");
     frame.append(lens);
     lens.append(svg);
     host.attachShadow({ mode: "closed" }).append(frame);
@@ -257,7 +258,7 @@
     }
     for (const { s } of casts) s.rgb = s.sum.slice(0, 3).map(v => v / Math.max(1, s.sum[3]) / 255);
     if (rough) for (const { s } of casts) {
-      s.spans = s.spans.map(([x0, x1], i) => ({ x0: left + x0 * cell, x1: left + x1 * cell, y0: top + (s.at.y0 + i) * cell, y1: top + (s.at.y0 + i + 1) * cell })).filter(r => r.x1 > r.x0);
+      s.spans = s.spans.map(([x0, x1], i) => ({ x0: left + (x0 - 1) * cell, x1: left + (x1 + 1) * cell, y0: top + (s.at.y0 + i - 1) * cell, y1: top + (s.at.y0 + i + 2) * cell })).filter(r => r.x1 > r.x0);
       if (!s.spans.length) s.spans = null;
     }
     return color;
@@ -738,13 +739,16 @@
       light = sum.map(v => v / full / 255);
     }
 
+    // A ground can be left out, unless it was painted over something and hides it.
+    shapes = shapes.filter((s, i) => !s.ground || shapes.slice(0, i).some(under => !under.ground));
+
     // A rough look finds what is seen and where, including anything outside the drawing's own frame.
     const loose = s => s.free ? [s.box[0] - 200, s.box[1] - 200, s.box[2] + 200, s.box[3] + 200] : s.box;
     for (const s of shapes) s.box = loose(s);
     const drawn = shapes.filter(s => !s.ground);
     if (!drawn.length) throw new Error(EMPTY);
     const low = n => Math.min(...drawn.map(s => s.box[n])), high = n => Math.max(...drawn.map(s => s.box[n]));
-    const cell = Math.max(1, Math.ceil(Math.max(high(2) - low(0), high(3) - low(1)) / 2400));
+    const extent = Math.max(high(2) - low(0), high(3) - low(1)), cell = extent < 400 ? 1 / Math.ceil(400 / extent) : Math.max(1, Math.ceil(extent / 2400));
     // Half a cell up, so a drawing whose top edge falls between two rows still lands on whole sheet units.
     const rough = { left: Math.floor(low(0) / cell) * cell, top: (Math.floor(low(1) / cell) - 0.5) * cell, cell };
     rough.w = Math.ceil((high(2) - rough.left) / cell) + 1;
@@ -776,7 +780,6 @@
       s.spans = s.spans && s.spans.map(r => { const [x0, y0, x1, y1] = onStage([r.x0, r.y0, r.x1, r.y1]); return { x0, y0, x1, y1 }; });
       s.hot = !s.ground && !!s.sum && s.rgb[0] > 0.45 && s.rgb[0] > 1.7 * Math.max(s.rgb[1], s.rgb[2]);
     }
-    shapes = shapes.filter(s => !s.ground);
     // The cells of the stage that hold a box.
     const FINE = 3, FULL = FINE * FINE, gridOver = ([x0, y0, x1, y1], extra) => {
       const x = Math.floor(x0 * RES) - extra, y = Math.floor(y0 * RES) - extra;
@@ -856,18 +859,20 @@
       }
     }
 
+    let lit = 0, accent = 0, hills = 0;
+    for (let i = 0; i < whole.length; i++) { lit += whole[i]; accent += red[i]; }
+    for (const s of stats) if (s.levels > 1) hills += s.size * RES * RES;
+    if (hills < lit / 2) throw new Error("Contour needs broader shapes. Enlarge the subject and draw solid faces.");
+
     halo(whole, grid, emit);
     // Tone runs from the darkest cool paint in the drawing to the lightest.
     const tones = stats.filter(s => !s.hot).map(s => s.light), lo = Math.min(...tones), hi = Math.max(...tones);
-    if (!stats.length) throw new Error("Contour needs broader shapes. Enlarge the subject and draw solid faces.");
     const pack = tolerance => out.map(({ loop, ...l }) => {
       const pts = simplify(loop, tolerance).map(([x, y]) => [+x.toFixed(2), +y.toFixed(2)]), s = stats[l.face];
       return { ...l, len: +lengthOf(pts).toFixed(1), pts, tone: !s || l.hot || hi - lo < 0.02 ? 1 : +((s.light - lo) / (hi - lo)).toFixed(3) };
     });
     let tolerance = TOLERANCE, packed = pack(tolerance);
     while (JSON.stringify(packed).length > MAX_CHARS) packed = pack(tolerance *= 1.4);
-    let lit = 0, accent = 0;
-    for (let i = 0; i < whole.length; i++) { lit += whole[i]; accent += red[i]; }
     return { lines: packed, ends, litShare: lit / (W * H * RES * RES), accentShare: accent / lit, faces: stats };
   }
 
@@ -879,8 +884,18 @@
     for (let i = 0; i < mask.length; i++) if (mask[i]) radius = Math.max(radius, dist[i] / RES);
     const by = RED / radius;
     if (!main.length || by < 1.1) return null;
-    const [p, q] = farthestPair(main, w).map(([x, y]) => [(x + grid.x) / RES, (y + grid.y) / RES]);
-    const len = Math.hypot(q[0] - p[0], q[1] - p[1]), nx = -(q[1] - p[1]) / len, ny = (q[0] - p[0]) / len;
+    let [p, q] = farthestPair(main, w).map(([x, y]) => [(x + grid.x) / RES, (y + grid.y) / RES]);
+    let len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (main.length / RES / RES > 1.5 * radius * len) { // a bar has corners for tips: take its middle line instead
+      let mx = 0, my = 0, xx = 0, xy = 0, yy = 0;
+      for (const c of main) { mx += c % w / main.length; my += ((c / w) | 0) / main.length; }
+      for (const c of main) { const x = c % w - mx, y = ((c / w) | 0) - my; xx += x * x; xy += x * y; yy += y * y; }
+      const turn = Math.atan2(2 * xy, xx - yy) / 2;
+      p = [(mx + grid.x) / RES, (my + grid.y) / RES];
+      q = [p[0] + Math.cos(turn), p[1] + Math.sin(turn)];
+      len = 1;
+    }
+    const nx = -(q[1] - p[1]) / len, ny = (q[0] - p[0]) / len;
     const across = Array.from(main, c => (c % w) * nx + ((c / w) | 0) * ny), wide = (across.reduce((a, b) => Math.max(a, b)) - across.reduce((a, b) => Math.min(a, b))) / RES;
     if (wide > 6 * radius) return null; // it bends: opening it would only pull it out of shape
     const inMain = new Uint8Array(w * h), whole = new Set();
