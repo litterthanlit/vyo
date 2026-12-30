@@ -1,0 +1,44 @@
+{
+  "name": "Express",
+  "headline": [
+    "Sends every request",
+    "to the right place."
+  ],
+  "caption": "{count} named functions, one tile each. Bigger tile, more lines.",
+  "source": {
+    "package": "express",
+    "registry": "npm",
+    "version": "4.22.3",
+    "licence": "MIT"
+  },
+  "unit": "function",
+  "ground": "paper",
+  "object": {
+    "note": "A road that forks into two arrows. The request comes up the road as code; the route it takes lights up.",
+    "dissolve": 2,
+    "layers": [
+      {
+        "as": "text",
+        "path": "M14 40V24H23V18H17.667L27 8.667L36.333 18H31V32H22V40Z"
+      },
+      {
+        "as": "tiles",
+        "path": "M9 2L18.333 11.333H13V24H16V32H5V11.333H-0.333Z"
+      }
+    ]
+  },
+  "passage": {
+    "file": "lib/router/index.js",
+    "from": "proto.handle = function"
+  },
+  "palette": [
+    "abyss",
+    "pine",
+    "crimson",
+    "straw",
+    "pink",
+    "lilac",
+    "cobalt",
+    "mint"
+  ]
+}

@@ -1,0 +1,661 @@
+{
+ "package": "express",
+ "registry": "npm",
+ "version": "4.22.3",
+ "licence": "MIT",
+ "scanHash": "381b41b37ec3",
+ "unit": "function",
+ "count": 108,
+ "textFile": "lib/router/index.js",
+ "text": "proto.handle = function handle(req, res, out) { var self = this; debug('dispatching %s %s', req.method, req.url); var idx = 0; var protohost = getProtohost(req.url) || '' var removed = ''; var slashAdded = false; var sync = 0 var paramcalled = {}; // store options for OPTIONS request // only used if OPTIONS request var options = []; // middleware and routes var stack = self.stack; // manage inter-router variables var parentParams = req.params; var parentUrl = req.baseUrl || ''; var done = restore(out, req, 'baseUrl', 'next', 'params'); // setup next layer req.next = next; // for options requests, respond with a default if nothing else responds if (req.method === 'OPTIONS') { done = wrap(done, function(old, err) { if (err || options.length === 0) return old(err); sendOptionsResponse(res, options, old); }); } // setup basic req values req.baseUrl = parentUrl; req.originalUrl = req.originalUrl || req.url; next(); function next(err) { var layerError = err === 'route' ? null : err; // remove added slash if (slashAdded) { req.url = req.url.slice(1) slashAdded = false; } // restore altered req.url if (removed.length !== 0) { req.baseUrl = parentUrl; req.url = protohost + removed + req.url",
+ "units": [
+  {
+   "file": "lib/application.js:64 init",
+   "folder": "lib/application.js",
+   "lines": 7,
+   "mark": "{"
+  },
+  {
+   "file": "lib/application.js:77 defaultConfiguration",
+   "folder": "lib/application.js",
+   "lines": 58,
+   "mark": "'"
+  },
+  {
+   "file": "lib/application.js:96 onmount",
+   "folder": "lib/application.js",
+   "lines": 14,
+   "mark": "["
+  },
+  {
+   "file": "lib/application.js:144 lazyrouter",
+   "folder": "lib/application.js",
+   "lines": 11,
+   "mark": "("
+  },
+  {
+   "file": "lib/application.js:165 handle",
+   "folder": "lib/application.js",
+   "lines": 18,
+   "mark": ","
+  },
+  {
+   "file": "lib/application.js:194 use",
+   "folder": "lib/application.js",
+   "lines": 56,
+   "mark": "!"
+  },
+  {
+   "file": "lib/application.js:235 mounted_app",
+   "folder": "lib/application.js",
+   "lines": 8,
+   "mark": ","
+  },
+  {
+   "file": "lib/application.js:261 route",
+   "folder": "lib/application.js",
+   "lines": 4,
+   "mark": "("
+  },
+  {
+   "file": "lib/application.js:300 engine",
+   "folder": "lib/application.js",
+   "lines": 15,
+   "mark": "'"
+  },
+  {
+   "file": "lib/application.js:328 param",
+   "folder": "lib/application.js",
+   "lines": 15,
+   "mark": ";"
+  },
+  {
+   "file": "lib/application.js:359 set",
+   "folder": "lib/application.js",
+   "lines": 43,
+   "mark": ":"
+  },
+  {
+   "file": "lib/application.js:417 path",
+   "folder": "lib/application.js",
+   "lines": 5,
+   "mark": "?"
+  },
+  {
+   "file": "lib/application.js:438 enabled",
+   "folder": "lib/application.js",
+   "lines": 3,
+   "mark": "("
+  },
+  {
+   "file": "lib/application.js:457 disabled",
+   "folder": "lib/application.js",
+   "lines": 3,
+   "mark": "!"
+  },
+  {
+   "file": "lib/application.js:469 enable",
+   "folder": "lib/application.js",
+   "lines": 3,
+   "mark": "("
+  },
+  {
+   "file": "lib/application.js:481 disable",
+   "folder": "lib/application.js",
+   "lines": 3,
+   "mark": "("
+  },
+  {
+   "file": "lib/application.js:514 all",
+   "folder": "lib/application.js",
+   "lines": 12,
+   "mark": ";"
+  },
+  {
+   "file": "lib/application.js:548 render",
+   "folder": "lib/application.js",
+   "lines": 63,
+   "mark": "\""
+  },
+  {
+   "file": "lib/application.js:633 listen",
+   "folder": "lib/application.js",
+   "lines": 4,
+   "mark": "("
+  },
+  {
+   "file": "lib/application.js:645 logerror",
+   "folder": "lib/application.js",
+   "lines": 4,
+   "mark": "*"
+  },
+  {
+   "file": "lib/application.js:655 tryRender",
+   "folder": "lib/application.js",
+   "lines": 7,
+   "mark": ","
+  },
+  {
+   "file": "lib/express.js:37 createApplication",
+   "folder": "lib/express.js",
+   "lines": 21,
+   "mark": ":"
+  },
+  {
+   "file": "lib/middleware/init.js:29 expressInit",
+   "folder": "lib/middleware/init.js",
+   "lines": 13,
+   "mark": "-"
+  },
+  {
+   "file": "lib/middleware/query.js:25 query",
+   "folder": "lib/middleware/query.js",
+   "lines": 23,
+   "mark": "="
+  },
+  {
+   "file": "lib/middleware/query.js:39 query",
+   "folder": "lib/middleware/query.js",
+   "lines": 8,
+   "mark": ","
+  },
+  {
+   "file": "lib/request.js:65 header",
+   "folder": "lib/request.js",
+   "lines": 20,
+   "mark": "'"
+  },
+  {
+   "file": "lib/request.js:212 range",
+   "folder": "lib/request.js",
+   "lines": 5,
+   "mark": ","
+  },
+  {
+   "file": "lib/request.js:235 param",
+   "folder": "lib/request.js",
+   "lines": 16,
+   "mark": "|"
+  },
+  {
+   "file": "lib/request.js:278 is",
+   "folder": "lib/request.js",
+   "lines": 13,
+   "mark": "+"
+  },
+  {
+   "file": "lib/request.js:306 protocol",
+   "folder": "lib/request.js",
+   "lines": 19,
+   "mark": "-"
+  },
+  {
+   "file": "lib/request.js:335 secure",
+   "folder": "lib/request.js",
+   "lines": 3,
+   "mark": "="
+  },
+  {
+   "file": "lib/request.js:349 ip",
+   "folder": "lib/request.js",
+   "lines": 4,
+   "mark": "("
+  },
+  {
+   "file": "lib/request.js:366 ips",
+   "folder": "lib/request.js",
+   "lines": 10,
+   "mark": "/"
+  },
+  {
+   "file": "lib/request.js:392 subdomains",
+   "folder": "lib/request.js",
+   "lines": 12,
+   "mark": "!"
+  },
+  {
+   "file": "lib/request.js:412 path",
+   "folder": "lib/request.js",
+   "lines": 3,
+   "mark": "("
+  },
+  {
+   "file": "lib/request.js:427 hostname",
+   "folder": "lib/request.js",
+   "lines": 24,
+   "mark": "-"
+  },
+  {
+   "file": "lib/request.js:454 host",
+   "folder": "lib/request.js",
+   "lines": 3,
+   "mark": "{"
+  },
+  {
+   "file": "lib/request.js:495 stale",
+   "folder": "lib/request.js",
+   "lines": 3,
+   "mark": "!"
+  },
+  {
+   "file": "lib/request.js:506 xhr",
+   "folder": "lib/request.js",
+   "lines": 4,
+   "mark": "'"
+  },
+  {
+   "file": "lib/request.js:519 defineGetter",
+   "folder": "lib/request.js",
+   "lines": 7,
+   "mark": ","
+  },
+  {
+   "file": "lib/response.js:67 status",
+   "folder": "lib/response.js",
+   "lines": 7,
+   "mark": "+"
+  },
+  {
+   "file": "lib/response.js:111 send",
+   "folder": "lib/response.js",
+   "lines": 126,
+   "mark": "'"
+  },
+  {
+   "file": "lib/response.js:250 json",
+   "folder": "lib/response.js",
+   "lines": 30,
+   "mark": "'"
+  },
+  {
+   "file": "lib/response.js:293 jsonp",
+   "folder": "lib/response.js",
+   "lines": 60,
+   "mark": "\\"
+  },
+  {
+   "file": "lib/response.js:369 sendStatus",
+   "folder": "lib/response.js",
+   "lines": 8,
+   "mark": "|"
+  },
+  {
+   "file": "lib/response.js:419 sendFile",
+   "folder": "lib/response.js",
+   "lines": 40,
+   "mark": "!"
+  },
+  {
+   "file": "lib/response.js:550 download",
+   "folder": "lib/response.js",
+   "lines": 50,
+   "mark": "="
+  },
+  {
+   "file": "lib/response.js:619 contentType",
+   "folder": "lib/response.js",
+   "lines": 7,
+   "mark": "-"
+  },
+  {
+   "file": "lib/response.js:719 attachment",
+   "folder": "lib/response.js",
+   "lines": 9,
+   "mark": "("
+  },
+  {
+   "file": "lib/response.js:744 append",
+   "folder": "lib/response.js",
+   "lines": 13,
+   "mark": "?"
+  },
+  {
+   "file": "lib/response.js:777 header",
+   "folder": "lib/response.js",
+   "lines": 25,
+   "mark": "("
+  },
+  {
+   "file": "lib/response.js:824 clearCookie",
+   "folder": "lib/response.js",
+   "lines": 13,
+   "mark": "\""
+  },
+  {
+   "file": "lib/response.js:914 location",
+   "folder": "lib/response.js",
+   "lines": 13,
+   "mark": "\""
+  },
+  {
+   "file": "lib/response.js:946 redirect",
+   "folder": "lib/response.js",
+   "lines": 45,
+   "mark": "+"
+  },
+  {
+   "file": "lib/response.js:1026 render",
+   "folder": "lib/response.js",
+   "lines": 25,
+   "mark": "|"
+  },
+  {
+   "file": "lib/response.js:1053 sendfile",
+   "folder": "lib/response.js",
+   "lines": 89,
+   "mark": ";"
+  },
+  {
+   "file": "lib/response.js:1058 onaborted",
+   "folder": "lib/response.js",
+   "lines": 8,
+   "mark": ";"
+  },
+  {
+   "file": "lib/response.js:1068 ondirectory",
+   "folder": "lib/response.js",
+   "lines": 8,
+   "mark": ";"
+  },
+  {
+   "file": "lib/response.js:1078 onerror",
+   "folder": "lib/response.js",
+   "lines": 5,
+   "mark": ";"
+  },
+  {
+   "file": "lib/response.js:1085 onend",
+   "folder": "lib/response.js",
+   "lines": 5,
+   "mark": ";"
+  },
+  {
+   "file": "lib/response.js:1092 onfile",
+   "folder": "lib/response.js",
+   "lines": 3,
+   "mark": "{"
+  },
+  {
+   "file": "lib/response.js:1097 onfinish",
+   "folder": "lib/response.js",
+   "lines": 16,
+   "mark": "("
+  },
+  {
+   "file": "lib/response.js:1115 onstream",
+   "folder": "lib/response.js",
+   "lines": 3,
+   "mark": "{"
+  },
+  {
+   "file": "lib/response.js:1128 headers",
+   "folder": "lib/response.js",
+   "lines": 9,
+   "mark": ";"
+  },
+  {
+   "file": "lib/response.js:1155 stringify",
+   "folder": "lib/response.js",
+   "lines": 25,
+   "mark": "\\"
+  },
+  {
+   "file": "lib/router/index.js:46 router",
+   "folder": "lib/router/index.js",
+   "lines": 3,
+   "mark": ","
+  },
+  {
+   "file": "lib/router/index.js:97 param",
+   "folder": "lib/router/index.js",
+   "lines": 33,
+   "mark": "+"
+  },
+  {
+   "file": "lib/router/index.js:136 handle",
+   "folder": "lib/router/index.js",
+   "lines": 196,
+   "mark": "/"
+  },
+  {
+   "file": "lib/router/index.js:177 next",
+   "folder": "lib/router/index.js",
+   "lines": 115,
+   "mark": "/"
+  },
+  {
+   "file": "lib/router/index.js:293 trim_prefix",
+   "folder": "lib/router/index.js",
+   "lines": 38,
+   "mark": "%"
+  },
+  {
+   "file": "lib/router/index.js:338 process_params",
+   "folder": "lib/router/index.js",
+   "lines": 85,
+   "mark": ";"
+  },
+  {
+   "file": "lib/router/index.js:359 param",
+   "folder": "lib/router/index.js",
+   "lines": 38,
+   "mark": "["
+  },
+  {
+   "file": "lib/router/index.js:399 paramCallback",
+   "folder": "lib/router/index.js",
+   "lines": 21,
+   "mark": ";"
+  },
+  {
+   "file": "lib/router/index.js:439 use",
+   "folder": "lib/router/index.js",
+   "lines": 49,
+   "mark": "%"
+  },
+  {
+   "file": "lib/router/index.js:502 route",
+   "folder": "lib/router/index.js",
+   "lines": 14,
+   "mark": ":"
+  },
+  {
+   "file": "lib/router/index.js:527 appendMethods",
+   "folder": "lib/router/index.js",
+   "lines": 8,
+   "mark": "+"
+  },
+  {
+   "file": "lib/router/index.js:537 getPathname",
+   "folder": "lib/router/index.js",
+   "lines": 7,
+   "mark": "{"
+  },
+  {
+   "file": "lib/router/index.js:546 getProtohost",
+   "folder": "lib/router/index.js",
+   "lines": 15,
+   "mark": "?"
+  },
+  {
+   "file": "lib/router/index.js:563 gettype",
+   "folder": "lib/router/index.js",
+   "lines": 11,
+   "mark": "["
+  },
+  {
+   "file": "lib/router/index.js:583 matchLayer",
+   "folder": "lib/router/index.js",
+   "lines": 7,
+   "mark": "{"
+  },
+  {
+   "file": "lib/router/index.js:592 mergeParams",
+   "folder": "lib/router/index.js",
+   "lines": 37,
+   "mark": "-"
+  },
+  {
+   "file": "lib/router/index.js:631 restore",
+   "folder": "lib/router/index.js",
+   "lines": 18,
+   "mark": "["
+  },
+  {
+   "file": "lib/router/index.js:651 sendOptionsResponse",
+   "folder": "lib/router/index.js",
+   "lines": 9,
+   "mark": ","
+  },
+  {
+   "file": "lib/router/index.js:662 wrap",
+   "folder": "lib/router/index.js",
+   "lines": 12,
+   "mark": "+"
+  },
+  {
+   "file": "lib/router/index.js:663 proxy",
+   "folder": "lib/router/index.js",
+   "lines": 10,
+   "mark": "+"
+  },
+  {
+   "file": "lib/router/layer.js:33 Layer",
+   "folder": "lib/router/layer.js",
+   "lines": 18,
+   "mark": "="
+  },
+  {
+   "file": "lib/router/layer.js:62 handle_error",
+   "folder": "lib/router/layer.js",
+   "lines": 14,
+   "mark": ","
+  },
+  {
+   "file": "lib/router/layer.js:86 handle",
+   "folder": "lib/router/layer.js",
+   "lines": 14,
+   "mark": ","
+  },
+  {
+   "file": "lib/router/layer.js:110 match",
+   "folder": "lib/router/layer.js",
+   "lines": 47,
+   "mark": "="
+  },
+  {
+   "file": "lib/router/layer.js:166 decode_param",
+   "folder": "lib/router/layer.js",
+   "lines": 16,
+   "mark": "\\"
+  },
+  {
+   "file": "lib/router/route.js:43 Route",
+   "folder": "lib/router/route.js",
+   "lines": 9,
+   "mark": "%"
+  },
+  {
+   "file": "lib/router/route.js:58 _handles_method",
+   "folder": "lib/router/route.js",
+   "lines": 16,
+   "mark": "'"
+  },
+  {
+   "file": "lib/router/route.js:80 _options",
+   "folder": "lib/router/route.js",
+   "lines": 15,
+   "mark": "+"
+  },
+  {
+   "file": "lib/router/route.js:101 dispatch",
+   "folder": "lib/router/route.js",
+   "lines": 54,
+   "mark": "="
+  },
+  {
+   "file": "lib/router/route.js:121 next",
+   "folder": "lib/router/route.js",
+   "lines": 33,
+   "mark": "+"
+  },
+  {
+   "file": "lib/router/route.js:184 all",
+   "folder": "lib/router/route.js",
+   "lines": 21,
+   "mark": ";"
+  },
+  {
+   "file": "lib/utils.js:126 acceptParams",
+   "folder": "lib/utils.js",
+   "lines": 15,
+   "mark": "*"
+  },
+  {
+   "file": "lib/utils.js:182 compileQueryParser",
+   "folder": "lib/utils.js",
+   "lines": 24,
+   "mark": ":"
+  },
+  {
+   "file": "lib/utils.js:246 setCharset",
+   "folder": "lib/utils.js",
+   "lines": 14,
+   "mark": "/"
+  },
+  {
+   "file": "lib/utils.js:270 createETagGenerator",
+   "folder": "lib/utils.js",
+   "lines": 9,
+   "mark": ","
+  },
+  {
+   "file": "lib/utils.js:271 generateETag",
+   "folder": "lib/utils.js",
+   "lines": 7,
+   "mark": ","
+  },
+  {
+   "file": "lib/utils.js:288 parseExtendedQueryString",
+   "folder": "lib/utils.js",
+   "lines": 6,
+   "mark": ":"
+  },
+  {
+   "file": "lib/utils.js:302 newObject",
+   "folder": "lib/utils.js",
+   "lines": 3,
+   "mark": "{"
+  },
+  {
+   "file": "lib/view.js:52 View",
+   "folder": "lib/view.js",
+   "lines": 44,
+   "mark": "\""
+  },
+  {
+   "file": "lib/view.js:104 lookup",
+   "folder": "lib/view.js",
+   "lines": 20,
+   "mark": ";"
+  },
+  {
+   "file": "lib/view.js:133 render",
+   "folder": "lib/view.js",
+   "lines": 4,
+   "mark": ","
+  },
+  {
+   "file": "lib/view.js:146 resolve",
+   "folder": "lib/view.js",
+   "lines": 19,
+   "mark": ">"
+  },
+  {
+   "file": "lib/view.js:174 tryStat",
+   "folder": "lib/view.js",
+   "lines": 9,
+   "mark": "\""
+  }
+ ]
+}

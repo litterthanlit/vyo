@@ -1,0 +1,403 @@
+{
+ "package": "passlib",
+ "registry": "PyPI",
+ "version": "1.7.4",
+ "licence": "BSD-3-Clause",
+ "scanHash": "953c1b51464a",
+ "unit": "file",
+ "count": 65,
+ "textFile": "passlib/context.py",
+ "text": "def hash(self, secret, scheme=None, category=None, **kwds): \"\"\"run secret through selected algorithm, returning resulting hash. :type secret: unicode or bytes :arg secret: the password to hash. :type scheme: str or None :param scheme: Optional scheme to use. Scheme must be one of the ones configured for this context (see the :ref:`schemes <context-schemes-option>` option). If no scheme is specified, the configured default will be used. .. deprecated:: 1.7 Support for this keyword is deprecated, and will be removed in Passlib 2.0. :type category: str or None :param category: Optional :ref:`user category <user-categories>`. If specified, this will cause any category-specific defaults to be used when hashing the password (e.g. different default scheme, different default rounds values, etc). :param \\\\*\\\\*kwds: All other keyword options are passed to the selected algorithm's :meth:`PasswordHash.hash() <passlib.ifc.PasswordHash.hash>` method. :returns: The secret as encoded by the specified algorithm and options. The return value will always be a :class:`!str`. :raises TypeError, ValueError: * If any of the arguments have an invalid type or value. This includes any keywords passed to the",
+ "units": [
+  {
+   "file": "docs/conf.py",
+   "folder": "docs",
+   "lines": 270,
+   "mark": "'"
+  },
+  {
+   "file": "passlib/__init__.py",
+   "folder": "passlib",
+   "lines": 2,
+   "mark": "\""
+  },
+  {
+   "file": "passlib/_setup/__init__.py",
+   "folder": "passlib/_setup",
+   "lines": 1,
+   "mark": "\""
+  },
+  {
+   "file": "passlib/_setup/stamp.py",
+   "folder": "passlib/_setup",
+   "lines": 122,
+   "mark": "'"
+  },
+  {
+   "file": "passlib/apache.py",
+   "folder": "passlib",
+   "lines": 1023,
+   "mark": "`"
+  },
+  {
+   "file": "passlib/apps.py",
+   "folder": "passlib",
+   "lines": 202,
+   "mark": "-"
+  },
+  {
+   "file": "passlib/context.py",
+   "folder": "passlib",
+   "lines": 2255,
+   "mark": "`"
+  },
+  {
+   "file": "passlib/crypto/__init__.py",
+   "folder": "passlib/crypto",
+   "lines": 1,
+   "mark": "\""
+  },
+  {
+   "file": "passlib/crypto/_blowfish/__init__.py",
+   "folder": "passlib/crypto/_blowfish",
+   "lines": 140,
+   "mark": "="
+  },
+  {
+   "file": "passlib/crypto/_blowfish/_gen_files.py",
+   "folder": "passlib/crypto/_blowfish",
+   "lines": 157,
+   "mark": "\\"
+  },
+  {
+   "file": "passlib/crypto/_blowfish/base.py",
+   "folder": "passlib/crypto/_blowfish",
+   "lines": 416,
+   "mark": ","
+  },
+  {
+   "file": "passlib/crypto/_blowfish/unrolled.py",
+   "folder": "passlib/crypto/_blowfish",
+   "lines": 647,
+   "mark": "^"
+  },
+  {
+   "file": "passlib/crypto/_md4.py",
+   "folder": "passlib/crypto",
+   "lines": 195,
+   "mark": ","
+  },
+  {
+   "file": "passlib/crypto/des.py",
+   "folder": "passlib/crypto",
+   "lines": 776,
+   "mark": ","
+  },
+  {
+   "file": "passlib/crypto/digest.py",
+   "folder": "passlib/crypto",
+   "lines": 867,
+   "mark": "\""
+  },
+  {
+   "file": "passlib/crypto/scrypt/__init__.py",
+   "folder": "passlib/crypto/scrypt",
+   "lines": 228,
+   "mark": "*"
+  },
+  {
+   "file": "passlib/crypto/scrypt/_builtin.py",
+   "folder": "passlib/crypto/scrypt",
+   "lines": 210,
+   "mark": "="
+  },
+  {
+   "file": "passlib/crypto/scrypt/_gen_files.py",
+   "folder": "passlib/crypto/scrypt",
+   "lines": 127,
+   "mark": "]"
+  },
+  {
+   "file": "passlib/crypto/scrypt/_salsa.py",
+   "folder": "passlib/crypto/scrypt",
+   "lines": 131,
+   "mark": "<"
+  },
+  {
+   "file": "passlib/exc.py",
+   "folder": "passlib",
+   "lines": 301,
+   "mark": "-"
+  },
+  {
+   "file": "passlib/ext/__init__.py",
+   "folder": "passlib/ext",
+   "lines": 0,
+   "mark": "("
+  },
+  {
+   "file": "passlib/ext/django/__init__.py",
+   "folder": "passlib/ext/django",
+   "lines": 5,
+   "mark": "\""
+  },
+  {
+   "file": "passlib/ext/django/models.py",
+   "folder": "passlib/ext/django",
+   "lines": 29,
+   "mark": "="
+  },
+  {
+   "file": "passlib/ext/django/utils.py",
+   "folder": "passlib/ext/django",
+   "lines": 1100,
+   "mark": "="
+  },
+  {
+   "file": "passlib/handlers/__init__.py",
+   "folder": "passlib/handlers",
+   "lines": 1,
+   "mark": "\""
+  },
+  {
+   "file": "passlib/handlers/argon2.py",
+   "folder": "passlib/handlers",
+   "lines": 856,
+   "mark": "-"
+  },
+  {
+   "file": "passlib/handlers/bcrypt.py",
+   "folder": "passlib/handlers",
+   "lines": 1065,
+   "mark": "-"
+  },
+  {
+   "file": "passlib/handlers/cisco.py",
+   "folder": "passlib/handlers",
+   "lines": 378,
+   "mark": "-"
+  },
+  {
+   "file": "passlib/handlers/des_crypt.py",
+   "folder": "passlib/handlers",
+   "lines": 501,
+   "mark": "-"
+  },
+  {
+   "file": "passlib/handlers/digests.py",
+   "folder": "passlib/handlers",
+   "lines": 147,
+   "mark": "="
+  },
+  {
+   "file": "passlib/handlers/django.py",
+   "folder": "passlib/handlers",
+   "lines": 415,
+   "mark": "`"
+  },
+  {
+   "file": "passlib/handlers/fshp.py",
+   "folder": "passlib/handlers",
+   "lines": 186,
+   "mark": "="
+  },
+  {
+   "file": "passlib/handlers/ldap_digests.py",
+   "folder": "passlib/handlers",
+   "lines": 297,
+   "mark": "}"
+  },
+  {
+   "file": "passlib/handlers/md5_crypt.py",
+   "folder": "passlib/handlers",
+   "lines": 293,
+   "mark": "="
+  },
+  {
+   "file": "passlib/handlers/misc.py",
+   "folder": "passlib/handlers",
+   "lines": 234,
+   "mark": "!"
+  },
+  {
+   "file": "passlib/handlers/mssql.py",
+   "folder": "passlib/handlers",
+   "lines": 208,
+   "mark": "="
+  },
+  {
+   "file": "passlib/handlers/mysql.py",
+   "folder": "passlib/handlers",
+   "lines": 105,
+   "mark": "="
+  },
+  {
+   "file": "passlib/handlers/oracle.py",
+   "folder": "passlib/handlers",
+   "lines": 145,
+   "mark": "="
+  },
+  {
+   "file": "passlib/handlers/pbkdf2.py",
+   "folder": "passlib/handlers",
+   "lines": 389,
+   "mark": "="
+  },
+  {
+   "file": "passlib/handlers/phpass.py",
+   "folder": "passlib/handlers",
+   "lines": 114,
+   "mark": "="
+  },
+  {
+   "file": "passlib/handlers/postgres.py",
+   "folder": "passlib/handlers",
+   "lines": 48,
+   "mark": "="
+  },
+  {
+   "file": "passlib/handlers/roundup.py",
+   "folder": "passlib/handlers",
+   "lines": 27,
+   "mark": "="
+  },
+  {
+   "file": "passlib/handlers/scram.py",
+   "folder": "passlib/handlers",
+   "lines": 519,
+   "mark": "#"
+  },
+  {
+   "file": "passlib/handlers/scrypt.py",
+   "folder": "passlib/handlers",
+   "lines": 323,
+   "mark": "="
+  },
+  {
+   "file": "passlib/handlers/sha1_crypt.py",
+   "folder": "passlib/handlers",
+   "lines": 135,
+   "mark": "-"
+  },
+  {
+   "file": "passlib/handlers/sha2_crypt.py",
+   "folder": "passlib/handlers",
+   "lines": 454,
+   "mark": "="
+  },
+  {
+   "file": "passlib/handlers/sun_md5_crypt.py",
+   "folder": "passlib/handlers",
+   "lines": 319,
+   "mark": "\\"
+  },
+  {
+   "file": "passlib/handlers/windows.py",
+   "folder": "passlib/handlers",
+   "lines": 275,
+   "mark": "="
+  },
+  {
+   "file": "passlib/hash.py",
+   "folder": "passlib",
+   "lines": 58,
+   "mark": "-"
+  },
+  {
+   "file": "passlib/hosts.py",
+   "folder": "passlib",
+   "lines": 90,
+   "mark": "="
+  },
+  {
+   "file": "passlib/ifc.py",
+   "folder": "passlib",
+   "lines": 291,
+   "mark": "-"
+  },
+  {
+   "file": "passlib/pwd.py",
+   "folder": "passlib",
+   "lines": 644,
+   "mark": "="
+  },
+  {
+   "file": "passlib/registry.py",
+   "folder": "passlib",
+   "lines": 463,
+   "mark": "\""
+  },
+  {
+   "file": "passlib/totp.py",
+   "folder": "passlib",
+   "lines": 1579,
+   "mark": ":"
+  },
+  {
+   "file": "passlib/utils/__init__.py",
+   "folder": "passlib/utils",
+   "lines": 1037,
+   "mark": "\""
+  },
+  {
+   "file": "passlib/utils/binary.py",
+   "folder": "passlib/utils",
+   "lines": 766,
+   "mark": "<"
+  },
+  {
+   "file": "passlib/utils/compat/__init__.py",
+   "folder": "passlib/utils/compat",
+   "lines": 379,
+   "mark": "'"
+  },
+  {
+   "file": "passlib/utils/compat/_ordered_dict.py",
+   "folder": "passlib/utils/compat",
+   "lines": 205,
+   "mark": "'"
+  },
+  {
+   "file": "passlib/utils/decor.py",
+   "folder": "passlib/utils",
+   "lines": 205,
+   "mark": "\""
+  },
+  {
+   "file": "passlib/utils/des.py",
+   "folder": "passlib/utils",
+   "lines": 38,
+   "mark": "="
+  },
+  {
+   "file": "passlib/utils/handlers.py",
+   "folder": "passlib/utils",
+   "lines": 2262,
+   "mark": "*"
+  },
+  {
+   "file": "passlib/utils/md4.py",
+   "folder": "passlib/utils",
+   "lines": 25,
+   "mark": "="
+  },
+  {
+   "file": "passlib/utils/pbkdf2.py",
+   "folder": "passlib/utils",
+   "lines": 152,
+   "mark": "="
+  },
+  {
+   "file": "passlib/win32.py",
+   "folder": "passlib",
+   "lines": 56,
+   "mark": "="
+  },
+  {
+   "file": "setup.py",
+   "folder": ".",
+   "lines": 164,
+   "mark": "="
+  }
+ ]
+}
