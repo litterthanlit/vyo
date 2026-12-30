@@ -13,7 +13,10 @@ const DATA = JSON.parse(fs.readFileSync(path.join(HERE, "data.json"), "utf8"));
 
 const PAPER = "#f3f1ea";
 const INK = "#0b0b0c";
-const DOT = "#ff6a2b";
+const LOGO_ORANGE = "#ff6a2b";
+// The lockup: its letters stand on y = 22 of its own units.
+const LOGO = fs.readFileSync(path.resolve(HERE, "../../brand/logo-lockup.svg"), "utf8").trim();
+const [, LOGO_TOP, LOGO_W, LOGO_H] = LOGO.match(/viewBox="([^"]+)"/)[1].split(" ").map(Number);
 const FOLDERS = {
   "tools/lib": "#35b47c", // pine
   "tools/lib/scan": "#3b82f6", // abyss
@@ -36,7 +39,7 @@ const FORMATS = {
     margin: 2, seed: 7091,
     head: { x: 2, y: 43.5, size: 2.25, lead: 2.5 },
     caption: { x: 2, y: 48, size: 0.48 },
-    word: { right: 38, y: 48, size: 2.25 },
+    logo: { right: 38, y: 48, width: 4.7 },
   },
   wide: {
     width: 2400, height: 1200, cell: 39,
@@ -44,7 +47,7 @@ const FORMATS = {
     margin: 2,
     head: { x: 2, y: 24.1, size: 2.4, lead: 2.6 },
     caption: { x: 2, y: 29, size: 0.5 },
-    word: { x: 2, y: 4.5, size: 2.4 },
+    logo: { x: 2, y: 4.5, width: 5 },
   },
 };
 
@@ -278,7 +281,7 @@ function verify(name, art) {
   tiles.forEach((t, i) => tiles.slice(i + 1).forEach((u) => assert(!touching(t, u) || t.colour !== u.colour, `${t.file} touches ${u.file}`)));
   const limits = [1, 2, 3, 4].map((s) => tiles.filter((t) => t.s === s).map((t) => t.loc));
   for (let i = 1; i < 4; i++) assert(Math.max(...limits[i - 1]) <= Math.min(...limits[i]), "bigger tile, more lines");
-  assert(!tiles.some((t) => t.colour === DOT), "the orange belongs to the dot");
+  assert(!tiles.some((t) => t.colour === LOGO_ORANGE), "the orange belongs to the logo");
   console.log(`${name}: seed ${art.seed}, ${tiles.length} tiles, ${art.twins} touching pairs share a shape`);
   limits.forEach((l, i) => console.log(`  ${i + 1} cells: ${l.length} files, ${Math.min(...l)} to ${Math.max(...l)} lines`));
 }
@@ -333,7 +336,8 @@ function draw(f, art) {
   const u = (n) => +(n * c).toFixed(2);
   const tiles = art.tiles.map((t) =>
     `<g><title>${esc(t.file)}, ${t.loc} lines</title><rect x="${t.x * c}" y="${t.y * c}" width="${t.s * c}" height="${t.s * c}" fill="${t.colour}" shape-rendering="crispEdges"/>${shape(t.mark, t.x * c, t.y * c, t.s * c, INK)}</g>`).join("");
-  const { head, caption, word } = f;
+  const { head, caption, logo } = f;
+  const k = logo.width / LOGO_W;
   const font = (file) => fs.readFileSync(path.join(FONTS, file)).toString("base64");
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f.width} ${f.height}" width="${f.width}" height="${f.height}">
 <title>Vyo. Reads the repo. Draws the poster.</title>
@@ -345,7 +349,7 @@ ${drawText(f, art)}
 ${tiles}
 <g class="head type" fill="${INK}" font-size="${u(head.size)}"><text x="${u(head.x)}" y="${u(head.y)}">Reads the repo.</text><text x="${u(head.x)}" y="${u(head.y + head.lead)}">Draws the poster.</text></g>
 ${captionLines(f).map((line, i) => `<text class="mono type" x="${u(caption.x)}" y="${u(caption.y + i * caption.size * 1.6)}" font-size="${u(caption.size)}" fill="${INK}">${line}</text>`).join("")}
-<g id="word"><text class="head type" x="${u(word.x)}" y="${u(word.y)}" font-size="${u(word.size)}" fill="${INK}">vyo</text><circle id="dot" r="${u(word.size * 0.085)}" cy="${u(word.y - word.size * 0.085)}" fill="${DOT}"/></g>
+${LOGO.replace("<svg", `<svg class="type" x="${u(logo.x ?? logo.right - logo.width)}" y="${u(logo.y - (22 - LOGO_TOP) * k)}" width="${u(logo.width)}" height="${u(LOGO_H * k)}"`)}
 </svg>`;
 }
 const captionLines = (f) => f.caption.lines ?? [`${DATA.fileCount} files, one tile each. Bigger tile, more lines.`];
@@ -362,19 +366,10 @@ async function main() {
       verify(name, art);
       const page = await browser.newPage({ viewport: { width: f.width, height: f.height } });
       const wrap = (svg) => `<!doctype html><html lang="en"><meta charset="utf-8"><title>Vyo</title><style>body{margin:0;background:${PAPER}}svg{display:block}</style>${svg}</html>\n`;
-      await page.setContent(wrap(draw(f, art)));
+      const svg = draw(f, art);
+      await page.setContent(wrap(svg));
       await page.evaluate(() => document.fonts.ready);
-      // The dot needs the real width of "vyo", so it is set after the font loads and then baked in.
-      const svg = await page.evaluate(({ right, gap }) => {
-        const text = document.querySelector("#word text");
-        const dot = document.querySelector("#dot");
-        const r = +dot.getAttribute("r");
-        const w = text.getComputedTextLength();
-        if (right) text.setAttribute("x", (right - w - gap - 2 * r).toFixed(2));
-        dot.setAttribute("cx", (+text.getAttribute("x") + w + gap + r).toFixed(2));
-        return new XMLSerializer().serializeToString(document.querySelector("svg"));
-      }, { right: f.word.right && f.word.right * f.cell, gap: f.word.size * f.cell * 0.03 });
-      const boxes = await page.evaluate(() => [...document.querySelectorAll(".type, #dot")].map((el) => {
+      const boxes = await page.evaluate(() => [...document.querySelectorAll(".type")].map((el) => {
         const b = el.getBoundingClientRect();
         return [b.left, b.top, b.right, b.bottom];
       }));
@@ -386,8 +381,6 @@ async function main() {
       }
       fs.writeFileSync(path.join(OUT, `${name}.svg`), `${svg}\n`);
       fs.writeFileSync(path.join(OUT, `${name}.html`), wrap(svg));
-      await page.setContent(wrap(svg));
-      await page.evaluate(() => document.fonts.ready);
       await page.screenshot({ path: path.join(OUT, `${name}.png`) });
       await page.close();
     }

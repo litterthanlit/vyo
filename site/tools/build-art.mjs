@@ -4,7 +4,7 @@
 //   assets/og.jpg                       the share image
 //   the inline poster crop between <!-- reader:start --> and <!-- reader:end --> in index.html
 // Usage: node site/tools/build-art.mjs   (needs npm install in .cursor/skills/vyo, and VYO_CHROMIUM if Playwright has no browser)
-// The logo in the Vyo poster and og.jpg comes from the #logo-lockup symbol in index.html. Files in assets/img are
+// The logo in og.jpg is brand/logo-lockup.svg; the Vyo poster comes already signed. Files in assets/img are
 // cached for a year, so give a changed picture a new name. commit-mono-glyphs.json holds the outlines of
 // Commit Mono 400 (SIL OFL 1.1), 100 units per em, so the hero needs no font.
 import { readFileSync, writeFileSync } from "node:fs";
@@ -23,7 +23,6 @@ const n = (v) => +(+v).toFixed(2);
 const unesc = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
 
 let index = read("site/index.html");
-const [, lockupBox, lockup] = index.match(/<symbol id="logo-lockup" viewBox="([^"]+)">([\s\S]*?)<\/symbol>/);
 
 /** The parts of a poster SVG, in its own units. */
 function parts(svg) {
@@ -156,12 +155,8 @@ try {
   writeFileSync(site + "assets/img/v-wide.svg", hero("wide.svg", [624, 0, 1677, 1131]));
   writeFileSync(site + "assets/img/v-tall.svg", hero("poster.svg", [108, 0, 1944, 2160]));
 
-  const [bx, by, bw, bh] = lockupBox.split(" ").map(Number);
-  const logo = (x, y, w) => `<svg x="${x}" y="${y}" width="${w}" height="${(w * bh) / bw}" viewBox="${lockupBox}" color="${INK}">${lockup}</svg>`;
   const posters = Object.fromEntries(["leaflet", "nodemailer", "passlib", "tone", "express"].map((p) => [p, read(`${T}${p}.svg`)]));
-  // Right edge on the margin, letters standing on the caption's baseline (22 units down in the lockup).
-  const w = 252, k = w / bw;
-  posters.vyo = read(V + "poster.svg").replace(/<g id="word">[\s\S]*?<\/g>/, logo(2052 - w, 2592 - (22 - by) * k, w));
+  posters.vyo = read(V + "poster.svg");
   for (const [name, svg] of Object.entries(posters)) {
     for (const width of WIDTHS) {
       const height = (width * 5) / 4;
@@ -175,7 +170,7 @@ try {
   const face = `@font-face{font-family:D;src:url(data:font/woff2;base64,${readFileSync(site + "assets/fonts/inter-display-600.woff2").toString("base64")})}`;
   const og = `<style>${face}body{position:relative;width:1200px;height:630px;overflow:hidden}body>*{position:absolute}h1{left:56px;bottom:50px;margin:0;font:58px/64px D;letter-spacing:-.022em;color:${INK}}</style>`
     + `<div style="left:296px;top:0">${hero("wide.svg", [624, 0, 1677, 1131]).replace(/<style>.*?<\/style>/, "<style>.c{display:none}</style>").replace('width="1677" height="1131"', 'width="872" height="588"')}</div>`
-    + `<svg style="left:56px;top:52px" width="150" height="${(150 * bh) / bw}">${logo(0, 0, 150)}</svg><h1>Reads the repo.<br>Draws the poster.</h1>`;
+    + `${read("brand/logo-lockup.svg").replace("<svg", '<svg style="left:56px;top:52px" width="150"')}<h1>Reads the repo.<br>Draws the poster.</h1>`;
   writeFileSync(site + "assets/og.jpg", await shoot(og, 1200, 630, "jpeg", 90));
 } finally {
   await browser.close();
