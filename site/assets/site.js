@@ -102,7 +102,7 @@
   const showStars = (n) => {
     if (!(n > 0)) return;
     star.querySelector("[data-star-n]").textContent = n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, "")}k` : n;
-    star.setAttribute("aria-label", `Star litterthanlit/vyo on GitHub, ${n} ${n === 1 ? "star" : "stars"}`);
+    star.setAttribute("aria-label", `Star me: litterthanlit/vyo on GitHub, ${n} ${n === 1 ? "star" : "stars"}, opens in a new tab`);
   };
   let kept = null;
   try { kept = sessionStorage.getItem("vyo-stars"); } catch (_) {}
@@ -117,4 +117,49 @@
       })
       .catch(() => {});
   }
+
+  /* Star me: a press throws a few poster tiles. The link is left alone, and the tiles are gone in 0.7s. */
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const bits = ["#f5a9cb", "#35b47c", "#2350f0", "#e03c4e", "#b9a5f3", "#0b0b0c", "#3b82f6", "#a5dfcb", "#ff6a2b"];
+  const burst = () => {
+    if (still.matches || !star.animate) return;
+    const box = star.querySelector(".star-tile").getBoundingClientRect();
+    const layer = document.createElement("div");
+    layer.className = "star-bits";
+    layer.setAttribute("aria-hidden", "true");
+    const falls = bits.map((colour, i) => {
+      const bit = document.createElement("i");
+      const size = [14, 7, 10][i % 3];
+      bit.style.cssText = `left:${box.left + (box.width - size) / 2}px;top:${box.top + (box.height - size) / 2}px;width:${size}px;height:${size}px;background:${colour}`;
+      layer.append(bit);
+      /* Thrown up in a fan, then gravity: across at a steady speed, down with the square of time. */
+      const across = (i / (bits.length - 1) - 0.5) * 210 + Math.random() * 20 - 10;
+      const up = 70 + Math.random() * 100;
+      const turn = (across < 0 ? -1 : 1) * (90 + Math.random() * 180);
+      const path = Array.from({ length: 11 }, (_, k) => {
+        const t = k / 10;
+        return { transform: `translate(${across * t}px, ${330 * t * t - up * t}px) rotate(${turn * t}deg) scale(${Math.min(1, (1 - t) * 4)})` };
+      });
+      return bit.animate(path, { duration: 600 + Math.random() * 90, fill: "forwards" }).finished;
+    });
+    document.body.append(layer);
+    Promise.allSettled(falls).then(() => layer.remove());
+  };
+  /* A mouse bursts on the way down, before the new tab covers it. Touch and Enter burst on the click. */
+  let burstDown = false;
+  star.addEventListener("pointerdown", (e) => {
+    burstDown = e.pointerType === "mouse" && e.button === 0;
+    if (burstDown) burst();
+  });
+  star.addEventListener("click", () => {
+    if (!burstDown) burst();
+    burstDown = false;
+  });
+
+  /* One wiggle a session, two seconds after the hero has drawn itself. */
+  addEventListener("load", () => setTimeout(() => {
+    if (still.matches || document.hidden || star.matches(":hover, :focus") || !star.animate) return;
+    try { if (sessionStorage.getItem("vyo-wiggle")) return; sessionStorage.setItem("vyo-wiggle", 1); } catch (_) { return; }
+    star.querySelector("svg").animate({ transform: [0, -20, 16, -10, 5, 0].map((d) => `rotate(${d}deg)`) }, { duration: 700, easing: "ease-in-out" });
+  }, 3800));
 })();

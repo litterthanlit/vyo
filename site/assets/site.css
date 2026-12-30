@@ -54,11 +54,40 @@ main:focus { outline: none; }
 .logo { display: flex; align-items: center; min-height: 44px; }
 .nav nav { margin-left: auto; }
 .nav ul { display: flex; }
-.nav nav a, .nav-gh { display: flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 14px; font-size: 15px; text-decoration: none; }
-.nav nav a:hover, .nav-gh:hover { text-decoration: underline; }
-.nav-gh { margin-right: -14px; }
-.star-n:not(:empty) { margin-left: 6px; color: var(--ink-2); }
-@media (max-width: 719px) { .nav nav { display: none; } .nav-gh { margin-left: auto; } }
+.nav nav a { display: flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 14px; font-size: 15px; text-decoration: none; }
+.nav nav a:hover { text-decoration: underline; }
+@media (max-width: 719px) { .nav nav { display: none; } .star-slot { margin-left: auto; } }
+
+/* Star me: one straw tile and its label. The slot is as wide as the button with a count, so a late count moves no links.
+   The link itself never moves, only what is inside it, so a press near the edge still lands. */
+.star-slot { display: flex; justify-content: flex-end; min-width: 172px; }
+.star { text-decoration: none; }
+.star-btn { display: flex; align-items: center; gap: 8px; height: 44px; padding-right: 16px; background: var(--straw); font: 600 16px/1 var(--display); letter-spacing: -0.01em; white-space: nowrap; transform-origin: 50% 100%; }
+.star-tile { position: relative; }
+.star-tile::before { content: ""; position: absolute; inset: 0; background: #f5a9cb; opacity: 0; }
+.star-tile svg { position: relative; transform-origin: 50% 52.5%; } /* the middle of the star */
+.star-n:not(:empty) { margin-left: 7px; font-family: var(--body); font-weight: 400; }
+.star:focus-visible .star-tile::before { opacity: 1; }
+@media (hover: hover) { .star:hover .star-tile::before { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .star-btn { transition: transform 0.35s cubic-bezier(0.3, 2.4, 0.5, 1); }
+  .star:active .star-btn { transform: scale(0.97, 0.86); transition: transform 0.07s; }
+  .star-tile::before { transition: opacity 0s 0.09s; } /* the colour turns over while the tile is edge-on */
+  .star-tile svg { transition: transform 0.55s cubic-bezier(0.3, 2.2, 0.5, 1); }
+  .star:focus-visible .star-tile { animation: hop 0.36s; }
+  .star:focus-visible svg { transform: rotate(72deg); }
+  @media (hover: hover) {
+    .star:hover .star-tile { animation: hop 0.36s; }
+    .star:hover svg { transform: rotate(72deg); }
+  }
+}
+@keyframes hop {
+  25% { transform: translateY(-7px) scaleY(0.04); animation-timing-function: ease-out; }
+  55% { transform: translateY(-9px); animation-timing-function: ease-in; }
+  82% { transform: scale(1.05, 0.9); }
+}
+.star-bits { position: fixed; inset: 0; z-index: 20; overflow: hidden; pointer-events: none; }
+.star-bits i { position: absolute; }
 
 /* Hero. The V hangs from the header; the headline sits in the space its left arm leaves. */
 .hero-v { display: block; }
