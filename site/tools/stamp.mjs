@@ -1,4 +1,4 @@
-// Rewrites the ?v= query on assets/site.css and assets/site.js in index.html
+// Rewrites the ?v= query on assets/site.css, assets/site.js and assets/play.js in index.html
 // to the first 8 hex chars of each file's sha256. No deps.
 // Usage: node site/tools/stamp.mjs [--check]   (--check exits 1 on drift, writes nothing)
 import { createHash } from "node:crypto";
@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const site = fileURLToPath(new URL("..", import.meta.url));
 const indexPath = site + "index.html";
 const check = process.argv.includes("--check");
-const files = ["assets/site.css", "assets/site.js"];
+const files = ["assets/site.css", "assets/site.js", "assets/play.js"];
 
 let html = readFileSync(indexPath, "utf8");
 const stale = [];

@@ -54,15 +54,49 @@ main:focus { outline: none; }
 .logo { display: flex; align-items: center; min-height: 44px; }
 .nav nav { margin-left: auto; }
 .nav ul { display: flex; }
-.nav nav a, .nav-gh { display: flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 14px; font-size: 15px; text-decoration: none; }
-.nav nav a:hover, .nav-gh:hover { text-decoration: underline; }
-.nav-gh { margin-right: -14px; }
-.star-n:not(:empty) { margin-left: 6px; color: var(--ink-2); }
-@media (max-width: 719px) { .nav nav { display: none; } .nav-gh { margin-left: auto; } }
+.nav nav a { display: flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 14px; font-size: 15px; text-decoration: none; }
+.nav nav a:hover { text-decoration: underline; }
+@media (max-width: 719px) { .nav nav { display: none; } .star-slot { margin-left: auto; } }
+
+/* Star me: one straw tile and its label. The slot is as wide as the button with a count, so a late count moves no links.
+   The link itself never moves, only what is inside it, so a press near the edge still lands. */
+.star-slot { display: flex; justify-content: flex-end; min-width: 172px; }
+.star { text-decoration: none; }
+.star-btn { display: flex; align-items: center; gap: 8px; height: 44px; padding-right: 16px; background: var(--straw); font: 600 16px/1 var(--display); letter-spacing: -0.01em; white-space: nowrap; transform-origin: 50% 100%; }
+.star-tile { position: relative; }
+.star-tile::before { content: ""; position: absolute; inset: 0; background: #f5a9cb; opacity: 0; }
+.star-tile svg { position: relative; transform-origin: 50% 52.3%; } /* the middle of the star. GitHub's cat is a hole in it, so it takes the tile's colour */
+.star-n:not(:empty) { margin-left: 7px; font-family: var(--body); font-weight: 400; }
+.star:focus-visible .star-tile::before { opacity: 1; }
+@media (hover: hover) { .star:hover .star-tile::before { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .star-btn { transition: transform 0.35s cubic-bezier(0.3, 2.4, 0.5, 1); }
+  .star:active .star-btn { transform: scale(0.97, 0.86); transition: transform 0.07s; }
+  .star-tile::before { transition: opacity 0s 0.09s; } /* the colour turns over while the tile is edge-on */
+  .star-tile svg { transition: transform 0.7s cubic-bezier(0.3, 1.35, 0.5, 1); } /* a whole turn, so the cat lands upright */
+  .star:focus-visible .star-tile { animation: hop 0.36s; }
+  .star:focus-visible svg { transform: rotate(360deg); }
+  @media (hover: hover) {
+    .star:hover .star-tile { animation: hop 0.36s; }
+    .star:hover svg { transform: rotate(360deg); }
+  }
+}
+@keyframes hop {
+  25% { transform: translateY(-7px) scaleY(0.04); animation-timing-function: ease-out; }
+  55% { transform: translateY(-9px); animation-timing-function: ease-in; }
+  82% { transform: scale(1.05, 0.9); }
+}
+.star-bits { position: fixed; inset: 0; z-index: 20; overflow: hidden; pointer-events: none; }
+.star-bits i { position: absolute; }
 
 /* Hero. The V hangs from the header; the headline sits in the space its left arm leaves. */
-.hero-v { display: block; }
+.hero-v { position: relative; }
+.hero-v picture { display: block; }
 .hero-v img { width: 100%; max-height: 60svh; object-fit: contain; object-position: 100% 0; }
+/* play.js lays a canvas and a button over the picture. The headline stays above both, so it can be selected. */
+.hero-v canvas { position: absolute; max-width: none; pointer-events: none; }
+.hero-v button { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; cursor: default; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.hero-v button:focus-visible { outline-offset: -3px; }
 .hero h1 { margin-top: 28px; font-size: clamp(34px, 11.4vw, 84px); line-height: 1.08; letter-spacing: -0.024em; }
 .hero-foot { margin-top: 18px; }
 .lede { max-width: 33em; color: var(--ink-2); }
@@ -77,7 +111,7 @@ main:focus { outline: none; }
   .hero-v, .hero h1 { grid-area: 1 / 1; }
   .hero-v { justify-self: end; }
   .hero-v img { width: auto; height: var(--h); max-height: none; aspect-ratio: 1677 / 1131; max-width: none; }
-  .hero h1 { align-self: end; margin: 0 0 -0.16em; font-size: min(80px, (var(--w) - 0.98 * var(--h) - 32px) / 8.65); }
+  .hero h1 { position: relative; place-self: end start; margin: 0 0 -0.16em; font-size: min(80px, (var(--w) - 0.98 * var(--h) - 32px) / 8.65); }
   .hero-foot { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px 56px; margin-top: 44px; }
   /* The V's foot starts 0.999 of its height from the right edge; the command lines up with it. */
   .cta { flex: none; justify-content: space-between; width: calc(0.999 * var(--h)); margin: 0; }
