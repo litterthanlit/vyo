@@ -24,8 +24,8 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/inter-display-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
-<!-- asset ?v= values are content hashes; run node site/tools/stamp.mjs after editing site.css or site.js -->
-<link rel="stylesheet" href="assets/site.css?v=1a4d3a82">
+<!-- asset ?v= values are content hashes; run node site/tools/stamp.mjs after editing site.css, site.js or play.js -->
+<link rel="stylesheet" href="assets/site.css?v=c3bf8b7a">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -56,12 +56,14 @@
 <main id="main" tabindex="-1">
 
 <section class="hero wrap" aria-labelledby="hero-title">
-  <picture class="hero-v">
+  <div class="hero-v">
+  <picture>
     <source media="(min-width: 900px) and (prefers-reduced-motion: reduce)" srcset="assets/img/v-wide.svg#still" width="1677" height="1131">
     <source media="(min-width: 900px)" srcset="assets/img/v-wide.svg" width="1677" height="1131">
     <source media="(prefers-reduced-motion: reduce)" srcset="assets/img/v-tall.svg#still" width="1944" height="2160">
     <img src="assets/img/v-tall.svg" width="1944" height="2160" alt="A large letter V. Its left arm is Vyo’s own source code in white on black, and its right arm is colour tiles, one for each of its 95 files." fetchpriority="high">
   </picture>
+  </div>
   <h1 id="hero-title">Reads the repo.<br>Draws the poster.</h1>
   <div class="hero-foot">
     <p class="lede">Vyo helps Cursor, Claude Code or Codex explain a repository as one poster, made from its own code.</p>
@@ -339,5 +341,6 @@
 </dialog>
 
 <script src="assets/site.js?v=8971d04c" defer></script>
+<script src="assets/play.js?v=f45a729b" defer></script>
 </body>
 </html>
