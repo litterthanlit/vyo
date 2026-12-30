@@ -1,0 +1,579 @@
+{
+ "scanHash": "54874f49582c",
+ "fileCount": 95,
+ "lines": 25352,
+ "textFile": "tools/lib/scan/index.mjs",
+ "text": "// scanRepo: repo directory -> FactsFile (CONTRACTS §2). Deterministic, read-only, no dependencies. import path from \"node:path\"; import { factsHash } from \"../hash.mjs\"; import { listFiles, readSourceFiles } from \"./files.mjs\"; import { scanJs, stripPy, stripSql, prepareMdx } from \"./tokenize.mjs\"; import { buildPackageIndex, buildTsconfigResolver } from \"./packages.mjs\"; import { resolveAll } from \"./imports.mjs\"; import { FactSet } from \"./facts.mjs\"; import { detectFileRoutes, detectClientRoutes } from \"./detect-routes.mjs\"; import { detectPythonEndpoints } from \"./detect-python.mjs\"; import { detectHttpEndpoints } from \"./detect-http.mjs\"; import { detectTables } from \"./detect-tables.mjs\"; import { detectJobs } from \"./detect-jobs.mjs\"; import { detectServices } from \"./detect-services.mjs\"; import { computeAreas, areaFacts, areaId } from \"./areas.mjs\"; import { detectUses } from \"./uses.mjs\"; import { detectKit } from \"./kit.mjs\"; import { cmp, extname, pub, sortedUnique } from \"./util.mjs\"; const UNRESOLVED_CAP = 200; // Replace raw entries as we go so the detector pipeline only retains normalized code. function tokenize(sources, diag) { for (const [rel, f] of sources) { const ext = extname(rel); const text = f.text.replace(/^\\uFEFF/, \"\").replace(/\\r\\n?/g, \"\\n\"); let code; let strings = []; try { if (ext === \".py\") code = stripPy(text); else if (ext === \".sql\") code = stripSql(text); else if (ext === \".mdx\") code = scanJs(prepareMdx(text)).code; else if (ext === \".md\") code = \"\"; else { const r = scanJs(text); code = r.code; strings = r.strings; } } catch (e) { diag.errors.push(`tokenize ${rel}: ${e.message}`); code = text; } sources.set(rel, { code, strings, loc: f.loc, gen: f.gen }); } } // Run detectors in dependency order. Jobs can claim endpoints before package // collisions are split. References must use the final, disambiguated ids. function detect(inputs, res, diag) { const { sources, pkgIndex } = inputs; const facts = new FactSet(); const ctx = { ...inputs, facts, named: res.named, ext: res.ext, resolveSpec: res.resolveSpec, }; const guard = (name, fn) => { const s = Date.now(); try { return fn(); } catch (e) { diag.errors.push(`${name}: ${e && e.stack ? e.stack.split(\"\\n\").slice(0, 2).join(\" \") : e}`); return undefined; } finally { diag.ms[name] = Date.now() - s; } }; guard(\"routes\", () => detectFileRoutes(ctx)); guard(\"clientRoutes\", () => detectClientRoutes(ctx)); guard(\"python\", () => detectPythonEndpoints(ctx)); guard(\"http\", () => detectHttpEndpoints(ctx)); const tables = guard(\"tables\", () => detectTables(ctx)) || { drizzleVars: new Map(), pyClasses: new Map() }; guard(\"jobs\", () => detectJobs(ctx)); const pkgUses = guard(\"services\", () => detectServices(ctx)) || []; facts.splitPackageCollisions(pkgIndex.pkgOf); const baseFacts = facts.toFacts(); const useSet = guard(\"uses\", () => detectUses({ sources, facts: baseFacts, named: res.named, ...tables })) || new Set(); for (const [f, id, via] of pkgUses) useSet.add(`${f}\\0${id}\\0${via}`); const uses = [...useSet].map((s) => s.split(\"\\0\")); uses.sort((a, b) => cmp(a[0], b[0]) || cmp(a[1], b[1]) || cmp(a[2], b[2])); return { baseFacts, uses }; } function fileRecords({ sources, pkgIndex }, baseFacts, res) { const defines = new Map(); for (const f of baseFacts) { if (![\"screen\", \"endpoint\", \"table\", \"job\"].includes(f.kind)) continue; for (const file of f.files) { if (!defines.has(file)) defines.set(file, []); defines.get(file).push(f.id); } } const { areaOfFile, areas } = computeAreas({ sources, pkgIndex, defines }); const info = new Map(); for (const [file, src] of sources) { const rec = { area: areaId(areaOfFile.get(file)), loc: src.loc }; if (src.gen) rec.gen = 1; if (res.data.has(file)) rec.data = 1; if (defines.has(file)) rec.defines = defines.get(file).sort(cmp); info.set(file, rec); } const kit = detectKit({ imports: res.imports, info, pkgOf: pkgIndex.pkgOf }); for (const k of kit) info.get(k).kit = 1; return { files: Object.fromEntries(info), areas }; } export function scanRepoDetailed(dirArg) { const dir = path.resolve(dirArg); const diag = { errors: [], skipped: null, git: false, files: 0, ms: {} }; const t0 = Date.now(); const lap = (name, t) => (diag.ms[name] = Date.now() - t); let t = Date.now(); const { paths: allPaths, git } = listFiles(dir); diag.git = git; const allPathSet = new Set(allPaths); const { files: sources, skipped, excluded } = readSourceFiles(dir, allPaths); diag.skipped = skipped; lap(\"read\", t); t = Date.now(); tokenize(sources, diag); diag.files = sources.size; lap(\"tokenize\", t); t = Date.now(); const repoName = path.basename(dir); const pkgIndex = buildPackageIndex(dir, allPaths); const tsconfig = buildTsconfigResolver(dir, allPathSet); const res = resolveAll({ sources, allPathSet, pkgIndex, tsconfig }); lap(\"imports\", t); diag.parseFailures = [...pkgIndex.failures, ...tsconfig.failures].sort(cmp); const inputs = { dir, allPaths, allPathSet, sources, pkgIndex, repoName }; const { baseFacts, uses } = detect(inputs, res, diag); const { files, areas } = fileRecords(inputs, baseFacts, res); const allFacts = [...baseFacts, ...areaFacts(areas, repoName)].sort((a, b) => cmp(a.id, b.id)); const pkgs = sortedUnique([...sources.keys()].map((f) => pub(pkgIndex.pkgOf(f)))); const ranked = [...res.unresolved].sort((a, b) => b[1] - a[1] || cmp(a[0], b[0])); diag.unresolvedTotal = ranked.reduce((total, [, count]) => total + count, 0); diag.unresolvedTop = ranked.slice(0, 10); const body = { version: 1, empty: !allFacts.some((f) => f.kind !== \"area\"), repo: { name: repoName, packages: pkgs.length ? pkgs : [\".\"] }, facts: allFacts, files, imports: res.imports, uses, unresolved: Object.fromEntries(ranked.slice(0, UNRESOLVED_CAP)), excluded, }; const out = { ...body, hash: factsHash(body) }; diag.ms.total = Date.now() - t0; return { facts: out, diag }; } export function scanRepo(dir) { return scanRepoDetailed(dir).facts; }",
+ "files": [
+  {
+   "file": "SKILL.md",
+   "folder": ".",
+   "loc": 293,
+   "mark": "`"
+  },
+  {
+   "file": "examples/posters/build.mjs",
+   "folder": "examples/posters",
+   "loc": 60,
+   "mark": "\""
+  },
+  {
+   "file": "examples/posters/wings-mask.mjs",
+   "folder": "examples/posters",
+   "loc": 51,
+   "mark": "*"
+  },
+  {
+   "file": "tools/lib/band.mjs",
+   "folder": "tools/lib",
+   "loc": 38,
+   "mark": "\""
+  },
+  {
+   "file": "tools/lib/browser.mjs",
+   "folder": "tools/lib",
+   "loc": 24,
+   "mark": "}"
+  },
+  {
+   "file": "tools/lib/check.mjs",
+   "folder": "tools/lib",
+   "loc": 660,
+   "mark": "\""
+  },
+  {
+   "file": "tools/lib/cover-page.js",
+   "folder": "tools/lib",
+   "loc": 1454,
+   "mark": "+"
+  },
+  {
+   "file": "tools/lib/cover-render.mjs",
+   "folder": "tools/lib",
+   "loc": 156,
+   "mark": "<"
+  },
+  {
+   "file": "tools/lib/cover-report.mjs",
+   "folder": "tools/lib",
+   "loc": 138,
+   "mark": "`"
+  },
+  {
+   "file": "tools/lib/cover-sketch.mjs",
+   "folder": "tools/lib",
+   "loc": 94,
+   "mark": "+"
+  },
+  {
+   "file": "tools/lib/cover.mjs",
+   "folder": "tools/lib",
+   "loc": 993,
+   "mark": ","
+  },
+  {
+   "file": "tools/lib/fields/bleed.mjs",
+   "folder": "tools/lib/fields",
+   "loc": 33,
+   "mark": "*"
+  },
+  {
+   "file": "tools/lib/fields/chords.mjs",
+   "folder": "tools/lib/fields",
+   "loc": 235,
+   "mark": ","
+  },
+  {
+   "file": "tools/lib/fields/contour.mjs",
+   "folder": "tools/lib/fields",
+   "loc": 69,
+   "mark": "+"
+  },
+  {
+   "file": "tools/lib/fields/glyph.mjs",
+   "folder": "tools/lib/fields",
+   "loc": 72,
+   "mark": ","
+  },
+  {
+   "file": "tools/lib/fields/index.mjs",
+   "folder": "tools/lib/fields",
+   "loc": 183,
+   "mark": "\""
+  },
+  {
+   "file": "tools/lib/fields/orbit.mjs",
+   "folder": "tools/lib/fields",
+   "loc": 183,
+   "mark": "+"
+  },
+  {
+   "file": "tools/lib/fields/pose.mjs",
+   "folder": "tools/lib/fields",
+   "loc": 158,
+   "mark": "*"
+  },
+  {
+   "file": "tools/lib/fields/radial.mjs",
+   "folder": "tools/lib/fields",
+   "loc": 42,
+   "mark": ","
+  },
+  {
+   "file": "tools/lib/fields/river.mjs",
+   "folder": "tools/lib/fields",
+   "loc": 185,
+   "mark": "/"
+  },
+  {
+   "file": "tools/lib/fields/scatter.mjs",
+   "folder": "tools/lib/fields",
+   "loc": 36,
+   "mark": ","
+  },
+  {
+   "file": "tools/lib/fields/seismic.mjs",
+   "folder": "tools/lib/fields",
+   "loc": 154,
+   "mark": "/"
+  },
+  {
+   "file": "tools/lib/fields/shape-relief.mjs",
+   "folder": "tools/lib/fields",
+   "loc": 559,
+   "mark": "]"
+  },
+  {
+   "file": "tools/lib/fields/shape-rings.mjs",
+   "folder": "tools/lib/fields",
+   "loc": 776,
+   "mark": "["
+  },
+  {
+   "file": "tools/lib/fields/shape-symbols.mjs",
+   "folder": "tools/lib/fields",
+   "loc": 97,
+   "mark": "/"
+  },
+  {
+   "file": "tools/lib/fields/shape.mjs",
+   "folder": "tools/lib/fields",
+   "loc": 23,
+   "mark": "/"
+  },
+  {
+   "file": "tools/lib/fields/shatter.mjs",
+   "folder": "tools/lib/fields",
+   "loc": 48,
+   "mark": "+"
+  },
+  {
+   "file": "tools/lib/fields/slabs.mjs",
+   "folder": "tools/lib/fields",
+   "loc": 31,
+   "mark": ","
+  },
+  {
+   "file": "tools/lib/fields/sphere.mjs",
+   "folder": "tools/lib/fields",
+   "loc": 59,
+   "mark": ","
+  },
+  {
+   "file": "tools/lib/fields/spiral.mjs",
+   "folder": "tools/lib/fields",
+   "loc": 30,
+   "mark": "*"
+  },
+  {
+   "file": "tools/lib/fields/terrain.mjs",
+   "folder": "tools/lib/fields",
+   "loc": 175,
+   "mark": "/"
+  },
+  {
+   "file": "tools/lib/fields/wave.mjs",
+   "folder": "tools/lib/fields",
+   "loc": 84,
+   "mark": ":"
+  },
+  {
+   "file": "tools/lib/fill.js",
+   "folder": "tools/lib",
+   "loc": 272,
+   "mark": "\""
+  },
+  {
+   "file": "tools/lib/frame.mjs",
+   "folder": "tools/lib",
+   "loc": 218,
+   "mark": ":"
+  },
+  {
+   "file": "tools/lib/geometry.mjs",
+   "folder": "tools/lib",
+   "loc": 474,
+   "mark": "]"
+  },
+  {
+   "file": "tools/lib/git.mjs",
+   "folder": "tools/lib",
+   "loc": 20,
+   "mark": "\""
+  },
+  {
+   "file": "tools/lib/hash.mjs",
+   "folder": "tools/lib",
+   "loc": 34,
+   "mark": "/"
+  },
+  {
+   "file": "tools/lib/init.mjs",
+   "folder": "tools/lib",
+   "loc": 51,
+   "mark": "\""
+  },
+  {
+   "file": "tools/lib/inspect.js",
+   "folder": "tools/lib",
+   "loc": 88,
+   "mark": ":"
+  },
+  {
+   "file": "tools/lib/jargon.mjs",
+   "folder": "tools/lib",
+   "loc": 22,
+   "mark": "\""
+  },
+  {
+   "file": "tools/lib/layout-chrome.mjs",
+   "folder": "tools/lib",
+   "loc": 255,
+   "mark": ":"
+  },
+  {
+   "file": "tools/lib/luminous-page.js",
+   "folder": "tools/lib",
+   "loc": 2851,
+   "mark": "="
+  },
+  {
+   "file": "tools/lib/luminous-render.mjs",
+   "folder": "tools/lib",
+   "loc": 12,
+   "mark": "/"
+  },
+  {
+   "file": "tools/lib/luminous-strata.mjs",
+   "folder": "tools/lib",
+   "loc": 272,
+   "mark": "|"
+  },
+  {
+   "file": "tools/lib/luminous/collage-motion.js",
+   "folder": "tools/lib/luminous",
+   "loc": 201,
+   "mark": "#"
+  },
+  {
+   "file": "tools/lib/luminous/compose.mjs",
+   "folder": "tools/lib/luminous",
+   "loc": 178,
+   "mark": "<"
+  },
+  {
+   "file": "tools/lib/luminous/contour-motion.js",
+   "folder": "tools/lib/luminous",
+   "loc": 1054,
+   "mark": "+"
+  },
+  {
+   "file": "tools/lib/luminous/fonts.mjs",
+   "folder": "tools/lib/luminous",
+   "loc": 32,
+   "mark": "\""
+  },
+  {
+   "file": "tools/lib/luminous/palettes.mjs",
+   "folder": "tools/lib/luminous",
+   "loc": 91,
+   "mark": "#"
+  },
+  {
+   "file": "tools/lib/luminous/serif.js",
+   "folder": "tools/lib/luminous",
+   "loc": 125,
+   "mark": ";"
+  },
+  {
+   "file": "tools/lib/luminous/stage.js",
+   "folder": "tools/lib/luminous",
+   "loc": 116,
+   "mark": ";"
+  },
+  {
+   "file": "tools/lib/luminous/treatments/collage.js",
+   "folder": "tools/lib/luminous/treatments",
+   "loc": 248,
+   "mark": "#"
+  },
+  {
+   "file": "tools/lib/luminous/treatments/contour.js",
+   "folder": "tools/lib/luminous/treatments",
+   "loc": 45,
+   "mark": ":"
+  },
+  {
+   "file": "tools/lib/luminous/treatments/raster.js",
+   "folder": "tools/lib/luminous/treatments",
+   "loc": 173,
+   "mark": "#"
+  },
+  {
+   "file": "tools/lib/mask.mjs",
+   "folder": "tools/lib",
+   "loc": 312,
+   "mark": "]"
+  },
+  {
+   "file": "tools/lib/parts.mjs",
+   "folder": "tools/lib",
+   "loc": 467,
+   "mark": "?"
+  },
+  {
+   "file": "tools/lib/place.mjs",
+   "folder": "tools/lib",
+   "loc": 258,
+   "mark": "="
+  },
+  {
+   "file": "tools/lib/plate-page.js",
+   "folder": "tools/lib",
+   "loc": 800,
+   "mark": ";"
+  },
+  {
+   "file": "tools/lib/plate-render.mjs",
+   "folder": "tools/lib",
+   "loc": 226,
+   "mark": ","
+  },
+  {
+   "file": "tools/lib/plates/blueprint.mjs",
+   "folder": "tools/lib/plates",
+   "loc": 937,
+   "mark": ";"
+  },
+  {
+   "file": "tools/lib/plates/index.mjs",
+   "folder": "tools/lib/plates",
+   "loc": 33,
+   "mark": "\""
+  },
+  {
+   "file": "tools/lib/plates/topo.mjs",
+   "folder": "tools/lib/plates",
+   "loc": 744,
+   "mark": "*"
+  },
+  {
+   "file": "tools/lib/png-mask.mjs",
+   "folder": "tools/lib",
+   "loc": 66,
+   "mark": "/"
+  },
+  {
+   "file": "tools/lib/png.mjs",
+   "folder": "tools/lib",
+   "loc": 158,
+   "mark": "="
+  },
+  {
+   "file": "tools/lib/recent.mjs",
+   "folder": "tools/lib",
+   "loc": 71,
+   "mark": "*"
+  },
+  {
+   "file": "tools/lib/render.mjs",
+   "folder": "tools/lib",
+   "loc": 699,
+   "mark": "\""
+  },
+  {
+   "file": "tools/lib/scan/areas.mjs",
+   "folder": "tools/lib/scan",
+   "loc": 144,
+   "mark": ")"
+  },
+  {
+   "file": "tools/lib/scan/detect-http.mjs",
+   "folder": "tools/lib/scan",
+   "loc": 382,
+   "mark": "\\"
+  },
+  {
+   "file": "tools/lib/scan/detect-jobs.mjs",
+   "folder": "tools/lib/scan",
+   "loc": 107,
+   "mark": "\\"
+  },
+  {
+   "file": "tools/lib/scan/detect-python.mjs",
+   "folder": "tools/lib/scan",
+   "loc": 213,
+   "mark": "\\"
+  },
+  {
+   "file": "tools/lib/scan/detect-routes.mjs",
+   "folder": "tools/lib/scan",
+   "loc": 225,
+   "mark": "\\"
+  },
+  {
+   "file": "tools/lib/scan/detect-services.mjs",
+   "folder": "tools/lib/scan",
+   "loc": 175,
+   "mark": "\""
+  },
+  {
+   "file": "tools/lib/scan/detect-tables.mjs",
+   "folder": "tools/lib/scan",
+   "loc": 165,
+   "mark": "\\"
+  },
+  {
+   "file": "tools/lib/scan/draft.mjs",
+   "folder": "tools/lib/scan",
+   "loc": 133,
+   "mark": "|"
+  },
+  {
+   "file": "tools/lib/scan/facts.mjs",
+   "folder": "tools/lib/scan",
+   "loc": 132,
+   "mark": "\\"
+  },
+  {
+   "file": "tools/lib/scan/files.mjs",
+   "folder": "tools/lib/scan",
+   "loc": 247,
+   "mark": "\""
+  },
+  {
+   "file": "tools/lib/scan/glob.mjs",
+   "folder": "tools/lib/scan",
+   "loc": 35,
+   "mark": "^"
+  },
+  {
+   "file": "tools/lib/scan/http-uses.mjs",
+   "folder": "tools/lib/scan",
+   "loc": 92,
+   "mark": "|"
+  },
+  {
+   "file": "tools/lib/scan/imports.mjs",
+   "folder": "tools/lib/scan",
+   "loc": 337,
+   "mark": "\\"
+  },
+  {
+   "file": "tools/lib/scan/index.mjs",
+   "folder": "tools/lib/scan",
+   "loc": 149,
+   "mark": "}"
+  },
+  {
+   "file": "tools/lib/scan/kit.mjs",
+   "folder": "tools/lib/scan",
+   "loc": 26,
+   "mark": "|"
+  },
+  {
+   "file": "tools/lib/scan/names.mjs",
+   "folder": "tools/lib/scan",
+   "loc": 170,
+   "mark": "\""
+  },
+  {
+   "file": "tools/lib/scan/packages.mjs",
+   "folder": "tools/lib/scan",
+   "loc": 154,
+   "mark": "!"
+  },
+  {
+   "file": "tools/lib/scan/pyutil.mjs",
+   "folder": "tools/lib/scan",
+   "loc": 109,
+   "mark": "\\"
+  },
+  {
+   "file": "tools/lib/scan/routes.mjs",
+   "folder": "tools/lib/scan",
+   "loc": 68,
+   "mark": "\\"
+  },
+  {
+   "file": "tools/lib/scan/show.mjs",
+   "folder": "tools/lib/scan",
+   "loc": 145,
+   "mark": ")"
+  },
+  {
+   "file": "tools/lib/scan/tokenize.mjs",
+   "folder": "tools/lib/scan",
+   "loc": 249,
+   "mark": "="
+  },
+  {
+   "file": "tools/lib/scan/uses.mjs",
+   "folder": "tools/lib/scan",
+   "loc": 78,
+   "mark": "\\"
+  },
+  {
+   "file": "tools/lib/scan/util.mjs",
+   "folder": "tools/lib/scan",
+   "loc": 65,
+   "mark": "\""
+  },
+  {
+   "file": "tools/lib/shape-report.mjs",
+   "folder": "tools/lib",
+   "loc": 250,
+   "mark": "}"
+  },
+  {
+   "file": "tools/lib/silhouettes.mjs",
+   "folder": "tools/lib",
+   "loc": 298,
+   "mark": "\""
+  },
+  {
+   "file": "tools/lib/sketch.mjs",
+   "folder": "tools/lib",
+   "loc": 252,
+   "mark": ")"
+  },
+  {
+   "file": "tools/lib/spec.mjs",
+   "folder": "tools/lib",
+   "loc": 1061,
+   "mark": "!"
+  },
+  {
+   "file": "tools/postinstall.mjs",
+   "folder": "tools",
+   "loc": 2,
+   "mark": "/"
+  },
+  {
+   "file": "tools/vyo.mjs",
+   "folder": "tools",
+   "loc": 1093,
+   "mark": "\""
+  }
+ ]
+}
