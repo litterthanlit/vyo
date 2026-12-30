@@ -47,12 +47,18 @@ test("a packed, installed vyo inits the skill and renders a passing wave poster"
   const vyo = (...args) => run("npx", ["--no-install", "vyo", ...args], app);
 
   const init = vyo("init", "--cursor", "--dir", app);
-  for (const f of ["SKILL.md", "examples.md", "plain-language-rules.md", "project-context.example.md", "collage/hypher.json", "collage/redis.json", "collage/git.json", "collage/express.json"]) {
+  for (const f of ["SKILL.md", "examples.md", "plain-language-rules.md", "project-context.example.md", "tiles/README.md", ...["leaflet", "nodemailer", "passlib", "tone", "express"].flatMap((n) => [`tiles/${n}.json`, `tiles/${n}-tiles.json`]), "collage/hypher.json", "collage/redis.json", "collage/git.json", "collage/express.json"]) {
     const file = path.join(app, ".cursor", "skills", "vyo", f);
     assert.ok(fs.existsSync(file), `init wrote ${file}`);
     assert.ok(init.stdout.includes(file), `init printed ${file}`);
   }
   assert.ok(!fs.existsSync(path.join(app, ".claude")), "--cursor alone writes no .claude folder");
+
+  // The worked tiles posters render from the installed copy with nothing but their two files.
+  const worked = path.join(app, ".cursor", "skills", "vyo", "tiles", "leaflet.json");
+  const tiles = vyo("render", worked, "--out", path.join(tmp, "worked"), "--no-pdf");
+  assert.match(tiles.stdout, /^PASS$/m);
+  for (const f of ["leaflet.png", "leaflet-thumb.png", "leaflet.svg", "leaflet.html"]) assert.ok(fs.statSync(path.join(tmp, "worked", f)).size > 0, `render wrote ${f}`);
 
   const repo = path.join(tmp, "recipe");
   fs.cpSync(path.join(HERE, "fixtures", "recipe"), repo, { recursive: true });

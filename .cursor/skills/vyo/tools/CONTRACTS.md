@@ -15,6 +15,7 @@ repo ──scan──▶ <repo>-facts.json ──compose (optional preset)──
 | Parts | `tools/lib/parts.mjs` | Facts → the parts a field or plate draws (§4b). Pure |
 | Fields | `tools/lib/fields/*.mjs` | One layout per field kind and the registry `FIELDS`. Pure: render inlines them into the page, `sketch` imports them (§4b) |
 | Plates | `tools/lib/plates/*.mjs`, `tools/lib/plate-render.mjs`, `tools/lib/plate-page.js` | Pure vector data-as-art plates (`topo`, `blueprint`) and registry `PLATES` (§3d) |
+| Tiles | `tools/lib/tiles/*.mjs` | The default poster: reads the source for compose, packs, colours and letters the object, and draws it as one SVG (§3f) |
 | Fill | `tools/lib/fill.js` | Runs in the page. Samples each region's outline into rows, fills them with words, lays out fields, draws dots and hairline routes, places the texts, applies motion |
 | Render and check | `tools/vyo.mjs`, `tools/lib/render.mjs`, `tools/lib/check.mjs`, `tools/lib/inspect.js` | Page shell, fonts, palette, footer, Playwright screenshot and PDF, and the checks |
 
@@ -33,18 +34,20 @@ vyo show    <facts.json>
 vyo parts   <facts.json> [--field wave|terrain|river|shape|radial|sphere|scatter|shatter|glyph|bleed|slabs|spiral|contour|seismic|orbit] [--split <part id>]...
 vyo shapes  [--log <file>]
 vyo presets [<id>]
-vyo compose <facts.json> [--frame loose|swiss|signal|cover|plate|luminous] [--plate topo|blueprint] [--field wave|terrain|river|shape|radial|sphere|scatter|shatter|glyph|bleed|slabs|spiral|contour|seismic|orbit] [--style rings|relief|symbols|obsidian|alabaster|optics|riso|contour] [--palette crimson|pine|abyss|vermilion|cobalt] [--look living|xerox|spin] [--finish type|studio|halftone|wireframe] [--layout classic|editorial|blueprint|macro] [--ground <ground>] [--format poster|square|og] [--crop center|bleed-right|macro] [--split <part id>]... [--seed <n>] [--accent <part id>] [--from <preset>] [--repo <dir>] [--theme light|dark|obsidian|alabaster] [--out <spec.json>] [--shapes-log <file>] [--force]
+vyo compose <facts.json> --repo <repo-dir> [--unit file|function|block|line|folder|group] [--ground paper|straw|pink] [--seed <n>] [--passage <file>] [--start "<first words>"] [--out <spec.json>] [--keep] [--force]   # tiles, the default
+vyo compose <facts.json> [--frame loose|swiss|signal|cover|plate|luminous|tiles] [--plate topo|blueprint] [--field wave|terrain|river|shape|radial|sphere|scatter|shatter|glyph|bleed|slabs|spiral|contour|seismic|orbit] [--style rings|relief|symbols|obsidian|alabaster|optics|riso|contour] [--palette crimson|pine|abyss|vermilion|cobalt] [--look living|xerox|spin] [--finish type|studio|halftone|wireframe] [--layout classic|editorial|blueprint|macro] [--ground <ground>] [--format poster|square|og] [--crop center|bleed-right|macro] [--split <part id>]... [--seed <n>] [--accent <part id>] [--from <preset>] [--repo <dir>] [--theme light|dark|obsidian|alabaster] [--out <spec.json>] [--shapes-log <file>] [--force]
 vyo sketch  <spec.json> [--strict] [--facts <facts.json>]
 vyo render  <spec.json> [--out <dir>] [--facts <facts.json>] [--no-png] [--no-pdf] [--gif] [--paper fit|a4|letter]
 vyo series  <spec1.json> <spec2.json> [...] --out <base> [--facts <facts.json>] [--gif]
 vyo check   <spec.json> [--facts <facts.json>]
 ```
 
-- `init` copies `SKILL.md`, `examples.md`, `plain-language-rules.md` and `project-context.example.md` into `<editor>/skills/vyo/` of `--dir` (default `.`) for each of `--cursor` (`.cursor`) and `--claude` (`.claude`); with neither flag, for the editor folders the repo has, or both if it has neither. `--codex` writes one block between `<!-- vyo:begin` and `<!-- vyo:end -->` at the end of `AGENTS.md`, pointing at the first skill path, and replaces it on a rerun. It prints `Wrote <path>` per file.
+- `init` copies `SKILL.md`, `examples.md`, `plain-language-rules.md`, `project-context.example.md` and the worked specs in `tiles/` and `collage/` into `<editor>/skills/vyo/` of `--dir` (default `.`) for each of `--cursor` (`.cursor`) and `--claude` (`.claude`); with neither flag, for the editor folders the repo has, or both if it has neither. `--codex` writes one block between `<!-- vyo:begin` and `<!-- vyo:end -->` at the end of `AGENTS.md`, pointing at the first skill path, and replaces it on a rerun. It prints `Wrote <path>` per file.
 - `scan` and `show` are the v1 scanner, unchanged. `scan` never writes inside the scanned repo except to `--out`.
 - `parts` prints the parts a field draws with that field's default `minShare` and `maxParts` (§4b; `--field river` uses the river's 0.002 and 24, rings and symbols use 0.02 and 12, the others 0.02 and 14): a header line `<repo>: <n> parts, <lines> lines in <files> files (parts under 2% of the lines merge into their parent; at most 14)`, a column header `id  share  lines  files  name`, one line per part in tree order, `  ! looks like a vendor or code name` after each unplain name, `  ! same name as <id>` after each name another part shares, and a closing line on setting `accent` and `names`.
 - `presets` prints, for each preset in `tools/presets/`, its id, its `fits` sentence and a one-line summary of its regions and texts. `presets <id>` prints that preset's `figure` as JSON.
 - `compose` writes a scaffold spec (§3). It fills `facts` from the facts file, `product.name` and `product.repo` from `facts.repo.name`, and `theme` from `--theme`. It refuses to overwrite an existing spec, which may hold the agent's words, unless `--force` is given.
+  - With no look flag, or with `--frame tiles`: the tiles scaffold of §3f. `--repo` is required, since compose reads the source. `--unit`, `--passage`, `--start` and `--keep` mean tiles and are a usage error with another frame. `--accent` or `--split` without a frame still composes a Collage, as it did when Collage was the default; `--frame luminous --style collage` is the plain way to ask for one.
   - With `--frame cover`: the cover scaffold of §3c, whatever `--field`; `--from`, `--style`, `--theme`, `--seed` and `--plate` are refused. Accepts `--look living|xerox|spin`, `--finish type|studio|halftone|wireframe`, `--layout classic|editorial|blueprint|macro`, `--ground <ground>` (5 primary refined gallery palettes `obsidian`, `carbon`, `abyss`, `graphite`, `bone` plus 9 legacy grounds), `--format poster|square|og`, and `--crop center|bleed-right|macro`. It splits every part over 40% of the code into the folders inside it, or its files when it has none (at most four splits), and writes the `split`. It picks the object: the one the spec already at `--out` names, else the ready silhouette whose README words match most among those not in the folder's shapes log, and records that pick in the log. It measures the outline window on that object, from the share whose ring is 16px in the still to 40%, writes `"strata": "outline"` when a part the product could be about falls in it and `"down"` otherwise (window 5% to 40%), and writes the legend's pattern for that object, ground and strata. It prints every part's id, share and scanned name, `*` beside the parts in the window, `-` beside code around the product (samples, tests, docs, scripts, the root's setup), the window once, the object and why, and the next commands.
   - With `--frame plate`: the vector data-art plate scaffold of §3d; `--from`, `--style`, `--theme`, `--field`, `--look`, `--crop` and `--finish` are refused. Accepts `--plate topo|blueprint` (default `topo`), `--ground <ground>` (default `obsidian`), `--layout classic|editorial|blueprint|macro` (default `editorial`), `--format poster|square|og` (default `poster`), `--accent`, `--split`, `--seed`, `--repo`, `--out` and `--force`. Auto-splits any part over 40% of the code (at most four splits), sets the matching motion (`pulse` for `topo`, `signal` for `blueprint`), and writes the legend pattern for that plate and ground.
   - Without `--from`: a field figure (§4b), in the loose frame unless `--frame swiss` or `signal`. When the facts hold no parts, it writes nothing and exits 1 with `✗ no parts to draw; the scan found no code. Compose a fill poster instead: vyo compose <facts.json> --from <preset> (vyo presets lists them)`. One field region of kind `--field`. With no `--field`, compose picks a registered field other than `wave`: one absent from the recent log if any remain, chosen by the facts hash plus the log's length so repos with empty logs start on different shapes, otherwise the least recently used non-wave field, and prints `picked <field> (avoided recent: …)`. It never defaults to wave. It writes `seed` (`--seed`, or `(parseInt(facts.hash.slice(0, 8), 16) % 2147483646) + 1`; `--seed 0` is the identity) and, for a glyph, `letter` from the first A–Z or 0–9 of the repo name. The region id equals the kind, `accent` comes from `--accent` (which must name a part), a placeholder goes in `names` for each part whose scanned name is unplain or shared with another part, and a placeholder `sentence` when the kind takes one. After a successful write it appends the field to `<dirname of --out>/recent-shapes.json` (`--shapes-log` overrides the path), newest last, keeping 8. `--from` does not record. In the loose and signal frames it lays the field out, finds the empty corners, and places `label`, `headline`, `legend`, a `paragraph` and a `list` of the parts into them (§3b); it writes no notes. The spec has no `hot`.
@@ -56,6 +59,7 @@ vyo check   <spec.json> [--facts <facts.json>]
   - Without it: no `commit`, and `date` is today's ISO date. `facts.json` stays free of timestamps.
 - `sketch` validates the spec and prints the sheet as ASCII (§4.4), or a plate/cover summary and 1/3-scale PNG preview (`<repo>-sketch.png`). A figure with a field or plate reads the facts, from `--facts` or `<repo>-facts.json` beside the spec as `render` does. It needs no browser.
 - `render` validates the spec, builds the HTML, writes a PNG at 2× and a PDF, then runs every check (§6). Default `--facts` is `<repo>-facts.json` beside the spec, where `<repo>` is `product.repo`. Default `--out` is the spec's directory. Outputs: `<repo>-poster.html`, `<repo>-poster.png`, `<repo>-poster-thumb.png` (the poster at 1/6 scale, 140×198 CSS px at 2× for poster format, proportional for square/og, written with the PNG), `<repo>-poster.pdf`. `--gif` also writes `<repo>-poster.gif` and `<repo>-poster.mp4`; the spec must have `motion`. The HTML embeds its fonts as base64 data URIs.
+- A tiles spec and a luminous spec name their outputs after the spec file, `<spec stem>.png` and so on. Tiles render at 1080×1350 CSS px at 2×, so the PNG is 2160×2700; the thumbnail is 160×200 at 2×; an SVG is written too. `--gif` on tiles exits 1.
 - `series` renders 2 to 4 cover or plate specs side by side into one gallery contact sheet `<base>.png` (and optional synchronized `<base>.gif` / `<base>.mp4` with `--gif`), auto-numbering `01/N .. NN/N` when `series` is unset.
 - `check` does what `render` does in a temporary directory and writes nothing to `--out`.
 - `shapes` lists every registered field: name, its one-line `about`, and `last used N ago` or `never`, plus all 22 ready silhouettes for `shape: { like }`. `--log` or `--shapes-log` names the recent file; otherwise `./vyo/recent-shapes.json`, where compose writes it when the spec is in `<repo>/vyo/`.
@@ -489,6 +493,54 @@ Two styles move: `collage` and `contour`. `motion.kind` equals `style` and `seco
 - `render` writes that JSON into the HTML as `<script id="drawing" type="application/json">`. A page without it works the lines out when it opens.
 - `render --gif` draws `seconds` × 30 frames through `window.motionFrame`. `LOOPS` in `lib/render.mjs` holds each style's encoder settings.
 
+## 3f. Tiles
+
+`frame: "tiles"`, the default of `compose`. The code is `lib/tiles/`. One object, part source text and part square tiles, over a headline, a caption and the name.
+
+```ts
+type TilesSpec = {
+  version: 3; frame: "tiles";
+  facts: string;                 // hash of the scan
+  product: { name: string; repo: string; commit?: string; date: string };
+  headline: string[];            // 1 or 2 lines, at most 8 words together, no jargon
+  ground: "paper" | "straw" | "pink";
+  palette: string[];             // 4 or more of COLOURS besides the ground, the first for the biggest folders
+  seed?: number;                 // 0 to 2147483647, default 1
+  source?: { package?: string; registry?: string; version?: string; licence?: string; credit?: string };  // never printed
+  audience?: string;
+  figure: {
+    regions: [{
+      kind: "tiles"; id: string;
+      unit: "file" | "function" | "block" | "line" | "folder" | "group";
+      data: string;              // a file name beside the spec, no folder
+      object: {
+        note: string;            // the picture's text alternative, at most 200 characters
+        layers?: { as: "text" | "tiles" | "cut"; path: string; clip?: boolean }[];   // 1 to 24, painted in order
+        mask?: string[];         // instead of layers: rows of T, # and .; needs columns
+        columns?: number;        // 9 to 54, else chosen from COLUMNS
+        dissolve?: number;       // 0 to 4, default 0
+      };
+      passage: { file: string; from: string; swell?: number; open?: number };   // swell 0 to 12, open 0 to 1
+    }];
+    texts: [{ role: "caption"; id: string; text: string }];   // starts "{count} <unit>s"
+  };
+};
+```
+
+**The data file.** Compose writes `<name>-tiles.json` beside the spec, where `<name>` is the spec's stem without `-poster`: `{ version: 1, facts, repo, files, lines, unit, of?, per?, passage: { file, from, text }, units: [{ path, folder, lines, mark }], hash }`. `hash` is `factsHash` of the rest, so an edited file is refused. Nothing after compose opens the repo. `sketch`, `render` and `check` read the spec, this file and, when it is there, the facts file. Without a facts file `sketch` prints a `!` line and the counts rest on the data file alone.
+
+**Reading the source.** Compose lists and reads files with the scanner's own `listFiles` and `readSourceFiles`, so a file the scan leaves out (`.env`, hidden folders, tests, vendored code) cannot reach a poster. When the paths or line counts differ from the facts, it exits 1 and names the first differences.
+
+**Units.** Without `--unit`: files when there are 24 to 260. Over 260, folders opened from the top, largest first, up to 200, or else groups of up to N neighbouring files. Under 24, the first of functions, blocks and lines that lands in the range. Functions are counted in `.js`, `.mjs`, `.cjs` and `.py` only, and `--unit function` is refused when any source file is another kind. A function is one that JavaScript or Python gives a name: declared, bound to a variable or a key, or a method. A nameless one assigned to a property, `exports.a = function () {}`, is not counted. A unit's `lines` is its count of lines that are not blank; for `line` it is the line's length. `mark` is the punctuation the unit uses most beyond what the other units predict.
+
+**The passage.** Text is printed as it stands, with runs of space made one and characters the typeface lacks left out. It runs on into the files after its own. `secretAt` in `lib/tiles/secrets.mjs` finds strings that look like keys, tokens or passwords; a passage stops before one, and a file that opens with one is passed over. It works by shape and can miss a secret.
+
+**The grid.** The field is 36 by 40 units, standing at the foot of the art. A cell is in the object when its centre is. `clip: true` repaints only cells already there. A grid is chosen from `COLUMNS` (12, 18, 24, 27, 36, 54) for about 5 cells a tile. 54 columns print letters 20px tall on the 2160px sheet, the smallest allowed.
+
+**The packer.** `packings` fills the tile cells with exactly one square per unit: no hole, no overlap. Up to 16 tiles are placed by exhaustive search, more by a mix of sizes that solves the count and the area together. Every loop is bounded by a count of work and never by the clock, so one spec always gives one answer. The biggest units take the biggest squares. Colours are then swapped until no two touching tiles match: each folder has one colour, and more shades when it holds over a third of the units.
+
+**Safety.** Source text reaches the SVG through `esc`, which escapes markup and drops control characters and direction marks. The SVG has no script, and the HTML has one, which only waits for the fonts.
+
 ## 4. Geometry
 
 The sheet is 840×1190 CSS px with y growing downward. Every number in a figure is sheet px. The footer's top is `1190 − footerHeight − 36` (§5), and everything the agent places must sit above it.
@@ -759,6 +811,12 @@ The checks are one table, `CHECKS` in `lib/check.mjs`, of `{ id, level, stage, a
 | `luminous-accent` | ! | Luminous only, page stage, core styles and the animated Contour. In a core style, warns when focal crimson/vermilion beads cover under 3% or over 45% of lit mosaic cells. In an animated Contour, warns when no face is red or every face is |
 | `luminous-sanctuary` | ✗ | Luminous only, page stage. Fails when any bright mosaic cell collides with the rendered frameless headline, header, or legend bounding box |
 | `luminous-copy` | ✗ | Luminous only, page stage, core styles. Fails when the header, headline or legend runs off the sheet, or the headline or legend does not print the spec's whole text |
+| `tiles-data` | ✗ | Tiles only, spec stage. The data file names the same scan, unit and passage file as the spec, lists no unit twice, and its files and lines equal the scan's. For the file unit, every path and line count equals the scan's. The passage holds nothing that looks like a password or a key |
+| `tiles-fit` | ✗ | Tiles only, spec stage. The tile area can be filled with exactly one square per unit, and the saved passage is long enough for the text area. The message gives the cells there are and what to change |
+| `tiles-exact` | ✗ | Tiles only, spec stage. One tile per unit, none overlapping, no hole, no two tiles in one colour that share an edge, and no bigger tile with fewer lines. The packer promises this, so a failure is an engine fault |
+| `tiles-type` | ✗ | Tiles only, spec stage. Each headline line fits between the margins, by measured letter widths, and the name has room beside the caption and the headline |
+| `tiles-object` | ! | Tiles only, spec stage. The object stays on its field and off the top of the sheet, is at least 24 units wide or 28 tall, covers 22% of the field, is 25% to 85% tiles, and at most 60% of its tiles are one cell |
+| `tiles-drawn` | ✗ | Tiles only, page stage. The page shows as many tiles as the caption says, none overlapping, and every letter of the passage; no fill is `#ff6a2b`; the headline, caption and name stay inside the margins, clear of the art and of each other |
 
 ---
 

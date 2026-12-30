@@ -8,7 +8,7 @@ The V poster in `../2026-12-30-reads-draws` turned into a style that can explain
 | Nodemailer | envelope | 33 files | npm `nodemailer` 7.0.13, MIT-0 (later versions ship only built code) |
 | Passlib | padlock | 65 files | PyPI `passlib` 1.7.4, BSD, (c) Assurance Technologies |
 | Tone.js | two joined notes | 185 files | npm `tone` 15.1.22, MIT, (c) Yotam Mann |
-| Express | road that forks, one route lit | 108 named functions | npm `express` 4.22.3, MIT, (c) TJ Holowaychuk and others |
+| Express | road that forks, one route lit | 114 named functions | npm `express` 4.22.3, MIT, (c) TJ Holowaychuk and others |
 
 A bigger tile has at least as many lines. A folder keeps one colour, or two if it holds over a third of the files; colours repeat when folders outnumber them. The shape is the punctuation a file uses most beyond what the others predict. Position means nothing. Coloured marks on black are characters of the passage, not files.
 

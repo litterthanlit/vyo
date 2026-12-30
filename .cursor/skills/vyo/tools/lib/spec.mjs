@@ -13,6 +13,7 @@ import { ROLES as FRAME_ROLES, FRAMES, RECORD_FRAMES, LUMINOUS_THEMES, LUMINOUS_
 import { SILHOUETTES, SILHOUETTE_NAMES } from "./silhouettes.mjs";
 import { COVER_GROUNDS, COVER_STRATA, COVER_LOOKS, COVER_CROPS, COVER_SOLID_KINDS, COVER_LAYOUTS, COVER_FINISHES, coverLegend } from "./cover.mjs";
 import { PLATES, PLATE_NAMES } from "./plates/index.mjs";
+import { checkTiles } from "./tiles/rules.mjs";
 
 /**
  * @typedef {"soft" | "mid" | "ink" | "cold" | "cool"} ToneName
@@ -30,7 +31,7 @@ import { PLATES, PLATE_NAMES } from "./plates/index.mjs";
  *             align?: "left" | "right" | "center", hot?: boolean, parts?: true, items?: string[] }} Text  roles per frame in lib/frame.mjs
  * @typedef {{
  *   version: 3,
- *   frame?: "loose" | "swiss" | "signal" | "cover" | "plate" | "luminous",  loose unless it says swiss, signal, cover, plate or luminous
+ *   frame?: "loose" | "swiss" | "signal" | "cover" | "plate" | "luminous" | "tiles",  loose unless it says another; a tiles spec has its own fields (tiles/rules.mjs)
  *   facts: string,
  *   product: { name: string, repo: string, commit?: string, date: string },
  *   theme: "light" | "dark" | "obsidian" | "alabaster",
@@ -712,7 +713,7 @@ export function validateSpec(spec) {
   const err = (m) => errors.push(m);
   err.count = () => errors.length;
   if (!isObj(spec)) return ["spec: must be a JSON object"];
-  unknownKeys(spec, KEYS.spec, "", err);
+  if (spec.frame !== "tiles") unknownKeys(spec, KEYS.spec, "", err);
 
   if (spec.version !== 3) err("version: must be 3");
   if (spec.frame !== undefined && !FRAMES.includes(spec.frame)) err(`frame: "${spec.frame}" is not a frame; use ${FRAMES.join(" or ")}`);
@@ -729,6 +730,11 @@ export function validateSpec(spec) {
     if (!isStr(p.repo) || !p.repo || p.repo.includes("/")) err("product.repo: must be the folder name of the project");
     if (p.commit !== undefined && !(isStr(p.commit) && /^[0-9a-f]{4,40}$/.test(p.commit))) err("product.commit: must be a short commit hash");
     if (!isStr(p.date) || !/^\d{4}-\d{2}-\d{2}$/.test(p.date)) err("product.date: must be YYYY-MM-DD");
+  }
+
+  if (frame === "tiles") {
+    checkTiles(spec, err, { placeholder: PLACEHOLDER, problems: (text) => textProblems(text, { allow: isStr(p?.name) ? [p.name] : [] }) });
+    return errors;
   }
 
   if (frame === "cover") {

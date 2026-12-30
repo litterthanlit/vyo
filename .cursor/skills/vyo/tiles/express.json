@@ -1,0 +1,67 @@
+{
+  "version": 3,
+  "frame": "tiles",
+  "facts": "8d01e05732be",
+  "product": {
+    "name": "Express",
+    "repo": "express",
+    "date": "2026-12-30"
+  },
+  "headline": [
+    "Sends every request",
+    "to the right place."
+  ],
+  "ground": "paper",
+  "palette": [
+    "abyss",
+    "pine",
+    "crimson",
+    "straw",
+    "pink",
+    "lilac",
+    "cobalt",
+    "mint"
+  ],
+  "figure": {
+    "regions": [
+      {
+        "kind": "tiles",
+        "id": "tiles",
+        "unit": "function",
+        "data": "express-tiles.json",
+        "object": {
+          "note": "A road that forks into two arrows. The request comes up the road as code; the route it takes lights up.",
+          "dissolve": 2,
+          "layers": [
+            {
+              "as": "text",
+              "path": "M14 40V24H23V18H17.667L27 8.667L36.333 18H31V32H22V40Z"
+            },
+            {
+              "as": "tiles",
+              "path": "M9 2L18.333 11.333H13V24H16V32H5V11.333H-0.333Z"
+            }
+          ]
+        },
+        "passage": {
+          "file": "lib/router/index.js",
+          "from": "proto.handle = function"
+        }
+      }
+    ],
+    "texts": [
+      {
+        "role": "caption",
+        "id": "caption",
+        "text": "{count} named functions, one tile each. Bigger tile, more lines."
+      }
+    ]
+  },
+  "source": {
+    "package": "express",
+    "registry": "npm",
+    "version": "4.22.3",
+    "licence": "MIT",
+    "credit": "© 2009-2014 TJ Holowaychuk, © 2013-2014 Roman Shtylman, © 2014-2015 Douglas Christopher Wilson"
+  }
+}

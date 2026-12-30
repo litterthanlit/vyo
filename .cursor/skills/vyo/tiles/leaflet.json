@@ -1,0 +1,74 @@
+{
+  "version": 3,
+  "frame": "tiles",
+  "facts": "a85675733e99",
+  "product": {
+    "name": "Leaflet",
+    "repo": "leaflet",
+    "date": "2026-12-30"
+  },
+  "headline": [
+    "Puts a map",
+    "on any website."
+  ],
+  "ground": "paper",
+  "palette": [
+    "pine",
+    "abyss",
+    "straw",
+    "pink",
+    "crimson",
+    "mint",
+    "lilac",
+    "cobalt"
+  ],
+  "figure": {
+    "regions": [
+      {
+        "kind": "tiles",
+        "id": "tiles",
+        "unit": "file",
+        "data": "leaflet-tiles.json",
+        "object": {
+          "note": "A map pin. The code goes in at the point and comes out as map tiles.",
+          "dissolve": 1,
+          "layers": [
+            {
+              "as": "tiles",
+              "path": "M18 2A15 15 0 0 1 33 17C33 25 25 31 20 40H16C11 31 3 25 3 17A15 15 0 0 1 18 2Z"
+            },
+            {
+              "as": "text",
+              "clip": true,
+              "path": "M0 21H36V40H0Z"
+            },
+            {
+              "as": "cut",
+              "path": "M18 11A6 6 0 0 1 18 23A6 6 0 0 1 18 11Z"
+            }
+          ],
+          "columns": 36
+        },
+        "passage": {
+          "file": "src/layer/marker/Marker.js",
+          "from": "export var Marker",
+          "swell": 3
+        }
+      }
+    ],
+    "texts": [
+      {
+        "role": "caption",
+        "id": "caption",
+        "text": "{count} files, one tile each. Bigger tile, more lines."
+      }
+    ]
+  },
+  "source": {
+    "package": "leaflet",
+    "registry": "npm",
+    "version": "1.9.4",
+    "licence": "BSD-2-Clause",
+    "credit": "© 2010-2023 Volodymyr Agafonkin, © 2010-2011 CloudMade"
+  }
+}

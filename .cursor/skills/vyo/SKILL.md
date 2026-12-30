@@ -5,13 +5,14 @@ description: >-
   client, PM or stakeholder, create a non-technical overview, demystify the
   codebase for someone who does not code, help someone sell or talk about their
   product, visualize the repo as a poster or cover, or draw the codebase.
-  Trace a real behavior in the source and draw an original soft-lit object.
-  Vyo animates it as Collage or Contour, or prints it in the requested style.
+  Find what the project does and draw one plain object for it, part real
+  source, part colour tiles, one per file. Vyo prints it as a clean poster.
+  Animated Collage, Contour and other styles are there on request.
 ---
 
 # vyo
 
-**Lead with animated Collage.** Follow “Make an animated Collage” unless the user or project context requests another style. For moving lines follow “Make an animated Contour”.
+**Lead with a tile poster.** Follow "Make a tile poster" unless the user or the project context asks for another style. For a moving poster follow "Make an animated Collage" or "Make an animated Contour".
 
 Run commands from the target repo. `<repo>` is the app's directory, `<name>` its folder name, and `<facts>` is `<repo>/vyo/<name>-facts.json`.
 
@@ -19,9 +20,72 @@ Run commands from the target repo. `<repo>` is the app's directory, `<name>` its
 
 Use `npx vyo` when the project has `@litterthanlit/vyo` installed. Otherwise use `npx -y @litterthanlit/vyo` wherever this file says `npx vyo`. No project dependency is required.
 
-Render tries Playwright’s Chromium and then Google Chrome. If both fail, follow the install command it prints. A GIF also needs `ffmpeg` on the path.
+Render tries Playwright’s Chromium and then Google Chrome. If both fail, follow the install command it prints. A GIF also needs `ffmpeg` on the path. Tile posters are stills, so they need neither `ffmpeg` nor `--gif`.
 
 **Findings.** Use `sketch --strict` to return a failing exit code for every ✗ finding while keeping the preview. A `✗` line fails the poster and a `!` line weakens it; each names the one change to make, so make it, then run the same command again.
+
+## Make a tile poster
+
+One bold object says what the project does. Part of it is the project's own source, one character to a cell. The rest is colour tiles, one per file. Two short lines and a name sit under it.
+
+Run from the target repo. Use the actual folder name for `<name>`.
+
+```bash
+npx vyo scan . --out vyo/<name>-facts.json
+npx vyo show vyo/<name>-facts.json
+npx vyo compose vyo/<name>-facts.json --repo . --out vyo/<name>-poster.json
+```
+
+1. **Find what the project does.** Read the README. Follow one input through the source to its result and check it against a test or an example. Write down what a person gets, in words they would use.
+2. **Choose one plain object.** Someone who does not code must be able to name it from across a room: a map pin, an envelope, a padlock. It should do in real life what the project does in software. If the object would suit any other project as well, look again. Avoid gears, clouds, plugs, brackets and the project's logo.
+3. **Decide where text becomes tiles.** Let the change carry the meaning. On the map pin, code goes in at the point and map tiles come out at the head. On the padlock, readable text goes round the shackle and is scrambled in the body. Put the seam where the work happens.
+4. **Draw it.** In `object.layers` write closed SVG paths on a field 36 wide and 40 tall, with y down and the object standing on y 40. Layers paint in order: `text` prints source, `tiles` becomes tiles, `cut` removes. A layer with `"clip": true` repaints only what is already there.
+   - Fill the field from y 2 down to y 40. Above y 2 the object touches the top of the sheet. Use thick parts, at least 4 units across, and straight or gently curved edges. Cells are square, so fine detail is lost.
+   - Give tiles about half of the object or more. Cut holes and gaps wide, 3 units or more.
+   - `dissolve` breaks up the seam: 0 is a clean edge, 1 or 2 a few loose cells, 4 a lot. Leave `columns` out and Vyo picks the grid.
+   - Describe the object and the change in `object.note`, in one plain sentence.
+5. **Write the headline.** At most 8 plain words over two lines, saying what the project does: "Puts a map / on any website." No technical terms. Set `product.name` as the project's own docs write it.
+6. **Choose the passage.** Compose guesses. Find the lines that do the project's main job and print those:
+   ```bash
+   npx vyo compose vyo/<name>-facts.json --repo . --out vyo/<name>-poster.json --keep --passage src/send.js --start "export function send"
+   ```
+   `--keep` reads the source again and leaves your words and drawing alone. Vyo refuses a passage that looks like it holds a password or a key.
+7. **Set the colours.** `ground` is `paper`, `straw` or `pink`. The first colours in `palette` go to the biggest folders.
+8. **Sketch.** Make the change each line names and run it again until no `✗` is left and you can explain each `!`.
+   ```bash
+   npx vyo sketch vyo/<name>-poster.json --strict
+   ```
+   Open `<name>-poster-sketch.png`. It shows the art without the words. If you cannot name the object at once, redraw it.
+9. **Render and look.**
+   ```bash
+   npx vyo render vyo/<name>-poster.json
+   ```
+   Open `<name>-poster-thumb.png`, which is 320px wide, and cover the headline. Can you still name the object? Then open the full PNG and read the first line of the source. Fix and render again if either fails.
+
+Render writes HTML, a 2160×2700 PNG, the thumbnail, an SVG and a PDF. Follow "Reply in chat" when delivering.
+
+**What one tile is.** Compose picks the unit that gives 24 to 260 tiles, and the caption says which. Keep the caption true: it must start `{count} files`, or whatever the unit is.
+
+| `--unit` | One tile is | Compose picks it when |
+|---|---|---|
+| `file` | One source file | There are 24 to 260 files |
+| `function` | One named function. Plain JavaScript and Python only | There are few files |
+| `block` | A run of lines with no blank line in it | There are few files and functions cannot be counted |
+| `line` | One line that is not blank. Bigger tile, longer line | The project is tiny |
+| `folder` | One folder with everything in it | There are over 260 files |
+| `group` | Up to N neighbouring files | There are over 260 files and folders do not divide them well |
+
+With fewer than 17 tiles only a plain shape can be filled. Draw the tile area as one square, or as a simple rectangle, and put the detail in the text part.
+
+**Worked examples.** Read the one whose idea is closest to yours, then draw your own object. Never reuse an object or its paths.
+
+| Spec | Object | The change |
+|---|---|---|
+| [Leaflet](tiles/leaflet.json) | Map pin | Code at the point becomes map tiles at the head |
+| [Nodemailer](tiles/nodemailer.json) | Envelope | The flap is being read, the body is ready to send |
+| [Passlib](tiles/passlib.json) | Padlock | Text on the shackle is scrambled in the body |
+| [Tone.js](tiles/tone.json) | Two joined notes | The first note is code, the second is sound |
+| [Express](tiles/express.json) | Road that forks | The request comes up the road and its route lights up |
 
 ## Make an animated Collage
 
@@ -30,7 +94,7 @@ Run from the target repo. Use the actual folder name for `<name>`.
 ```bash
 npx vyo scan . --out vyo/<name>-facts.json
 npx vyo show vyo/<name>-facts.json
-npx vyo compose vyo/<name>-facts.json --repo . --out vyo/<name>-poster.json
+npx vyo compose vyo/<name>-facts.json --frame luminous --style collage --repo . --out vyo/<name>-collage.json
 ```
 
 1. **Find a real action.** Read the README, follow one input through the source and verify the outcome in a test or example. Write a sentence someone can act out. Separate example values from product defaults. Keep the source paths for your reply.
@@ -51,8 +115,8 @@ npx vyo compose vyo/<name>-facts.json --repo . --out vyo/<name>-poster.json
 5. **Inspect before sharing.** Run the commands below. Look at the thumbnail with the title covered. Can you name the object and locate the active part? If edges merge, widen the gaps. If a face disappears, lighten its gradient. Watch a full loop and check the direction, the moment of change and the return. Fix the drawing and render again when an action is unclear.
 
 ```bash
-npx vyo sketch vyo/<name>-poster.json --strict
-npx vyo render vyo/<name>-poster.json
+npx vyo sketch vyo/<name>-collage.json --strict
+npx vyo render vyo/<name>-collage.json
 ```
 
 Share the standalone animated HTML and a PNG preview. Click or press Space on the focused poster to pause. Reduced motion starts paused. Add `--gif` to render for MP4 and GIF with ffmpeg. For the original static Collage layout remove `motion` and follow the sanctuary guidance below. For other styles compose a fresh scaffold with the desired style. Follow “Reply in chat” when delivering.
@@ -77,11 +141,12 @@ Then run `sketch --strict` and `render` on the new spec as for Collage. Working 
 
 ## Pick an art direction
 
-Keep the chosen medium when revising an existing poster.
+Keep the chosen medium when revising an existing poster. With no look flags compose starts a tile poster. Before tiles, it started a Collage: that now needs `--frame luminous --style collage`.
 
 | Art direction | Command | Best for |
 |---|---|---|
-| **Animated Collage** | `compose` | One action in a looping cutout illustration |
+| **Tile poster** | `compose <facts> --repo <repo>` | The default. One plain object, part source and part tiles, that says what the project does |
+| **Animated Collage** | `compose --frame luminous --style collage` | One action in a looping cutout illustration |
 | **Animated Contour** | `compose --frame luminous --style contour` | One object with clear faces, in looping lines |
 | **Luminous Print** | `compose --frame luminous --style obsidian\|optics --palette crimson\|pine\|abyss`, or `--style alabaster\|riso\|contour --palette vermilion\|cobalt` (still `contour` also takes the dark three) | Bespoke visual explanation of *whatever* the repo is: author ONE soft-lit SVG metaphor (radial/linear gradients, Gaussian blur glow, shadow cavities, one glowing focal accent heart), and vyo refracts it through real codebase LOC/import strata into any of **5 print styles** (`obsidian`, `alabaster`, `optics`, `riso`, `contour`) with zone-anchored plain-language micro-type and frameless typography |
 | **Data-as-Art Vector Plate** | `compose --frame plate --plate topo\|blueprint --layout editorial\|blueprint\|macro\|classic --ground obsidian\|carbon\|abyss\|graphite\|bone` | Album-cover / gallery print driven straight from the codebase: marching-squares topographic elevation maps (`topo`) or octilinear PCB circuit schematics wired from real imports (`blueprint`), with `pulse`/`signal` looping GIFs |
@@ -291,6 +356,21 @@ Follow [plain-language-rules.md](plain-language-rules.md).
 
 ## Spec fields
 
+**Tile poster.** Compose fills everything but the words, the drawing and, if it guessed badly, the passage.
+
+| Field | What it is |
+|---|---|
+| `headline` | A list of one or two lines, at most 8 words together |
+| `ground`, `palette` | `paper`, `straw` or `pink`; then 4 or more of `pine`, `abyss`, `pink`, `crimson`, `lilac`, `straw`, `cobalt`, `bone`, `mint`, `paper` |
+| `seed` | Optional whole number. Another seed gives another arrangement of the same tiles |
+| region `unit`, `data` | What one tile is, and the data file beside the spec. Compose writes both. Change the unit with `--keep --unit <unit>` |
+| region `object` | `note`, then `layers` of `{ as, path, clip? }`, or `mask` rows of `T`, `#` and `.` with `columns`. Optional `columns` from 9 to 54 and `dissolve` from 0 to 4 |
+| region `passage` | `file` and `from`, its first words. Optional `swell`, 0 to 12, is how far from the seam punctuation turns into solid shapes. Optional `open`, 0 to 1, is the share of words that lose their black |
+| `figure.texts` | Exactly one `caption`, starting `{count} files` or the unit in use |
+| `source` | Optional credit for someone else's project: `package`, `registry`, `version`, `licence`, `credit`. It is not printed |
+
+**Other frames.**
+
 `compose` fills `version`, `facts`, `product`, `frame`, and `theme` (`light` or `dark`), or `ground` on a cover or plate.
 
 | Field | What it is |
@@ -348,17 +428,17 @@ Render writes `<name>-poster.html`, `.png`, `-thumb.png` and `.pdf` beside the s
 ## Reply in chat
 
 1. One sentence on what the app does.
-2. The art direction (plate kind / cover finish & look / field & style, layout, and ground) and the accent part, quoting the `fits` sentence (if present).
-3. The legend, quoted.
+2. For a tile poster: the object and why it fits, what one tile is, and how many there are. For other styles: the art direction (plate kind / cover finish & look / field & style, layout, and ground) and the accent part, quoting the `fits` sentence (if present).
+3. The caption or legend, quoted.
 4. The absolute paths of the PNG and the PDF, plus the GIF and MP4 for animated exports.
 5. Gaps: what the code has but a user cannot use yet, any part name you could not make plain, and a request for the real name if no doc gave one.
 
 ## Edge cases
 
-- **Empty scan.** `compose --field` refuses with `no parts to draw`. Draw your own silhouette (below) and say the poster has no counts. With no docs either, make no poster. If the repo's code lives inside a hidden folder (such as `.cursor/`), `vyo scan` skips dot-folders; scan that subfolder directly instead.
+- **Empty scan.** A tile poster needs source, so compose refuses. `compose --field` refuses with `no parts to draw`. Draw your own silhouette (below) and say the poster has no counts. With no docs either, make no poster. If the repo's code lives inside a hidden folder (such as `.cursor/`), `vyo scan` skips dot-folders; scan that subfolder directly instead.
 - **Libraries, CLIs and non-web repos.** `vyo show` may report no web routes, tables or jobs; that is normal for a library, CLI, Go, Rust or Python package. `vyo parts` still lists every code area by lines of code, and field posters and covers draw from those parts.
 - **One huge part on a cover.** A cover requires an accent part of at most 40% of the code (`cover-accent`). `compose --frame cover` splits large parts automatically; if a repo still has no product part at or under 40% (for example a single-file tool), make a poster (`--field shape` or a generated field) instead of a cover.
-- **No git history.** The record line has no commit and `record` fails. Use the swiss frame, whose footer works without one.
+- **No git history.** Tile posters need none. On other posters the record line has no commit and `record` fails. Use the swiss frame, whose footer works without one.
 - **No docs.** Keep the folder name, accept the `product-name` warning, and ask for the real name. Never invent one.
 - **No screens.** Say "there is no user interface in this repository" and describe what the service does for its callers.
 - **Not built yet.** The loose and signal frames have no place for it. List it in the reply, or use the swiss frame's `notBuilt` if the owner wants it on the poster.

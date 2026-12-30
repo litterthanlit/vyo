@@ -60,7 +60,7 @@
       rect.height = rect.bottom - rect.top;
     }
     const lh = parseFloat(cs.lineHeight) || rect.height || 1;
-    return { name: el.dataset.block, role: el.dataset.role, text: el.innerText.replace(/\s+/g, " ").trim(), rect, lines: Math.round(rect.height / lh), owner: el.dataset.owner || "figure" };
+    return { name: el.dataset.block, role: el.dataset.role, text: (el.innerText ?? el.textContent).replace(/\s+/g, " ").trim(), rect, lines: Math.round(rect.height / lh), owner: el.dataset.owner || "figure" };
   });
 
   const figureHot = [...sheet.querySelectorAll("[data-hot]")]
@@ -91,8 +91,19 @@
     : null;
   // The layout's chrome cards (a macro plaque): solid panels that hide whatever the canvas draws under them.
   const cards = [...sheet.querySelectorAll("[data-card]")].map((el) => ({ name: el.dataset.card, rect: box(el.getBoundingClientRect()) }));
+  // A tiles poster's SVG: every tile's square, where the art ends, the letters set as type, and the colours used.
+  const squares = [...sheet.querySelectorAll("[data-tile] > rect")];
+  const art = squares.length ? [...squares, ...sheet.querySelectorAll("svg > g > rect")].map((el) => box(el.getBoundingClientRect())) : [];
+  const tiles = squares.length
+    ? {
+        tiles: squares.map((el, i) => ({ rect: art[i], fill: el.getAttribute("fill") })),
+        artBottom: Math.max(...art.map((r) => r.bottom)),
+        inkedLetters: sheet.querySelectorAll('svg > g[aria-hidden="true"] > text').length,
+        fills: [...new Set([...sheet.querySelectorAll("[fill]")].map((el) => el.getAttribute("fill")))],
+      }
+    : {};
   const metrics = window.__vyoLuminousMetrics ?? null;
   const luminous = metrics && { ...metrics, copy: metrics.copy?.map((c) => ({ ...c, rect: at(c.rect) })) ?? null };
 
-  return { sheet: sr, footerTop, texts, boxes, rows, dots, blocks, regions, figureHot, faces, inter: probe('"Inter Display"') || probe("Inter"), drawn: window.drawn === true, cards, cover, coverError: window.coverError ?? null, plate, plateError: window.plateError ?? null, luminous, luminousError: window.__vyoLuminousError ?? null };
+  return { sheet: sr, footerTop, texts, boxes, rows, dots, blocks, regions, figureHot, faces, inter: probe('"Inter Display"') || probe("Inter"), drawn: window.drawn === true, cards, cover, coverError: window.coverError ?? null, plate, plateError: window.plateError ?? null, luminous, luminousError: window.__vyoLuminousError ?? null, ...tiles };
 }

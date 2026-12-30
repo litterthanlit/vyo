@@ -55,6 +55,10 @@ export const ROLES = {
   luminous: {
     legend: { size: [11, 11, 11], lh: () => 15, count: [1, 1], max: 140, sentences: 2, em: 0.6, mono: true },
   },
+  // Tiles: one object, part source text and part colour tiles, over a headline, a caption and the name (lib/tiles/).
+  tiles: {
+    caption: { size: [13, 13, 13], lh: () => 16, count: [1, 1], max: 100, em: ADVANCE, mono: true },
+  },
 };
 export const LUMINOUS_THEMES = ["obsidian", "alabaster"];
 export const LUMINOUS_CORE_STYLES = ["obsidian", "alabaster", "optics", "riso", "contour"];
