@@ -65,7 +65,7 @@ main:focus { outline: none; }
 .star-btn { display: flex; align-items: center; gap: 8px; height: 44px; padding-right: 16px; background: var(--straw); font: 600 16px/1 var(--display); letter-spacing: -0.01em; white-space: nowrap; transform-origin: 50% 100%; }
 .star-tile { position: relative; }
 .star-tile::before { content: ""; position: absolute; inset: 0; background: #f5a9cb; opacity: 0; }
-.star-tile svg { position: relative; transform-origin: 50% 52.5%; } /* the middle of the star */
+.star-tile svg { position: relative; transform-origin: 50% 52.3%; } /* the middle of the star. GitHub's cat is a hole in it, so it takes the tile's colour */
 .star-n:not(:empty) { margin-left: 7px; font-family: var(--body); font-weight: 400; }
 .star:focus-visible .star-tile::before { opacity: 1; }
 @media (hover: hover) { .star:hover .star-tile::before { opacity: 1; } }
@@ -73,12 +73,12 @@ main:focus { outline: none; }
   .star-btn { transition: transform 0.35s cubic-bezier(0.3, 2.4, 0.5, 1); }
   .star:active .star-btn { transform: scale(0.97, 0.86); transition: transform 0.07s; }
   .star-tile::before { transition: opacity 0s 0.09s; } /* the colour turns over while the tile is edge-on */
-  .star-tile svg { transition: transform 0.55s cubic-bezier(0.3, 2.2, 0.5, 1); }
+  .star-tile svg { transition: transform 0.7s cubic-bezier(0.3, 1.35, 0.5, 1); } /* a whole turn, so the cat lands upright */
   .star:focus-visible .star-tile { animation: hop 0.36s; }
-  .star:focus-visible svg { transform: rotate(72deg); }
+  .star:focus-visible svg { transform: rotate(360deg); }
   @media (hover: hover) {
     .star:hover .star-tile { animation: hop 0.36s; }
-    .star:hover svg { transform: rotate(72deg); }
+    .star:hover svg { transform: rotate(360deg); }
   }
 }
 @keyframes hop {
