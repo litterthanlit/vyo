@@ -1,0 +1,211 @@
+{
+ "package": "nodemailer",
+ "registry": "npm",
+ "version": "7.0.13",
+ "licence": "MIT-0",
+ "scanHash": "fc7e61e83f28",
+ "unit": "file",
+ "count": 33,
+ "textFile": "lib/mailer/index.js",
+ "text": "sendMail(data, callback = null) { let promise; if (!callback) { promise = new Promise((resolve, reject) => { callback = shared.callbackPromise(resolve, reject); }); } if (typeof this.getSocket === 'function') { this.transporter.getSocket = this.getSocket; this.getSocket = false; } let mail = new MailMessage(this, data); this.logger.debug( { tnx: 'transport', name: this.transporter.name, version: this.transporter.version, action: 'send' }, 'Sending mail using %s/%s', this.transporter.name, this.transporter.version ); this._processPlugins('compile', mail, err => { if (err) { this.logger.error( { err, tnx: 'plugin', action: 'compile' }, 'PluginCompile Error: %s', err.message ); return callback(err); } mail.message = new MailComposer(mail.data).compile(); mail.setMailerHeader(); mail.setPriorityHeaders(); mail.setListHeaders(); this._processPlugins('stream', mail, err => { if (err) { this.logger.error( { err, tnx: 'plugin', action: 'stream' }, 'PluginStream Error: %s', err.message ); return callback(err); } if (mail.data.dkim || this.dkim) { mail.message.processFunc(input => { let dkim = mail.data.dkim ? new DKIM(mail.data.dkim) : this.dkim; this.logger.debug( { tnx: 'DKIM', messageId:",
+ "units": [
+  {
+   "file": "lib/addressparser/index.js",
+   "folder": "lib/addressparser",
+   "lines": 342,
+   "mark": ";"
+  },
+  {
+   "file": "lib/base64/index.js",
+   "folder": "lib/base64",
+   "lines": 114,
+   "mark": "="
+  },
+  {
+   "file": "lib/dkim/index.js",
+   "folder": "lib/dkim",
+   "lines": 218,
+   "mark": ";"
+  },
+  {
+   "file": "lib/dkim/message-parser.js",
+   "folder": "lib/dkim",
+   "lines": 136,
+   "mark": ";"
+  },
+  {
+   "file": "lib/dkim/relaxed-body.js",
+   "folder": "lib/dkim",
+   "lines": 133,
+   "mark": "="
+  },
+  {
+   "file": "lib/dkim/sign.js",
+   "folder": "lib/dkim",
+   "lines": 97,
+   "mark": ":"
+  },
+  {
+   "file": "lib/fetch/cookies.js",
+   "folder": "lib/fetch",
+   "lines": 236,
+   "mark": "*"
+  },
+  {
+   "file": "lib/fetch/index.js",
+   "folder": "lib/fetch",
+   "lines": 246,
+   "mark": ";"
+  },
+  {
+   "file": "lib/json-transport/index.js",
+   "folder": "lib/json-transport",
+   "lines": 70,
+   "mark": "|"
+  },
+  {
+   "file": "lib/mail-composer/index.js",
+   "folder": "lib/mail-composer",
+   "lines": 544,
+   "mark": "|"
+  },
+  {
+   "file": "lib/mailer/index.js",
+   "folder": "lib/mailer",
+   "lines": 391,
+   "mark": ":"
+  },
+  {
+   "file": "lib/mailer/mail-message.js",
+   "folder": "lib/mailer",
+   "lines": 271,
+   "mark": ")"
+  },
+  {
+   "file": "lib/mime-funcs/index.js",
+   "folder": "lib/mime-funcs",
+   "lines": 555,
+   "mark": "?"
+  },
+  {
+   "file": "lib/mime-funcs/mime-types.js",
+   "folder": "lib/mime-funcs",
+   "lines": 2102,
+   "mark": "'"
+  },
+  {
+   "file": "lib/mime-node/index.js",
+   "folder": "lib/mime-node",
+   "lines": 1142,
+   "mark": "*"
+  },
+  {
+   "file": "lib/mime-node/last-newline.js",
+   "folder": "lib/mime-node",
+   "lines": 27,
+   "mark": ")"
+  },
+  {
+   "file": "lib/mime-node/le-unix.js",
+   "folder": "lib/mime-node",
+   "lines": 38,
+   "mark": ";"
+  },
+  {
+   "file": "lib/mime-node/le-windows.js",
+   "folder": "lib/mime-node",
+   "lines": 45,
+   "mark": "="
+  },
+  {
+   "file": "lib/nodemailer.js",
+   "folder": "lib",
+   "lines": 132,
+   "mark": ")"
+  },
+  {
+   "file": "lib/punycode/index.js",
+   "folder": "lib/punycode",
+   "lines": 403,
+   "mark": "`"
+  },
+  {
+   "file": "lib/qp/index.js",
+   "folder": "lib/qp",
+   "lines": 196,
+   "mark": "="
+  },
+  {
+   "file": "lib/sendmail-transport/index.js",
+   "folder": "lib/sendmail-transport",
+   "lines": 188,
+   "mark": "%"
+  },
+  {
+   "file": "lib/ses-transport/index.js",
+   "folder": "lib/ses-transport",
+   "lines": 203,
+   "mark": ">"
+  },
+  {
+   "file": "lib/shared/index.js",
+   "folder": "lib/shared",
+   "lines": 650,
+   "mark": ")"
+  },
+  {
+   "file": "lib/smtp-connection/data-stream.js",
+   "folder": "lib/smtp-connection",
+   "lines": 95,
+   "mark": "="
+  },
+  {
+   "file": "lib/smtp-connection/http-proxy-client.js",
+   "folder": "lib/smtp-connection",
+   "lines": 121,
+   "mark": "\\"
+  },
+  {
+   "file": "lib/smtp-connection/index.js",
+   "folder": "lib/smtp-connection",
+   "lines": 1630,
+   "mark": "*"
+  },
+  {
+   "file": "lib/smtp-pool/index.js",
+   "folder": "lib/smtp-pool",
+   "lines": 567,
+   "mark": "%"
+  },
+  {
+   "file": "lib/smtp-pool/pool-resource.js",
+   "folder": "lib/smtp-pool",
+   "lines": 229,
+   "mark": ";"
+  },
+  {
+   "file": "lib/smtp-transport/index.js",
+   "folder": "lib/smtp-transport",
+   "lines": 365,
+   "mark": ";"
+  },
+  {
+   "file": "lib/stream-transport/index.js",
+   "folder": "lib/stream-transport",
+   "lines": 119,
+   "mark": "%"
+  },
+  {
+   "file": "lib/well-known/index.js",
+   "folder": "lib/well-known",
+   "lines": 37,
+   "mark": ")"
+  },
+  {
+   "file": "lib/xoauth2/index.js",
+   "folder": "lib/xoauth2",
+   "lines": 380,
+   "mark": ":"
+  }
+ ]
+}

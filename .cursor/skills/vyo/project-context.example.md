@@ -26,7 +26,8 @@ Copy this file into the target app's repo beside the skill, at `.cursor/skills/v
 
 ## Frame preference
 
-<!-- loose | swiss | signal. Loose (the default) lets the field fill the sheet with a few words in its corners.
+<!-- tiles | loose | swiss | signal. Tiles is the default: one object, part source and part colour tiles.
+     Loose lets the field fill the sheet with a few words in its corners.
      Swiss adds a masthead and a footer with counts, notes and the not-built list.
      Signal is high-contrast: charcoal or paper, one signal colour, grotesque headline. -->
 

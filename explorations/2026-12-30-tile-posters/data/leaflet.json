@@ -1,0 +1,511 @@
+{
+ "package": "leaflet",
+ "registry": "npm",
+ "version": "1.9.4",
+ "licence": "BSD-2-Clause",
+ "scanHash": "b2a522ef225f",
+ "unit": "file",
+ "count": 83,
+ "textFile": "src/layer/marker/Marker.js",
+ "text": "export var Marker = Layer.extend({ // @section // @aka Marker options options: { // @option icon: Icon = * // Icon instance to use for rendering the marker. // See [Icon documentation](#L.Icon) for details on how to customize the marker icon. // If not specified, a common instance of `L.Icon.Default` is used. icon: new IconDefault(), // Option inherited from \"Interactive layer\" abstract class interactive: true, // @option keyboard: Boolean = true // Whether the marker can be tabbed to with a keyboard and clicked by pressing enter. keyboard: true, // @option title: String = '' // Text for the browser tooltip that appear on marker hover (no tooltip by default). // [Useful for accessibility](https://leafletjs.com/examples/accessibility/#markers-must-be-labelled). title: '', // @option alt: String = 'Marker' // Text for the `alt` attribute of the icon image. // [Useful for accessibility](https://leafletjs.com/examples/accessibility/#markers-must-be-labelled). alt: 'Marker', // @option zIndexOffset: Number = 0 // By default, marker images zIndex is set automatically based on its latitude. Use this option if you want to put the marker on top of all others (or below), specifying a high va",
+ "units": [
+  {
+   "file": "src/Leaflet.js",
+   "folder": "src",
+   "lines": 16,
+   "mark": "/"
+  },
+  {
+   "file": "src/control/Control.Attribution.js",
+   "folder": "src/control",
+   "lines": 116,
+   "mark": "\""
+  },
+  {
+   "file": "src/control/Control.Layers.js",
+   "folder": "src/control",
+   "lines": 361,
+   "mark": "\""
+  },
+  {
+   "file": "src/control/Control.Scale.js",
+   "folder": "src/control",
+   "lines": 104,
+   "mark": "?"
+  },
+  {
+   "file": "src/control/Control.Zoom.js",
+   "folder": "src/control",
+   "lines": 120,
+   "mark": "'"
+  },
+  {
+   "file": "src/control/Control.js",
+   "folder": "src/control",
+   "lines": 142,
+   "mark": "'"
+  },
+  {
+   "file": "src/control/index.js",
+   "folder": "src/control",
+   "lines": 14,
+   "mark": ";"
+  },
+  {
+   "file": "src/core/Browser.js",
+   "folder": "src/core",
+   "lines": 176,
+   "mark": "`"
+  },
+  {
+   "file": "src/core/Class.js",
+   "folder": "src/core",
+   "lines": 102,
+   "mark": ";"
+  },
+  {
+   "file": "src/core/Events.js",
+   "folder": "src/core",
+   "lines": 289,
+   "mark": "["
+  },
+  {
+   "file": "src/core/Handler.js",
+   "folder": "src/core",
+   "lines": 47,
+   "mark": "/"
+  },
+  {
+   "file": "src/core/Util.js",
+   "folder": "src/core",
+   "lines": 205,
+   "mark": "`"
+  },
+  {
+   "file": "src/core/index.js",
+   "folder": "src/core",
+   "lines": 11,
+   "mark": "'"
+  },
+  {
+   "file": "src/dom/DomEvent.DoubleTap.js",
+   "folder": "src/dom",
+   "lines": 80,
+   "mark": "<"
+  },
+  {
+   "file": "src/dom/DomEvent.Pointer.js",
+   "folder": "src/dom",
+   "lines": 83,
+   "mark": "["
+  },
+  {
+   "file": "src/dom/DomEvent.js",
+   "folder": "src/dom",
+   "lines": 253,
+   "mark": "|"
+  },
+  {
+   "file": "src/dom/DomUtil.js",
+   "folder": "src/dom",
+   "lines": 304,
+   "mark": "'"
+  },
+  {
+   "file": "src/dom/Draggable.js",
+   "folder": "src/dom",
+   "lines": 170,
+   "mark": ";"
+  },
+  {
+   "file": "src/dom/PosAnimation.js",
+   "folder": "src/dom",
+   "lines": 95,
+   "mark": "*"
+  },
+  {
+   "file": "src/dom/index.js",
+   "folder": "src/dom",
+   "lines": 6,
+   "mark": "'"
+  },
+  {
+   "file": "src/geo/LatLng.js",
+   "folder": "src/geo",
+   "lines": 116,
+   "mark": "`"
+  },
+  {
+   "file": "src/geo/LatLngBounds.js",
+   "folder": "src/geo",
+   "lines": 206,
+   "mark": ">"
+  },
+  {
+   "file": "src/geo/crs/CRS.EPSG3395.js",
+   "folder": "src/geo/crs",
+   "lines": 18,
+   "mark": "*"
+  },
+  {
+   "file": "src/geo/crs/CRS.EPSG3857.js",
+   "folder": "src/geo/crs",
+   "lines": 23,
+   "mark": "*"
+  },
+  {
+   "file": "src/geo/crs/CRS.EPSG4326.js",
+   "folder": "src/geo/crs",
+   "lines": 21,
+   "mark": "*"
+  },
+  {
+   "file": "src/geo/crs/CRS.Earth.js",
+   "folder": "src/geo/crs",
+   "lines": 29,
+   "mark": "*"
+  },
+  {
+   "file": "src/geo/crs/CRS.Simple.js",
+   "folder": "src/geo/crs",
+   "lines": 29,
+   "mark": "*"
+  },
+  {
+   "file": "src/geo/crs/CRS.js",
+   "folder": "src/geo/crs",
+   "lines": 116,
+   "mark": "/"
+  },
+  {
+   "file": "src/geo/crs/index.js",
+   "folder": "src/geo/crs",
+   "lines": 13,
+   "mark": "'"
+  },
+  {
+   "file": "src/geo/index.js",
+   "folder": "src/geo",
+   "lines": 5,
+   "mark": "'"
+  },
+  {
+   "file": "src/geo/projection/Projection.LonLat.js",
+   "folder": "src/geo/projection",
+   "lines": 24,
+   "mark": "*"
+  },
+  {
+   "file": "src/geo/projection/Projection.Mercator.js",
+   "folder": "src/geo/projection",
+   "lines": 40,
+   "mark": "-"
+  },
+  {
+   "file": "src/geo/projection/Projection.SphericalMercator.js",
+   "folder": "src/geo/projection",
+   "lines": 35,
+   "mark": "*"
+  },
+  {
+   "file": "src/geo/projection/index.js",
+   "folder": "src/geo/projection",
+   "lines": 19,
+   "mark": "*"
+  },
+  {
+   "file": "src/geometry/Bounds.js",
+   "folder": "src/geometry",
+   "lines": 183,
+   "mark": ">"
+  },
+  {
+   "file": "src/geometry/LineUtil.js",
+   "folder": "src/geometry",
+   "lines": 244,
+   "mark": "-"
+  },
+  {
+   "file": "src/geometry/Point.js",
+   "folder": "src/geometry",
+   "lines": 188,
+   "mark": "`"
+  },
+  {
+   "file": "src/geometry/PolyUtil.js",
+   "folder": "src/geometry",
+   "lines": 110,
+   "mark": "+"
+  },
+  {
+   "file": "src/geometry/Transformation.js",
+   "folder": "src/geometry",
+   "lines": 69,
+   "mark": ","
+  },
+  {
+   "file": "src/geometry/index.js",
+   "folder": "src/geometry",
+   "lines": 7,
+   "mark": "'"
+  },
+  {
+   "file": "src/layer/DivOverlay.js",
+   "folder": "src/layer",
+   "lines": 292,
+   "mark": "}"
+  },
+  {
+   "file": "src/layer/FeatureGroup.js",
+   "folder": "src/layer",
+   "lines": 78,
+   "mark": "*"
+  },
+  {
+   "file": "src/layer/GeoJSON.js",
+   "folder": "src/layer",
+   "lines": 383,
+   "mark": "`"
+  },
+  {
+   "file": "src/layer/ImageOverlay.js",
+   "folder": "src/layer",
+   "lines": 220,
+   "mark": ":"
+  },
+  {
+   "file": "src/layer/Layer.js",
+   "folder": "src/layer",
+   "lines": 228,
+   "mark": "*"
+  },
+  {
+   "file": "src/layer/LayerGroup.js",
+   "folder": "src/layer",
+   "lines": 129,
+   "mark": ":"
+  },
+  {
+   "file": "src/layer/Popup.js",
+   "folder": "src/layer",
+   "lines": 428,
+   "mark": "/"
+  },
+  {
+   "file": "src/layer/SVGOverlay.js",
+   "folder": "src/layer",
+   "lines": 42,
+   "mark": "\""
+  },
+  {
+   "file": "src/layer/Tooltip.js",
+   "folder": "src/layer",
+   "lines": 378,
+   "mark": "`"
+  },
+  {
+   "file": "src/layer/VideoOverlay.js",
+   "folder": "src/layer",
+   "lines": 87,
+   "mark": "/"
+  },
+  {
+   "file": "src/layer/index.js",
+   "folder": "src/layer",
+   "lines": 21,
+   "mark": "'"
+  },
+  {
+   "file": "src/layer/marker/DivIcon.js",
+   "folder": "src/layer/marker",
+   "lines": 62,
+   "mark": "*"
+  },
+  {
+   "file": "src/layer/marker/Icon.Default.js",
+   "folder": "src/layer/marker",
+   "lines": 58,
+   "mark": "-"
+  },
+  {
+   "file": "src/layer/marker/Icon.js",
+   "folder": "src/layer/marker",
+   "lines": 142,
+   "mark": "*"
+  },
+  {
+   "file": "src/layer/marker/Marker.Drag.js",
+   "folder": "src/layer/marker",
+   "lines": 129,
+   "mark": "-"
+  },
+  {
+   "file": "src/layer/marker/Marker.js",
+   "folder": "src/layer/marker",
+   "lines": 325,
+   "mark": ":"
+  },
+  {
+   "file": "src/layer/marker/index.js",
+   "folder": "src/layer/marker",
+   "lines": 7,
+   "mark": "'"
+  },
+  {
+   "file": "src/layer/tile/GridLayer.js",
+   "folder": "src/layer/tile",
+   "lines": 747,
+   "mark": "!"
+  },
+  {
+   "file": "src/layer/tile/TileLayer.WMS.js",
+   "folder": "src/layer/tile",
+   "lines": 108,
+   "mark": "'"
+  },
+  {
+   "file": "src/layer/tile/TileLayer.js",
+   "folder": "src/layer/tile",
+   "lines": 236,
+   "mark": "/"
+  },
+  {
+   "file": "src/layer/tile/index.js",
+   "folder": "src/layer/tile",
+   "lines": 6,
+   "mark": "'"
+  },
+  {
+   "file": "src/layer/vector/Canvas.js",
+   "folder": "src/layer/vector",
+   "lines": 398,
+   "mark": ";"
+  },
+  {
+   "file": "src/layer/vector/Circle.js",
+   "folder": "src/layer/vector",
+   "lines": 93,
+   "mark": "*"
+  },
+  {
+   "file": "src/layer/vector/CircleMarker.js",
+   "folder": "src/layer/vector",
+   "lines": 89,
+   "mark": ":"
+  },
+  {
+   "file": "src/layer/vector/Path.js",
+   "folder": "src/layer/vector",
+   "lines": 121,
+   "mark": "/"
+  },
+  {
+   "file": "src/layer/vector/Polygon.js",
+   "folder": "src/layer/vector",
+   "lines": 134,
+   "mark": "["
+  },
+  {
+   "file": "src/layer/vector/Polyline.js",
+   "folder": "src/layer/vector",
+   "lines": 257,
+   "mark": "["
+  },
+  {
+   "file": "src/layer/vector/Rectangle.js",
+   "folder": "src/layer/vector",
+   "lines": 49,
+   "mark": "*"
+  },
+  {
+   "file": "src/layer/vector/Renderer.getRenderer.js",
+   "folder": "src/layer/vector",
+   "lines": 39,
+   "mark": "|"
+  },
+  {
+   "file": "src/layer/vector/Renderer.js",
+   "folder": "src/layer/vector",
+   "lines": 110,
+   "mark": "*"
+  },
+  {
+   "file": "src/layer/vector/SVG.Util.js",
+   "folder": "src/layer/vector",
+   "lines": 28,
+   "mark": "+"
+  },
+  {
+   "file": "src/layer/vector/SVG.VML.js",
+   "folder": "src/layer/vector",
+   "lines": 116,
+   "mark": "'"
+  },
+  {
+   "file": "src/layer/vector/SVG.js",
+   "folder": "src/layer/vector",
+   "lines": 171,
+   "mark": "'"
+  },
+  {
+   "file": "src/layer/vector/index.js",
+   "folder": "src/layer/vector",
+   "lines": 13,
+   "mark": "'"
+  },
+  {
+   "file": "src/map/Map.js",
+   "folder": "src/map",
+   "lines": 1419,
+   "mark": "("
+  },
+  {
+   "file": "src/map/handler/Map.BoxZoom.js",
+   "folder": "src/map/handler",
+   "lines": 121,
+   "mark": ";"
+  },
+  {
+   "file": "src/map/handler/Map.DoubleClickZoom.js",
+   "folder": "src/map/handler",
+   "lines": 47,
+   "mark": "/"
+  },
+  {
+   "file": "src/map/handler/Map.Drag.js",
+   "folder": "src/map/handler",
+   "lines": 186,
+   "mark": ","
+  },
+  {
+   "file": "src/map/handler/Map.Keyboard.js",
+   "folder": "src/map/handler",
+   "lines": 147,
+   "mark": "["
+  },
+  {
+   "file": "src/map/handler/Map.ScrollWheelZoom.js",
+   "folder": "src/map/handler",
+   "lines": 70,
+   "mark": "/"
+  },
+  {
+   "file": "src/map/handler/Map.TapHold.js",
+   "folder": "src/map/handler",
+   "lines": 83,
+   "mark": ","
+  },
+  {
+   "file": "src/map/handler/Map.TouchZoom.js",
+   "folder": "src/map/handler",
+   "lines": 103,
+   "mark": "|"
+  },
+  {
+   "file": "src/map/index.js",
+   "folder": "src/map",
+   "lines": 16,
+   "mark": "'"
+  }
+ ]
+}

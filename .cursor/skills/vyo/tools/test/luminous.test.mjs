@@ -627,13 +627,13 @@ test("animated Collage exports MP4 and GIF via renderPage --gif", async t => {
   assert.ok(fs.statSync(`${base}.gif`).size > 1024, "GIF written");
 });
 
-test("bare compose starts an agent-authored animated Collage and routes flags cleanly", t => {
+test("asking for Collage starts an agent-authored animated one, and flags route cleanly", t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vyo-lead-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const facts = path.join(dir, "recipe-facts.json");
   const out = path.join(dir, "poster.json");
   fs.writeFileSync(facts, JSON.stringify(recipe));
-  const result = vyo("compose", facts, "--out", out);
+  const result = vyo("compose", facts, "--frame", "luminous", "--style", "collage", "--out", out);
   assert.equal(result.status, 0, result.stderr);
   const spec = JSON.parse(fs.readFileSync(out, "utf8"));
   assert.equal(spec.frame, "luminous");
@@ -641,7 +641,7 @@ test("bare compose starts an agent-authored animated Collage and routes flags cl
   assert.equal(spec.palette, "prism");
   assert.deepEqual(spec.motion, { kind: "collage", effect: "flight", seconds: 8 });
 
-  // --accent and --split keep the default animated Collage frame rather than falling back to loose.
+  // --accent and --split without a frame still mean an animated Collage, as they did when Collage was the default.
   const accentOut = path.join(dir, "accent.json");
   const accented = vyo("compose", facts, "--accent", "area:lib/plan", "--split", "area:lib/plan", "--out", accentOut);
   assert.equal(accented.status, 0, accented.stderr);
@@ -679,7 +679,7 @@ test("bare compose starts an agent-authored animated Collage and routes flags cl
   assert.match(noGif.stderr, /kind: 'collage'/);
 
   fs.writeFileSync(facts, JSON.stringify(emptyScan));
-  const empty = vyo("compose", facts, "--out", path.join(dir, "empty.json"));
+  const empty = vyo("compose", facts, "--frame", "luminous", "--style", "collage", "--out", path.join(dir, "empty.json"));
   assert.equal(empty.status, 1);
   assert.match(empty.stderr, /no parts to draw/);
 });

@@ -17,6 +17,8 @@ import { coverPage, COVER_FONTS } from "./cover-render.mjs";
 import { platePage, PLATE_FPS } from "./plate-render.mjs";
 import { luminousPage, luminousBatchShell, embedDrawing, buildLuminousPayload, luminousFaces, luminousGroundFor } from "./luminous-render.mjs";
 import { COVER, COVER_GROUNDS } from "./cover.mjs";
+import { tilesPage, tilesFile, TILES_FONTS } from "./tiles/page.mjs";
+import { BRAND, GROUNDS as TILES_GROUNDS, INK as TILES_INK, TILES_SHEET } from "./tiles/theme.mjs";
 
 const TOOLS = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const FONT_DIR = path.join(TOOLS, "..", "fonts");
@@ -35,7 +37,7 @@ export const FONT_FACES = FONTS.map(([family, weight]) => ({ family, weight }));
 /** The faces a poster's page loads. */
 export const fontFacesOf = (spec) => {
   const frame = frameOf(spec);
-  return (frame === "luminous" ? luminousFaces(spec) : frame === "cover" || frame === "plate" ? COVER_FONTS : FONTS).map(([family, weight]) => ({ family, weight }));
+  return (frame === "tiles" ? TILES_FONTS : frame === "luminous" ? luminousFaces(spec) : frame === "cover" || frame === "plate" ? COVER_FONTS : FONTS).map(([family, weight]) => ({ family, weight }));
 };
 const MAST_FONT = `"Inter Display", Inter, "Helvetica Neue", Helvetica, Arial, sans-serif`;
 export { SHEET };
@@ -51,6 +53,7 @@ export const tokensOf = (spec) => {
   if (frameOf(spec) === "luminous") {
     return luminousGroundFor(spec);
   }
+  if (frameOf(spec) === "tiles") return { paper: TILES_GROUNDS[spec.ground], ink: TILES_INK, hot: BRAND };
   if (frameOf(spec) === "cover" || frameOf(spec) === "plate") {
     const g = COVER_GROUNDS[spec.ground];
     return { paper: g.ground, ink: g.ink, hot: g.accent };
@@ -309,6 +312,7 @@ export function buildPage(given, facts) {
   if (frame === "cover") return coverPage(given, facts, PRELUDE);
   if (frame === "plate") return platePage(given, facts, PRELUDE);
   if (frame === "luminous") return luminousPage(given, facts, PRELUDE);
+  if (frame === "tiles") return tilesPage(given, facts, PRELUDE);
   const spec = placeTexts(given, facts);
   const vars = Object.entries(Object.assign({}, ...Object.values(fieldTokensOf(spec)), tokensOf(spec))).map(([k, v]) => `--${k}:${v}`).join(";");
   const halo = frame === "signal" ? SIGNAL_HALO : HALO;
@@ -351,11 +355,16 @@ function paged(format, w, h, sheet = SHEET) {
 }
 export const PAPERS = Object.keys(PAPER);
 
-/** The poster at 1/6 scale (140x198 CSS px at 2x for 840x1190, proportional for square/og). */
+/** The sheet a spec prints on. */
+export const sheetFor = (spec) => (frameOf(spec) === "tiles" ? TILES_SHEET : sheetOf(spec.format ?? "poster"));
+/** The poster as one SVG file, for the frames that are one: tiles. */
+export const buildSvg = (spec, facts) => (frameOf(spec) === "tiles" ? tilesFile(spec, facts) : null);
+
+/** The poster at 1/6 scale (140x198 CSS px at 2x for 840x1190, proportional for square/og); a tiles poster at 160x200. */
 export const THUMB = { width: 140, height: 198 };
 async function writeThumb(browser, shot, file, sheet = SHEET, reusePage = null) {
-  const tw = sheet.width === SHEET.width && sheet.height === SHEET.height ? THUMB.width : Math.round(sheet.width / 6);
-  const th = sheet.width === SHEET.width && sheet.height === SHEET.height ? THUMB.height : Math.round(sheet.height / 6);
+  const { width: tw, height: th } = sheet.width === SHEET.width && sheet.height === SHEET.height ? THUMB
+    : sheet === TILES_SHEET ? { width: 160, height: 200 } : { width: Math.round(sheet.width / 6), height: Math.round(sheet.height / 6) };
   const page = reusePage ?? await browser.newPage({ viewport: { width: tw, height: th }, deviceScaleFactor: 2 });
   try {
     await page.setContent(`<body style="margin:0"><img width="${tw}" height="${th}" style="display:block" src="data:image/png;base64,${shot.toString("base64")}">`);
@@ -477,13 +486,13 @@ async function writeDrawing(page, file, html) {
 
 /**
  * Write <base>.html, then render it: PNG at 2x and PDF unless turned off. Returns the page measurements.
- * Pass `browser` to reuse an existing Chromium instance across a batch.
- * @param {{ html: string, base: string, png?: boolean, pdf?: boolean, paper?: string, gif?: boolean, motion?: { kind: string, frames?: number, fps?: number }, format?: string, browser?: any }} o
+ * Pass `browser` to reuse an existing Chromium instance across a batch, and `svg` to write <base>.svg beside the page.
+ * @param {{ html: string, svg?: string | null, sheet?: { width: number, height: number }, base: string, png?: boolean, pdf?: boolean, paper?: string, gif?: boolean, motion?: { kind: string, frames?: number, fps?: number }, format?: string, browser?: any }} o
  */
-export async function renderPage({ html, base, png = true, pdf = true, paper = "fit", gif = false, motion = null, format = "poster", browser = null }) {
+export async function renderPage({ html, svg = null, base, png = true, pdf = true, paper = "fit", gif = false, motion = null, format = "poster", sheet = sheetOf(format), browser = null }) {
   fs.mkdirSync(path.dirname(base), { recursive: true });
   fs.writeFileSync(`${base}.html`, html);
-  const sheet = sheetOf(format);
+  if (svg) fs.writeFileSync(`${base}.svg`, svg);
   const owned = !browser;
   const activeBrowser = browser ?? await launchChromium();
   try {

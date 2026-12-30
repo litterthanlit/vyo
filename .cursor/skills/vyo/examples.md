@@ -14,9 +14,20 @@
 **A picture in mind**
 > Draw my codebase as an hourglass: everything my users throw at it, squeezed into one plan.
 
+## Tile posters
+
+The default poster. Five are worked in full in [tiles/](tiles/README.md): a map pin for Leaflet, an envelope for Nodemailer, a padlock for Passlib, two notes for Tone.js and a forked road for Express. The steps are in [SKILL.md](SKILL.md) under "Make a tile poster". Two more ideas, to show how an object is chosen:
+
+| The project | Object | Where text becomes tiles |
+|---|---|---|
+| Shrinks images | A clothes press | Source above the plate, tiles pressed thin below it |
+| Keeps a history of changes | A tree stump | Source as bark, tiles as the rings inside |
+
+The rest of this file is about the other styles, which need their flags: `--field`, `--style` or `--frame`.
+
 ## Choosing the field
 
-Write the product's story in one sentence, then pick the silhouette that acts it out. If one object a stranger would name stands for the product, take shape and draw it (below). Otherwise pick a generated field. Do not start from wave. Run `vyo shapes` and take a primitive that has not been used in the last few posters; a new shape beats a familiar one. `compose` without `--field` does the same and will not pick wave. Pass `--field` only when the story clearly matches.
+Write the product's story in one sentence, then pick the silhouette that acts it out. If one object a stranger would name stands for the product, take shape and draw it (below). Otherwise pick a generated field. Do not start from wave. Run `vyo shapes` and take a primitive that has not been used in the last few posters; a new shape beats a familiar one. `compose --frame loose` without `--field` does the same and will not pick wave. Pass `--field` only when the story clearly matches.
 
 | Field | When to use it | Keywords |
 |---|---|---|

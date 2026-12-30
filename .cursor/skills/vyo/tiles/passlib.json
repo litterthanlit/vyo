@@ -1,0 +1,71 @@
+{
+  "version": 3,
+  "frame": "tiles",
+  "facts": "e46a6f5fa814",
+  "product": {
+    "name": "Passlib",
+    "repo": "passlib",
+    "date": "2026-12-30"
+  },
+  "headline": [
+    "Scrambles passwords so",
+    "nobody can read them."
+  ],
+  "ground": "paper",
+  "palette": [
+    "crimson",
+    "pink",
+    "abyss",
+    "straw",
+    "lilac",
+    "pine",
+    "cobalt"
+  ],
+  "figure": {
+    "regions": [
+      {
+        "kind": "tiles",
+        "id": "tiles",
+        "unit": "file",
+        "data": "passlib-tiles.json",
+        "object": {
+          "note": "A padlock. Readable text goes round the shackle and is scrambled in the body.",
+          "dissolve": 1,
+          "layers": [
+            {
+              "as": "text",
+              "path": "M6 21V14A12 12 0 0 1 30 14V21H24V14A6 6 0 0 0 12 14V21Z"
+            },
+            {
+              "as": "tiles",
+              "path": "M2 19H34V40H2Z"
+            },
+            {
+              "as": "cut",
+              "path": "M18 24A4 4 0 0 1 20 31.5V36H16V31.5A4 4 0 0 1 18 24Z"
+            }
+          ],
+          "columns": 36
+        },
+        "passage": {
+          "file": "passlib/context.py",
+          "from": "def hash(self, secret"
+        }
+      }
+    ],
+    "texts": [
+      {
+        "role": "caption",
+        "id": "caption",
+        "text": "{count} files, one tile each. Bigger tile, more lines."
+      }
+    ]
+  },
+  "source": {
+    "package": "passlib",
+    "registry": "PyPI",
+    "version": "1.7.4",
+    "licence": "BSD-3-Clause",
+    "credit": "© 2008-2020 Assurance Technologies, LLC"
+  }
+}

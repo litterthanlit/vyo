@@ -1,8 +1,8 @@
 {
   "name": "@litterthanlit/vyo",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "type": "module",
-  "description": "Turn a codebase into an animated Collage poster. Render standalone HTML, PNG, PDF, GIF and MP4.",
+  "description": "Turn a codebase into a poster: one plain object built from its source, one tile per file. Render HTML, PNG, SVG and PDF, or an animated Collage.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -15,6 +15,7 @@
   "files": [
     "SKILL.md",
     "examples.md",
+    "tiles/",
     "collage/",
     "plain-language-rules.md",
     "project-context.example.md",

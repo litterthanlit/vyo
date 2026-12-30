@@ -96,7 +96,8 @@ const factsIn = (base) => {
 
 const compose = (base, facts, repo, extra = []) => {
   const out = path.join(base, "poster.json");
-  const r = vyo("compose", facts, "--repo", repo, "--out", out, "--force", ...extra);
+  // The facts are another folder's, which a tiles poster refuses, so this asks for a frame that takes only the commit.
+  const r = vyo("compose", facts, ...(extra.includes("--frame") ? [] : ["--frame", "luminous"]), "--repo", repo, "--out", out, "--force", ...extra);
   return { ...r, product: r.status === 0 ? JSON.parse(fs.readFileSync(out, "utf8")).product : undefined };
 };
 

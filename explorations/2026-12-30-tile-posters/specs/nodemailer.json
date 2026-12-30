@@ -1,0 +1,44 @@
+{
+  "name": "Nodemailer",
+  "headline": [
+    "Sends email",
+    "from your code."
+  ],
+  "caption": "{count} files, one tile each. Bigger tile, more lines.",
+  "source": {
+    "package": "nodemailer",
+    "registry": "npm",
+    "version": "7.0.13",
+    "licence": "MIT-0"
+  },
+  "ground": "straw",
+  "palette": [
+    "abyss",
+    "paper",
+    "crimson",
+    "pine",
+    "pink",
+    "cobalt",
+    "lilac",
+    "mint"
+  ],
+  "object": {
+    "note": "An envelope. The flap is the code being read, the body is the message ready to go.",
+    "layers": [
+      {
+        "as": "tiles",
+        "path": "M0 12H36V38H0Z"
+      },
+      {
+        "as": "text",
+        "path": "M-1 12H37L18 31Z"
+      }
+    ],
+    "columns": 18
+  },
+  "passage": {
+    "file": "lib/mailer/index.js",
+    "from": "sendMail(data",
+    "swell": 2.2
+  }
+}

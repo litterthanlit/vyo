@@ -1,0 +1,67 @@
+{
+  "version": 3,
+  "frame": "tiles",
+  "facts": "54379df4e153",
+  "product": {
+    "name": "Tone.js",
+    "repo": "tone",
+    "date": "2026-12-30"
+  },
+  "headline": [
+    "Plays music",
+    "in the browser."
+  ],
+  "ground": "pink",
+  "palette": [
+    "abyss",
+    "straw",
+    "pine",
+    "crimson",
+    "lilac",
+    "paper",
+    "cobalt",
+    "mint"
+  ],
+  "figure": {
+    "regions": [
+      {
+        "kind": "tiles",
+        "id": "tiles",
+        "unit": "file",
+        "data": "tone-tiles.json",
+        "object": {
+          "note": "Two joined notes, played left to right: the first is code, the second is sound.",
+          "dissolve": 2,
+          "layers": [
+            {
+              "as": "text",
+              "path": "M9 9.1L14.6 7.64V16H15V33.5A7.5 6.5 0 0 1 0 33.5A7.5 6.5 0 0 1 9 27.3Z"
+            },
+            {
+              "as": "tiles",
+              "path": "M14.6 7.64L36 2V30A8.5 7 0 0 1 19 30A8.5 7 0 0 1 29 23.4V12L14.6 16.2Z"
+            }
+          ]
+        },
+        "passage": {
+          "file": "Tone/instrument/Synth.ts",
+          "from": "export class Synth"
+        }
+      }
+    ],
+    "texts": [
+      {
+        "role": "caption",
+        "id": "caption",
+        "text": "{count} files, one tile each. Bigger tile, more lines."
+      }
+    ]
+  },
+  "source": {
+    "package": "tone",
+    "registry": "npm",
+    "version": "15.1.22",
+    "licence": "MIT",
+    "credit": "© 2014-2020 Yotam Mann"
+  }
+}

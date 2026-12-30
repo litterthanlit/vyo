@@ -23,7 +23,7 @@ import { PLATES, PLATE_NAMES } from "./lib/plates/index.mjs";
 import { SILHOUETTES, SILHOUETTE_NAMES } from "./lib/silhouettes.mjs";
 import { SHAPE_KEYS, GRID, ADVANCE, SHEET, FORMAT_NAMES } from "./lib/geometry.mjs";
 import { SHAPE_KINDS, SHAPE_ROOM } from "./lib/mask.mjs";
-import { buildPage, renderPage, renderLuminousSketch, renderLuminousBatch, withBrowser, GifFailure, PageFailure, PAPERS, floorFor, FLOOR_STEP, fieldSpace } from "./lib/render.mjs";
+import { buildPage, buildSvg, sheetFor, renderPage, renderLuminousSketch, renderLuminousBatch, withBrowser, GifFailure, PageFailure, PAPERS, floorFor, FLOOR_STEP, fieldSpace } from "./lib/render.mjs";
 import { paletteError, palettesFor, startingMotion } from "./lib/luminous/palettes.mjs";
 import { ROLES, FRAMES, RECORD_FRAMES, LUMINOUS_THEMES, LUMINOUS_STYLES, LUMINOUS_PALETTES, LUMINOUS_CORE_PALETTES, LUMINOUS_PALETTE_WORDS, LUMINOUS_MOTION, luminousEngine, motionText, scaffoldPlaces } from "./lib/frame.mjs";
 import { cornersLine } from "./lib/geometry.mjs";
@@ -33,6 +33,12 @@ import { MaskFailure, BUNDLED_MASKS } from "./lib/png-mask.mjs";
 import { init, chooseEditors, EDITORS } from "./lib/init.mjs";
 import { FIELDS } from "./lib/fields/index.mjs";
 import { partsFromFacts, partOptions, regionParts, accentIds, unplainName, sameNames, dominance, aroundProduct, splitPieces, PART_DEFAULTS } from "./lib/parts.mjs";
+import { tilesScaffold } from "./lib/tiles/rules.mjs";
+import { RANGE as TILE_RANGE, tilesData, writeData } from "./lib/tiles/source.mjs";
+import { tilesOf } from "./lib/tiles/tiles.mjs";
+import { objectImage, objectStats, tilesImage } from "./lib/tiles/page.mjs";
+import { GROUNDS as TILE_GROUNDS, PAGE as TILE_PAGE, UNITS, UNIT_NAMES, captionFor } from "./lib/tiles/theme.mjs";
+import { TilesFailure } from "./lib/tiles/util.mjs";
 import { pickField, pickSilhouette, readRecent, recordShape, usedAgo } from "./lib/recent.mjs";
 
 const USAGE = `Usage:
@@ -42,6 +48,8 @@ const USAGE = `Usage:
   vyo presets [<id>]
   vyo parts   <facts.json> [--style rings|relief|symbols] [--field ${Object.keys(FIELDS).join("|")}] [--split <part id>]...
   vyo shapes  [--log <file>]
+  vyo compose <facts.json> --repo <repo-dir> [--unit ${UNIT_NAMES.join("|")}] [--ground ${Object.keys(TILE_GROUNDS).join("|")}] [--seed <n>] [--passage <file>] [--start "<first words>"] [--out <spec.json>] [--keep] [--force]
+              a tiles poster, the default. Every other look needs its flags:
   vyo compose <facts.json> [--frame ${FRAMES.join("|")}] [--plate ${PLATE_NAMES.join("|")}] [--field ${Object.keys(FIELDS).join("|")}] [--style ${Object.keys(SHAPE_STYLES).join("|")}|${LUMINOUS_STYLES.join("|")}] [--palette ${LUMINOUS_PALETTES.join("|")}] [--look ${COVER_LOOKS.join("|")}] [--finish ${COVER_FINISHES.join("|")}] [--layout ${COVER_LAYOUTS.join("|")}] [--ground ${Object.keys(COVER_GROUNDS).join("|")}] [--format ${FORMAT_NAMES.join("|")}] [--crop ${COVER_CROPS.join("|")}] [--split <part id>]... [--seed <n>] [--accent <part id>] [--from <preset>] [--theme light|dark|obsidian|alabaster] [--repo <repo-dir>] [--out <spec.json>] [--shapes-log <file>] [--force]
   vyo sketch  <spec.json> [--strict] [--facts <facts.json>]
   vyo render  <spec.json> [--facts <facts.json>] [--out <dir>] [--no-png] [--no-pdf] [--gif] [--paper ${PAPERS.join("|")}]
@@ -604,6 +612,82 @@ function composeLuminous(factsFile, opt, seed) {
   return 0;
 }
 
+/**
+ * compose, or compose --frame tiles: read the source once, save what the poster needs from it beside the spec, and write
+ * a scaffold whose blanks are the words and the drawing. --keep reads the source again under a spec already filled in.
+ */
+function composeTiles(factsFile, opt, seed) {
+  for (const k of ["from", "field", "plate", "look", "crop", "finish", "style", "palette", "theme", "layout", "format", "accent", "split", "shapes-log"]) {
+    if (opt[k] !== undefined) throw new Usage(`--${k} has no place on a tiles poster; leave out --${k}`);
+  }
+  if (opt.unit !== undefined && !UNIT_NAMES.includes(opt.unit)) throw new Usage(`--unit ${opt.unit} is not a unit; use ${UNIT_NAMES.join(", ")}`);
+  if (opt.ground !== undefined && !Object.hasOwn(TILE_GROUNDS, opt.ground)) throw new Usage(`--ground ${opt.ground} is not a tiles ground; use ${Object.keys(TILE_GROUNDS).join(", ")}`);
+  if (opt.start !== undefined && opt.passage === undefined) throw new Usage("--start names the first words of a passage; pass --passage <file> with it");
+  if (opt.keep && opt.force) throw new Usage("--keep holds on to the words and the drawing and --force replaces them; pass one");
+  const facts = readFacts(factsFile);
+  if (!opt.repo) throw new Failure("a tiles poster prints lines of the source, so it needs the scanned folder: add --repo <repo>. For a poster made from the scan alone, use --frame luminous --style collage");
+  if (!fs.existsSync(opt.repo) || !fs.statSync(opt.repo).isDirectory()) throw new Failure(`--repo ${opt.repo} is not a directory`);
+  const out = opt.out ?? path.join(path.dirname(factsFile), `${facts.repo.name}-poster.json`);
+  const there = fs.existsSync(out);
+  if (there && !opt.force && !opt.keep) throw new Failure(`${out} exists; it may hold your words. Pass --keep to read the source again and keep them, or --force to replace it with a fresh scaffold`);
+  if (opt.keep && !there) throw new Failure(`--keep needs a spec to keep, and ${out} does not exist`);
+  const old = opt.keep ? readJson(out, "poster spec") : null;
+  const region = old?.figure?.regions?.[0];
+  if (old && (old.frame !== "tiles" || region?.kind !== "tiles")) throw new Failure(`${out} is not a tiles spec, so --keep has nothing to keep; pass another --out`);
+
+  // What --keep does not name again stays as the spec has it.
+  const passage = opt.passage !== undefined ? { file: opt.passage, start: opt.start } : region?.passage ? { file: region.passage.file, start: region.passage.from } : {};
+  const data = tilesData(path.resolve(opt.repo), facts, { unit: opt.unit ?? region?.unit, passage });
+  const dataName = `${path.basename(out, path.extname(out)).replace(/-poster$/, "").replace(/[^\w. -]/g, "-").replace(/^[^\w]+/, "") || "poster"}-tiles.json`;
+  const commit = git(opt.repo, "%h");
+  const date = git(opt.repo, "%cs") ?? new Date().toISOString().slice(0, 10);
+  let spec;
+  if (old) {
+    const before = readTiles(out, old, { missing: null });
+    const caption = old.figure.texts?.[0];
+    if (caption && (!before || caption.text === captionFor(before))) caption.text = captionFor(data);
+    const { file, from, ...look } = region.passage ?? {};
+    Object.assign(region, { unit: data.unit, data: dataName, passage: { file: data.passage.file, from: data.passage.from, ...look } });
+    spec = { ...old, facts: facts.hash, product: { ...old.product, repo: facts.repo.name, ...(commit ? { commit } : {}), date }, ...(opt.ground ? { ground: opt.ground } : {}), ...(seed !== undefined ? { seed } : {}) };
+  } else spec = tilesScaffold(facts, data, { file: dataName, commit, date, ground: opt.ground, seed, placeholder: PLACEHOLDER });
+  fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
+  fs.writeFileSync(path.join(path.dirname(out), dataName), writeData(data));
+  fs.writeFileSync(out, JSON.stringify(spec, null, 2) + "\n");
+
+  const n = data.units.length;
+  const what = data.unit === "group" ? `${n} groups of up to ${data.per} ${data.of}s` : `${n} ${UNITS[data.unit].noun}${n === 1 ? "" : "s"}`;
+  const folders = new Set(data.units.map((u) => u.folder)).size;
+  const factsFlag = path.resolve(factsFile) === path.resolve(path.dirname(out), `${facts.repo.name}-facts.json`) ? "" : ` --facts ${factsFile}`;
+  const [least, most] = TILE_RANGE;
+  if (n > most) warn(`${n} tiles is a lot: over ${most} they get too small to read. Leave out --unit and compose picks one that fits`);
+  if (n < least) warn(`${n} tile${n === 1 ? "" : "s"}: ${n < 6 ? "draw the tile area as a rectangle that so few squares can fill" : "keep the tile area small and its edges straight"}${data.unit === "file" ? ", or try --unit function, block or line for more" : ""}`);
+  const lines = [
+    `${opt.keep ? "Updated" : "Wrote"} ${out} and ${dataName} beside it. Edit only the first: ${opt.keep ? "your words and drawing are as they were" : 'replace every value that starts with "…"'}.`,
+    `tiles: ${what}, one tile each, from ${data.files} scanned file${data.files === 1 ? "" : "s"}; ${folders} folder${folders === 1 ? "" : "s"} to colour. --unit ${UNIT_NAMES.join("|")} counts something else.`,
+    `passage: ${data.passage.file}, from "${data.passage.from}". ${opt.passage ? "Move it" : "Compose only guessed. Choose the lines that do the project's main job"}: add --keep --passage <file> --start "<its first words>" to this command.`,
+    "object: draw one plain object a stranger can name, on a field 36 wide and 40 tall, y down, standing on y 40. Layers paint in order: \"text\" prints the passage, \"tiles\" becomes tiles, \"cut\" removes.",
+    `headline: at most 8 plain words over two lines. ground: ${Object.keys(TILE_GROUNDS).join(", ")}. palette: the first colours go to the biggest folders.`,
+    `Then: vyo sketch ${out} --strict${factsFlag}, open the sketch PNG, fix what does not read, then vyo render ${out}${factsFlag}.`,
+  ];
+  process.stdout.write(lines.join("\n") + "\n");
+  return 0;
+}
+
+/** The data file a tiles spec names, checked against its own hash. `missing: null` returns null when there is none to read. */
+function readTiles(specFile, spec, { missing } = {}) {
+  const name = spec?.figure?.regions?.[0]?.data;
+  const give = (message) => {
+    if (missing === null) return null;
+    throw new Failure(`${message}; run vyo compose <facts.json> --repo <repo> --keep --out ${specFile}`);
+  };
+  if (typeof name !== "string" || path.basename(name) !== name || !name.endsWith(".json")) return give("the spec names no data file in figure.regions[0].data");
+  const file = path.join(path.dirname(specFile), name);
+  if (!fs.existsSync(file)) return give(`cannot read ${file}, the source compose saved for this poster`);
+  const data = readJson(file, "tiles data");
+  if (data?.version !== 1 || !Array.isArray(data.units) || !data.units.length || typeof data.passage?.text !== "string" || data.hash !== factsHash(data)) return give(`${file} was changed after compose wrote it: its hash does not match its content`);
+  return data;
+}
+
 function cmdCompose(argv) {
   const { pos, opt } = args(
     argv,
@@ -628,6 +712,10 @@ function cmdCompose(argv) {
       force: { type: "boolean" },
       seed: { type: "string" },
       "shapes-log": { type: "string" },
+      unit: { type: "string" },
+      passage: { type: "string" },
+      start: { type: "string" },
+      keep: { type: "boolean" },
     },
     1,
   );
@@ -644,9 +732,16 @@ function cmdCompose(argv) {
     seed = Number(opt.seed);
   }
   if (preset && opt.style !== undefined) throw new Usage("--style requires a shape field, so leave out --from");
-  const luminous = LUMINOUS_MOTION[opt.style] || (!preset && !opt.field && !opt.style && !opt.theme && !opt.palette && !opt["shapes-log"] && !opt.look && !opt.ground && !opt.layout && !opt.finish && !opt.format && !opt.crop);
-  const frame = opt.frame ?? (opt.plate !== undefined ? "plate" : luminous ? "luminous" : preset?.frame ?? "loose");
+  // With no flag that names a look, a poster is made of tiles. --accent and --split belong to Collage, and still mean it.
+  const plain = !preset && ["field", "style", "theme", "palette", "shapes-log", "look", "ground", "layout", "finish", "format", "crop"].every((k) => !opt[k]);
+  const onlyGround = !preset && Object.hasOwn(TILE_GROUNDS, opt.ground ?? "") && ["field", "style", "theme", "palette", "shapes-log", "look", "layout", "finish", "format", "crop"].every((k) => !opt[k]);
+  const tiles = (plain || onlyGround) && opt.accent === undefined && opt.split === undefined;
+  const luminous = LUMINOUS_MOTION[opt.style] || plain;
+  const own = ["unit", "passage", "start", "keep"].find((k) => opt[k] !== undefined);
+  const frame = opt.frame ?? (own ? "tiles" : opt.plate !== undefined ? "plate" : tiles ? "tiles" : luminous ? "luminous" : preset?.frame ?? "loose");
   if (!FRAMES.includes(frame)) throw new Usage(`--frame ${frame} is not a frame; use ${FRAMES.join(" or ")}`);
+  if (frame === "tiles") return composeTiles(pos[0], opt, seed);
+  if (own) throw new Usage(`--${own} is for a tiles poster; pass --frame tiles or leave out --${own}`);
   if (frame === "luminous") return composeLuminous(pos[0], opt, seed);
   if (opt.palette !== undefined) throw new Usage("--palette is for --frame luminous; pass --frame luminous or leave out --palette");
   if (frame === "plate") return composePlate(pos[0], opt, seed);
@@ -717,8 +812,17 @@ function cmdCompose(argv) {
   return 0;
 }
 
-/** The facts file a spec was written for: --facts, or <repo>-facts.json beside the spec. */
+/**
+ * The facts file a spec was written for: --facts, or <repo>-facts.json beside the spec. A tiles spec also brings the
+ * data compose saved, as `tiles`; that alone can draw it, so its facts file is only needed to check the counts.
+ */
 function factsFor(specFile, spec, opt) {
+  if (spec?.frame === "tiles") {
+    const tiles = readTiles(specFile, spec);
+    const beside = path.join(path.dirname(specFile), `${spec.product?.repo}-facts.json`);
+    if (opt.facts !== undefined || fs.existsSync(beside)) return { ...readFacts(opt.facts ?? beside), tiles };
+    return { version: 1, hash: tiles.facts, repo: { name: tiles.repo }, facts: [], files: {}, tiles, dataOnly: true };
+  }
   const repo = spec && spec.product && typeof spec.product.repo === "string" ? spec.product.repo : null;
   const file = opt.facts ?? (repo ? path.join(path.dirname(specFile), `${repo}-facts.json`) : null);
   if (!file) throw new Failure("product.repo is missing, so the facts file cannot be found; pass --facts");
@@ -899,6 +1003,43 @@ async function luminousSketch(file, spec, opt, print) {
   return 0;
 }
 
+/** A tiles poster's sketch: every rule that needs no browser, the layout in numbers, and the art as a PNG with no words. */
+function tilesSketch(file, spec, opt, print) {
+  const errors = validateSpec(spec);
+  for (const e of errors) print(`✗ spec: ${e}\n`);
+  // The words can wait for render; the drawing, the unit and the data cannot.
+  const waits = /^(headline|product\.|palette: |source|audience|figure\.texts\[0\]\.text|figure\.regions\[0\]\.object\.note)/;
+  if (errors.some((e) => !waits.test(e) || /^palette/.test(e))) {
+    print("sketch PNG: skipped until the ✗ spec lines above are fixed: the object is not drawn yet, or cannot be read.\n");
+    return 1;
+  }
+  const facts = factsFor(file, spec, opt);
+  if (facts.dataOnly) print(`! facts: no facts file beside the spec, so the counts rest on ${spec.figure.regions[0].data} alone; pass --facts to check them against the scan\n`);
+  const { object } = spec.figure.regions[0];
+  const s = objectStats(object);
+  print(`object: ${Math.round(s.width)} by ${Math.round(s.height)} units, ${pct(s.share)} of the field, ${pct(s.tiles / (s.text + s.tiles || 1))} of it tiles\n`);
+  let image;
+  try {
+    const layout = tilesOf(spec, facts);
+    const sizes = [...new Set(layout.tiles.map((t) => t.s))].sort((a, b) => a - b).map((n) => `${layout.tiles.filter((t) => t.s === n).length} of ${n}x${n}`);
+    print(`tiles: ${layout.count} on a grid of ${layout.grid.columns} columns, ${Math.round(layout.cell)}px a cell: ${sizes.join(", ")}\n`);
+    print(`letters: ${layout.letters.length} of ${spec.figure.regions[0].passage.file}, ${Math.round(layout.cell * 0.56)}px tall on the ${TILE_PAGE.width}px sheet\n`);
+    image = tilesImage(spec, facts);
+  } catch (e) {
+    if (!(e instanceof TilesFailure)) throw e;
+    image = objectImage(spec);
+  }
+  const headline = Array.isArray(spec.headline) ? spec.headline.map((l) => (typeof l === "string" && !l.trim().startsWith(PLACEHOLDER) ? l : " ")) : [" "];
+  const drawn = { ...spec, headline: headline.length ? headline : [" "] };
+  for (const c of CHECKS.filter((x) => x.stage === "spec" && x.id !== "spec" && (!x.frames || x.frames.includes("tiles")))) {
+    for (const m of c.run({ spec: c.id === "tiles-type" ? drawn : spec, facts, presets: {} })) print(`${c.level === "fail" ? "✗" : "!"} ${c.id}: ${m}\n`);
+  }
+  const png = path.join(path.dirname(file), `${path.basename(file, path.extname(file))}-sketch.png`);
+  fs.writeFileSync(png, image);
+  print(`sketch PNG: ${path.resolve(png)}, the art with no words; open it and ask whether a stranger could name the object\n`);
+  return 0;
+}
+
 async function cmdSketch(argv) {
   const { pos, opt } = args(argv, { facts: { type: "string" }, strict: { type: "boolean" } }, 1);
   const spec = readJson(pos[0], "poster spec");
@@ -907,7 +1048,7 @@ async function cmdSketch(argv) {
     if (/^✗ /m.test(text)) failed = true;
     process.stdout.write(text);
   };
-  const special = new Map([["cover", coverSketch], ["plate", plateSketch], ["luminous", luminousSketch]]).get(spec?.frame);
+  const special = new Map([["cover", coverSketch], ["plate", plateSketch], ["luminous", luminousSketch], ["tiles", tilesSketch]]).get(spec?.frame);
   if (special) {
     const code = await special(pos[0], spec, opt, print);
     return opt.strict && failed ? 1 : code;
@@ -948,7 +1089,7 @@ function report(found) {
 }
 
 function outputStem(specFile, spec) {
-  return spec?.frame === "luminous"
+  return spec?.frame === "luminous" || spec?.frame === "tiles"
     ? path.basename(specFile, path.extname(specFile))
     : `${spec.product.repo}-poster`;
 }
@@ -962,6 +1103,7 @@ function gifNeedsMotion({ style, palette }) {
 
 async function poster(specFile, opt, outDir, files) {
   const spec = readJson(specFile, "poster spec");
+  if (files.gif && spec?.frame === "tiles") throw new Failure("a tiles poster is a still, so --gif has nothing to move; render it without --gif, or compose a Collage or Contour for a loop");
   const facts = factsFor(specFile, spec, opt);
   const input = { spec, facts, presets: loadPresets() };
   const specFails = report(runChecks("spec", input));
@@ -980,8 +1122,9 @@ async function poster(specFile, opt, outDir, files) {
   } catch (e) {
     throw new Failure(e.message);
   }
-  const page = await renderPage({ html, base, motion: spec.motion ?? null, format: spec.format ?? "poster", ...files });
-  return { fails: report(runChecks("page", { ...input, page })), base };
+  const svg = buildSvg(spec, facts);
+  const page = await renderPage({ html, svg, base, motion: spec.motion ?? null, sheet: sheetFor(spec), ...files });
+  return { fails: report(runChecks("page", { ...input, page })), base, svg: !!svg };
 }
 
 async function cmdRender(argv) {
@@ -992,9 +1135,9 @@ async function cmdRender(argv) {
   );
   if (!PAPERS.includes(opt.paper)) throw new Usage(`--paper must be ${PAPERS.join(", ")}`);
   const outDir = opt.out ?? path.dirname(pos[0]);
-  const { fails, base } = await poster(pos[0], opt, outDir, { png: !opt["no-png"], pdf: !opt["no-pdf"], gif: !!opt.gif, paper: opt.paper });
+  const { fails, base, svg } = await poster(pos[0], opt, outDir, { png: !opt["no-png"], pdf: !opt["no-pdf"], gif: !!opt.gif, paper: opt.paper });
   const code = fails ? 1 : 0;
-  const made = base ? [".html", ...(opt["no-png"] ? [] : [".png", "-thumb.png"]), ...(opt["no-pdf"] ? [] : [".pdf"]), ...(opt.gif ? [".gif", ".mp4"] : [])]
+  const made = base ? [".html", ...(svg ? [".svg"] : []), ...(opt["no-png"] ? [] : [".png", "-thumb.png"]), ...(opt["no-pdf"] ? [] : [".pdf"]), ...(opt.gif ? [".gif", ".mp4"] : [])]
     .map((suffix) => base + suffix).filter(fs.existsSync) : [];
   if (made.length) process.stdout.write(`${code ? "Wrote, with failures" : "Wrote"}: ${made.join(", ")}\n`);
   if (!code) process.stdout.write("PASS\n");
@@ -1028,8 +1171,10 @@ async function cmdSeries(argv) {
       fs.mkdirSync(subDir, { recursive: true });
       const tmpSpec = path.join(subDir, path.basename(specFile));
       fs.writeFileSync(tmpSpec, JSON.stringify(spec, null, 2));
-      const tmpFacts = path.join(subDir, `${spec.product.repo}-facts.json`);
-      fs.writeFileSync(tmpFacts, JSON.stringify(facts));
+      const tmpFacts = facts.dataOnly ? undefined : path.join(subDir, `${spec.product.repo}-facts.json`);
+      if (facts.tiles) fs.copyFileSync(path.join(path.dirname(specFile), spec.figure.regions[0].data), path.join(subDir, spec.figure.regions[0].data));
+      const { tiles, dataOnly, ...scan } = facts;
+      if (tmpFacts) fs.writeFileSync(tmpFacts, JSON.stringify(scan));
       const stem = outputStem(tmpSpec, spec);
       return { spec, facts, subDir, tmpSpec, tmpFacts, base: path.join(subDir, stem) };
     });
@@ -1133,7 +1278,7 @@ export async function main(argv) {
       err(USAGE);
       return 2;
     }
-    if (e instanceof Failure || e instanceof NoBrowser || e instanceof GifFailure || e instanceof PageFailure || e instanceof MaskFailure) {
+    if (e instanceof Failure || e instanceof NoBrowser || e instanceof GifFailure || e instanceof PageFailure || e instanceof MaskFailure || e instanceof TilesFailure) {
       fail(e.message);
       return 1;
     }

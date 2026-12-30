@@ -1,0 +1,1123 @@
+{
+ "package": "tone",
+ "registry": "npm",
+ "version": "15.1.22",
+ "licence": "MIT",
+ "scanHash": "4f216c5058e5",
+ "unit": "file",
+ "count": 185,
+ "textFile": "Tone/instrument/Synth.ts",
+ "text": "export class Synth< Options extends SynthOptions = SynthOptions, > extends Monophonic<Options> { readonly name: string = \"Synth\"; /** * The oscillator. */ readonly oscillator: OmniOscillator<any>; /** * The frequency signal */ readonly frequency: Signal<\"frequency\">; /** * The detune signal */ readonly detune: Signal<\"cents\">; /** * The envelope */ readonly envelope: AmplitudeEnvelope; /** * @param options the options available for the synth. */ constructor(options?: RecursivePartial<SynthOptions>); constructor() { const options = optionsFromArguments(Synth.getDefaults(), arguments); super(options); this.oscillator = new OmniOscillator( Object.assign( { context: this.context, detune: options.detune, onstop: () => this.onsilence(this), }, options.oscillator ) ); this.frequency = this.oscillator.frequency; this.detune = this.oscillator.detune; this.envelope = new AmplitudeEnvelope( Object.assign( { context: this.context, }, options.envelope ) ); // connect the oscillators to the output this.oscillator.chain(this.envelope, this.output); readOnly(this, [\"oscillator\", \"frequency\", \"detune\", \"envelope\"]); } static getDefaults(): SynthOptions { return Object.assign(Monophonic.getDefaults(",
+ "units": [
+  {
+   "file": "Tone/classes.ts",
+   "folder": "Tone",
+   "lines": 7,
+   "mark": "\""
+  },
+  {
+   "file": "Tone/component/analysis/Analyser.ts",
+   "folder": "Tone/component/analysis",
+   "lines": 161,
+   "mark": "]"
+  },
+  {
+   "file": "Tone/component/analysis/DCMeter.ts",
+   "folder": "Tone/component/analysis",
+   "lines": 33,
+   "mark": "*"
+  },
+  {
+   "file": "Tone/component/analysis/FFT.ts",
+   "folder": "Tone/component/analysis",
+   "lines": 87,
+   "mark": "`"
+  },
+  {
+   "file": "Tone/component/analysis/Follower.ts",
+   "folder": "Tone/component/analysis",
+   "lines": 82,
+   "mark": "-"
+  },
+  {
+   "file": "Tone/component/analysis/Meter.ts",
+   "folder": "Tone/component/analysis",
+   "lines": 128,
+   "mark": "`"
+  },
+  {
+   "file": "Tone/component/analysis/MeterBase.ts",
+   "folder": "Tone/component/analysis",
+   "lines": 46,
+   "mark": "/"
+  },
+  {
+   "file": "Tone/component/analysis/Waveform.ts",
+   "folder": "Tone/component/analysis",
+   "lines": 53,
+   "mark": "{"
+  },
+  {
+   "file": "Tone/component/channel/Channel.ts",
+   "folder": "Tone/component/channel",
+   "lines": 166,
+   "mark": ":"
+  },
+  {
+   "file": "Tone/component/channel/CrossFade.ts",
+   "folder": "Tone/component/channel",
+   "lines": 132,
+   "mark": "-"
+  },
+  {
+   "file": "Tone/component/channel/Merge.ts",
+   "folder": "Tone/component/channel",
+   "lines": 60,
+   "mark": "/"
+  },
+  {
+   "file": "Tone/component/channel/MidSideMerge.ts",
+   "folder": "Tone/component/channel",
+   "lines": 93,
+   "mark": "`"
+  },
+  {
+   "file": "Tone/component/channel/MidSideSplit.ts",
+   "folder": "Tone/component/channel",
+   "lines": 80,
+   "mark": "`"
+  },
+  {
+   "file": "Tone/component/channel/Mono.ts",
+   "folder": "Tone/component/channel",
+   "lines": 47,
+   "mark": "/"
+  },
+  {
+   "file": "Tone/component/channel/MultibandSplit.ts",
+   "folder": "Tone/component/channel",
+   "lines": 151,
+   "mark": "-"
+  },
+  {
+   "file": "Tone/component/channel/PanVol.ts",
+   "folder": "Tone/component/channel",
+   "lines": 102,
+   "mark": "/"
+  },
+  {
+   "file": "Tone/component/channel/Panner.ts",
+   "folder": "Tone/component/channel",
+   "lines": 83,
+   "mark": "/"
+  },
+  {
+   "file": "Tone/component/channel/Panner3D.ts",
+   "folder": "Tone/component/channel",
+   "lines": 219,
+   "mark": ":"
+  },
+  {
+   "file": "Tone/component/channel/Recorder.ts",
+   "folder": "Tone/component/channel",
+   "lines": 149,
+   "mark": "\""
+  },
+  {
+   "file": "Tone/component/channel/Solo.ts",
+   "folder": "Tone/component/channel",
+   "lines": 141,
+   "mark": "("
+  },
+  {
+   "file": "Tone/component/channel/Split.ts",
+   "folder": "Tone/component/channel",
+   "lines": 51,
+   "mark": ";"
+  },
+  {
+   "file": "Tone/component/channel/Volume.ts",
+   "folder": "Tone/component/channel",
+   "lines": 100,
+   "mark": "/"
+  },
+  {
+   "file": "Tone/component/dynamics/Compressor.ts",
+   "folder": "Tone/component/dynamics",
+   "lines": 151,
+   "mark": ":"
+  },
+  {
+   "file": "Tone/component/dynamics/Gate.ts",
+   "folder": "Tone/component/dynamics",
+   "lines": 103,
+   "mark": "/"
+  },
+  {
+   "file": "Tone/component/dynamics/Limiter.ts",
+   "folder": "Tone/component/dynamics",
+   "lines": 76,
+   "mark": "/"
+  },
+  {
+   "file": "Tone/component/dynamics/MidSideCompressor.ts",
+   "folder": "Tone/component/dynamics",
+   "lines": 91,
+   "mark": ","
+  },
+  {
+   "file": "Tone/component/dynamics/MultibandCompressor.ts",
+   "folder": "Tone/component/dynamics",
+   "lines": 128,
+   "mark": ","
+  },
+  {
+   "file": "Tone/component/envelope/AmplitudeEnvelope.ts",
+   "folder": "Tone/component/envelope",
+   "lines": 72,
+   "mark": "?"
+  },
+  {
+   "file": "Tone/component/envelope/Envelope.ts",
+   "folder": "Tone/component/envelope",
+   "lines": 622,
+   "mark": "\\"
+  },
+  {
+   "file": "Tone/component/envelope/FrequencyEnvelope.ts",
+   "folder": "Tone/component/envelope",
+   "lines": 129,
+   "mark": "*"
+  },
+  {
+   "file": "Tone/component/filter/BiquadFilter.ts",
+   "folder": "Tone/component/filter",
+   "lines": 154,
+   "mark": ","
+  },
+  {
+   "file": "Tone/component/filter/Convolver.ts",
+   "folder": "Tone/component/filter",
+   "lines": 126,
+   "mark": "/"
+  },
+  {
+   "file": "Tone/component/filter/EQ3.ts",
+   "folder": "Tone/component/filter",
+   "lines": 143,
+   "mark": "\""
+  },
+  {
+   "file": "Tone/component/filter/FeedbackCombFilter.ts",
+   "folder": "Tone/component/filter",
+   "lines": 98,
+   "mark": "\""
+  },
+  {
+   "file": "Tone/component/filter/FeedbackCombFilter.worklet.ts",
+   "folder": "Tone/component/filter",
+   "lines": 33,
+   "mark": ","
+  },
+  {
+   "file": "Tone/component/filter/Filter.ts",
+   "folder": "Tone/component/filter",
+   "lines": 207,
+   "mark": "\""
+  },
+  {
+   "file": "Tone/component/filter/LowpassCombFilter.ts",
+   "folder": "Tone/component/filter",
+   "lines": 98,
+   "mark": "\""
+  },
+  {
+   "file": "Tone/component/filter/OnePoleFilter.ts",
+   "folder": "Tone/component/filter",
+   "lines": 135,
+   "mark": "/"
+  },
+  {
+   "file": "Tone/component/filter/PhaseShiftAllpass.ts",
+   "folder": "Tone/component/filter",
+   "lines": 87,
+   "mark": "]"
+  },
+  {
+   "file": "Tone/component/index.ts",
+   "folder": "Tone/component",
+   "lines": 35,
+   "mark": "\""
+  },
+  {
+   "file": "Tone/core/Global.ts",
+   "folder": "Tone/core",
+   "lines": 82,
+   "mark": "`"
+  },
+  {
+   "file": "Tone/core/Tone.ts",
+   "folder": "Tone/core",
+   "lines": 96,
+   "mark": "-"
+  },
+  {
+   "file": "Tone/core/clock/Clock.ts",
+   "folder": "Tone/core/clock",
+   "lines": 299,
+   "mark": "\""
+  },
+  {
+   "file": "Tone/core/clock/TickParam.ts",
+   "folder": "Tone/core/clock",
+   "lines": 287,
+   "mark": "="
+  },
+  {
+   "file": "Tone/core/clock/TickSignal.ts",
+   "folder": "Tone/core/clock",
+   "lines": 86,
+   "mark": ":"
+  },
+  {
+   "file": "Tone/core/clock/TickSource.ts",
+   "folder": "Tone/core/clock",
+   "lines": 421,
+   "mark": "="
+  },
+  {
+   "file": "Tone/core/clock/Ticker.ts",
+   "folder": "Tone/core/clock",
+   "lines": 144,
+   "mark": "="
+  },
+  {
+   "file": "Tone/core/clock/Transport.ts",
+   "folder": "Tone/core/clock",
+   "lines": 753,
+   "mark": "-"
+  },
+  {
+   "file": "Tone/core/clock/TransportEvent.ts",
+   "folder": "Tone/core/clock",
+   "lines": 91,
+   "mark": "*"
+  },
+  {
+   "file": "Tone/core/clock/TransportRepeatEvent.ts",
+   "folder": "Tone/core/clock",
+   "lines": 142,
+   "mark": "/"
+  },
+  {
+   "file": "Tone/core/context/AbstractParam.ts",
+   "folder": "Tone/core/context",
+   "lines": 274,
+   "mark": "*"
+  },
+  {
+   "file": "Tone/core/context/AudioContext.ts",
+   "folder": "Tone/core/context",
+   "lines": 77,
+   "mark": "?"
+  },
+  {
+   "file": "Tone/core/context/BaseContext.ts",
+   "folder": "Tone/core/context",
+   "lines": 112,
+   "mark": "-"
+  },
+  {
+   "file": "Tone/core/context/Context.ts",
+   "folder": "Tone/core/context",
+   "lines": 575,
+   "mark": "-"
+  },
+  {
+   "file": "Tone/core/context/ContextInitialization.ts",
+   "folder": "Tone/core/context",
+   "lines": 35,
+   "mark": "-"
+  },
+  {
+   "file": "Tone/core/context/Delay.ts",
+   "folder": "Tone/core/context",
+   "lines": 97,
+   "mark": "*"
+  },
+  {
+   "file": "Tone/core/context/Destination.ts",
+   "folder": "Tone/core/context",
+   "lines": 126,
+   "mark": "-"
+  },
+  {
+   "file": "Tone/core/context/DummyContext.ts",
+   "folder": "Tone/core/context",
+   "lines": 157,
+   "mark": "-"
+  },
+  {
+   "file": "Tone/core/context/Gain.ts",
+   "folder": "Tone/core/context",
+   "lines": 85,
+   "mark": "<"
+  },
+  {
+   "file": "Tone/core/context/Listener.ts",
+   "folder": "Tone/core/context",
+   "lines": 99,
+   "mark": "-"
+  },
+  {
+   "file": "Tone/core/context/Offline.ts",
+   "folder": "Tone/core/context",
+   "lines": 60,
+   "mark": "/"
+  },
+  {
+   "file": "Tone/core/context/OfflineContext.ts",
+   "folder": "Tone/core/context",
+   "lines": 104,
+   "mark": "]"
+  },
+  {
+   "file": "Tone/core/context/Param.ts",
+   "folder": "Tone/core/context",
+   "lines": 658,
+   "mark": "="
+  },
+  {
+   "file": "Tone/core/context/ToneAudioBuffer.ts",
+   "folder": "Tone/core/context",
+   "lines": 383,
+   "mark": "+"
+  },
+  {
+   "file": "Tone/core/context/ToneAudioBuffers.ts",
+   "folder": "Tone/core/context",
+   "lines": 166,
+   "mark": "|"
+  },
+  {
+   "file": "Tone/core/context/ToneAudioNode.ts",
+   "folder": "Tone/core/context",
+   "lines": 377,
+   "mark": "-"
+  },
+  {
+   "file": "Tone/core/context/ToneWithContext.ts",
+   "folder": "Tone/core/context",
+   "lines": 219,
+   "mark": "]"
+  },
+  {
+   "file": "Tone/core/index.ts",
+   "folder": "Tone/core",
+   "lines": 39,
+   "mark": "\""
+  },
+  {
+   "file": "Tone/core/type/Conversions.ts",
+   "folder": "Tone/core/type",
+   "lines": 75,
+   "mark": "*"
+  },
+  {
+   "file": "Tone/core/type/Frequency.ts",
+   "folder": "Tone/core/type",
+   "lines": 318,
+   "mark": "#"
+  },
+  {
+   "file": "Tone/core/type/Midi.ts",
+   "folder": "Tone/core/type",
+   "lines": 71,
+   "mark": "*"
+  },
+  {
+   "file": "Tone/core/type/NoteUnits.ts",
+   "folder": "Tone/core/type",
+   "lines": 36,
+   "mark": "|"
+  },
+  {
+   "file": "Tone/core/type/Ticks.ts",
+   "folder": "Tone/core/type",
+   "lines": 59,
+   "mark": "*"
+  },
+  {
+   "file": "Tone/core/type/Time.ts",
+   "folder": "Tone/core/type",
+   "lines": 183,
+   "mark": "-"
+  },
+  {
+   "file": "Tone/core/type/TimeBase.ts",
+   "folder": "Tone/core/type",
+   "lines": 325,
+   "mark": "-"
+  },
+  {
+   "file": "Tone/core/type/TransportTime.ts",
+   "folder": "Tone/core/type",
+   "lines": 35,
+   "mark": "'"
+  },
+  {
+   "file": "Tone/core/type/Units.ts",
+   "folder": "Tone/core/type",
+   "lines": 181,
+   "mark": "*"
+  },
+  {
+   "file": "Tone/core/util/AdvancedTypeCheck.ts",
+   "folder": "Tone/core/util",
+   "lines": 37,
+   "mark": "*"
+  },
+  {
+   "file": "Tone/core/util/Debug.ts",
+   "folder": "Tone/core/util",
+   "lines": 89,
+   "mark": "!"
+  },
+  {
+   "file": "Tone/core/util/Decorator.ts",
+   "folder": "Tone/core/util",
+   "lines": 41,
+   "mark": ","
+  },
+  {
+   "file": "Tone/core/util/Defaults.ts",
+   "folder": "Tone/core/util",
+   "lines": 141,
+   "mark": "]"
+  },
+  {
+   "file": "Tone/core/util/Draw.ts",
+   "folder": "Tone/core/util",
+   "lines": 116,
+   "mark": "-"
+  },
+  {
+   "file": "Tone/core/util/Emitter.ts",
+   "folder": "Tone/core/util",
+   "lines": 118,
+   "mark": "]"
+  },
+  {
+   "file": "Tone/core/util/Interface.ts",
+   "folder": "Tone/core/util",
+   "lines": 41,
+   "mark": ">"
+  },
+  {
+   "file": "Tone/core/util/IntervalTimeline.ts",
+   "folder": "Tone/core/util",
+   "lines": 537,
+   "mark": "!"
+  },
+  {
+   "file": "Tone/core/util/Math.ts",
+   "folder": "Tone/core/util",
+   "lines": 35,
+   "mark": "*"
+  },
+  {
+   "file": "Tone/core/util/StateTimeline.ts",
+   "folder": "Tone/core/util",
+   "lines": 101,
+   "mark": "`"
+  },
+  {
+   "file": "Tone/core/util/Timeline.ts",
+   "folder": "Tone/core/util",
+   "lines": 402,
+   "mark": "["
+  },
+  {
+   "file": "Tone/core/util/TimelineValue.ts",
+   "folder": "Tone/core/util",
+   "lines": 50,
+   "mark": "*"
+  },
+  {
+   "file": "Tone/core/util/TypeCheck.ts",
+   "folder": "Tone/core/util",
+   "lines": 59,
+   "mark": "="
+  },
+  {
+   "file": "Tone/core/worklet/DelayLine.worklet.ts",
+   "folder": "Tone/core/worklet",
+   "lines": 43,
+   "mark": "]"
+  },
+  {
+   "file": "Tone/core/worklet/SingleIOProcessor.worklet.ts",
+   "folder": "Tone/core/worklet",
+   "lines": 67,
+   "mark": "]"
+  },
+  {
+   "file": "Tone/core/worklet/ToneAudioWorklet.ts",
+   "folder": "Tone/core/worklet",
+   "lines": 71,
+   "mark": "!"
+  },
+  {
+   "file": "Tone/core/worklet/ToneAudioWorkletProcessor.worklet.ts",
+   "folder": "Tone/core/worklet",
+   "lines": 30,
+   "mark": "*"
+  },
+  {
+   "file": "Tone/core/worklet/WorkletGlobalScope.ts",
+   "folder": "Tone/core/worklet",
+   "lines": 23,
+   "mark": "*"
+  },
+  {
+   "file": "Tone/effect/AutoFilter.ts",
+   "folder": "Tone/effect",
+   "lines": 102,
+   "mark": "\""
+  },
+  {
+   "file": "Tone/effect/AutoPanner.ts",
+   "folder": "Tone/effect",
+   "lines": 57,
+   "mark": "/"
+  },
+  {
+   "file": "Tone/effect/AutoWah.ts",
+   "folder": "Tone/effect",
+   "lines": 206,
+   "mark": "/"
+  },
+  {
+   "file": "Tone/effect/BitCrusher.ts",
+   "folder": "Tone/effect",
+   "lines": 117,
+   "mark": "\""
+  },
+  {
+   "file": "Tone/effect/BitCrusher.worklet.ts",
+   "folder": "Tone/effect",
+   "lines": 22,
+   "mark": "'"
+  },
+  {
+   "file": "Tone/effect/Chebyshev.ts",
+   "folder": "Tone/effect",
+   "lines": 121,
+   "mark": "`"
+  },
+  {
+   "file": "Tone/effect/Chorus.ts",
+   "folder": "Tone/effect",
+   "lines": 220,
+   "mark": "/"
+  },
+  {
+   "file": "Tone/effect/Distortion.ts",
+   "folder": "Tone/effect",
+   "lines": 88,
+   "mark": "("
+  },
+  {
+   "file": "Tone/effect/Effect.ts",
+   "folder": "Tone/effect",
+   "lines": 79,
+   "mark": "/"
+  },
+  {
+   "file": "Tone/effect/FeedbackDelay.ts",
+   "folder": "Tone/effect",
+   "lines": 66,
+   "mark": "\""
+  },
+  {
+   "file": "Tone/effect/FeedbackEffect.ts",
+   "folder": "Tone/effect",
+   "lines": 60,
+   "mark": "-"
+  },
+  {
+   "file": "Tone/effect/Freeverb.ts",
+   "folder": "Tone/effect",
+   "lines": 130,
+   "mark": "]"
+  },
+  {
+   "file": "Tone/effect/FrequencyShifter.ts",
+   "folder": "Tone/effect",
+   "lines": 133,
+   "mark": ";"
+  },
+  {
+   "file": "Tone/effect/JCReverb.ts",
+   "folder": "Tone/effect",
+   "lines": 123,
+   "mark": "]"
+  },
+  {
+   "file": "Tone/effect/LFOEffect.ts",
+   "folder": "Tone/effect",
+   "lines": 102,
+   "mark": "\""
+  },
+  {
+   "file": "Tone/effect/MidSideEffect.ts",
+   "folder": "Tone/effect",
+   "lines": 78,
+   "mark": "/"
+  },
+  {
+   "file": "Tone/effect/Phaser.ts",
+   "folder": "Tone/effect",
+   "lines": 176,
+   "mark": ";"
+  },
+  {
+   "file": "Tone/effect/PingPongDelay.ts",
+   "folder": "Tone/effect",
+   "lines": 103,
+   "mark": ","
+  },
+  {
+   "file": "Tone/effect/PitchShift.ts",
+   "folder": "Tone/effect",
+   "lines": 203,
+   "mark": ";"
+  },
+  {
+   "file": "Tone/effect/Reverb.ts",
+   "folder": "Tone/effect",
+   "lines": 139,
+   "mark": ";"
+  },
+  {
+   "file": "Tone/effect/StereoEffect.ts",
+   "folder": "Tone/effect",
+   "lines": 89,
+   "mark": "]"
+  },
+  {
+   "file": "Tone/effect/StereoFeedbackEffect.ts",
+   "folder": "Tone/effect",
+   "lines": 76,
+   "mark": "/"
+  },
+  {
+   "file": "Tone/effect/StereoWidener.ts",
+   "folder": "Tone/effect",
+   "lines": 104,
+   "mark": "`"
+  },
+  {
+   "file": "Tone/effect/StereoXFeedbackEffect.ts",
+   "folder": "Tone/effect",
+   "lines": 37,
+   "mark": "-"
+  },
+  {
+   "file": "Tone/effect/Tremolo.ts",
+   "folder": "Tone/effect",
+   "lines": 173,
+   "mark": ";"
+  },
+  {
+   "file": "Tone/effect/Vibrato.ts",
+   "folder": "Tone/effect",
+   "lines": 97,
+   "mark": "\""
+  },
+  {
+   "file": "Tone/effect/index.ts",
+   "folder": "Tone/effect",
+   "lines": 18,
+   "mark": "\""
+  },
+  {
+   "file": "Tone/event/Loop.ts",
+   "folder": "Tone/event",
+   "lines": 201,
+   "mark": "*"
+  },
+  {
+   "file": "Tone/event/Part.ts",
+   "folder": "Tone/event",
+   "lines": 468,
+   "mark": "("
+  },
+  {
+   "file": "Tone/event/Pattern.ts",
+   "folder": "Tone/event",
+   "lines": 122,
+   "mark": ">"
+  },
+  {
+   "file": "Tone/event/PatternGenerator.ts",
+   "folder": "Tone/event",
+   "lines": 178,
+   "mark": "<"
+  },
+  {
+   "file": "Tone/event/Sequence.ts",
+   "folder": "Tone/event",
+   "lines": 302,
+   "mark": "-"
+  },
+  {
+   "file": "Tone/event/ToneEvent.ts",
+   "folder": "Tone/event",
+   "lines": 395,
+   "mark": "="
+  },
+  {
+   "file": "Tone/event/index.ts",
+   "folder": "Tone/event",
+   "lines": 5,
+   "mark": "\""
+  },
+  {
+   "file": "Tone/fromContext.ts",
+   "folder": "Tone",
+   "lines": 76,
+   "mark": "\""
+  },
+  {
+   "file": "Tone/index.ts",
+   "folder": "Tone",
+   "lines": 115,
+   "mark": "*"
+  },
+  {
+   "file": "Tone/instrument/AMSynth.ts",
+   "folder": "Tone/instrument",
+   "lines": 43,
+   "mark": "/"
+  },
+  {
+   "file": "Tone/instrument/DuoSynth.ts",
+   "folder": "Tone/instrument",
+   "lines": 220,
+   "mark": ","
+  },
+  {
+   "file": "Tone/instrument/FMSynth.ts",
+   "folder": "Tone/instrument",
+   "lines": 56,
+   "mark": "/"
+  },
+  {
+   "file": "Tone/instrument/Instrument.ts",
+   "folder": "Tone/instrument",
+   "lines": 190,
+   "mark": "*"
+  },
+  {
+   "file": "Tone/instrument/MembraneSynth.ts",
+   "folder": "Tone/instrument",
+   "lines": 92,
+   "mark": "<"
+  },
+  {
+   "file": "Tone/instrument/MetalSynth.ts",
+   "folder": "Tone/instrument",
+   "lines": 268,
+   "mark": ","
+  },
+  {
+   "file": "Tone/instrument/ModulationSynth.ts",
+   "folder": "Tone/instrument",
+   "lines": 210,
+   "mark": ","
+  },
+  {
+   "file": "Tone/instrument/MonoSynth.ts",
+   "folder": "Tone/instrument",
+   "lines": 194,
+   "mark": ","
+  },
+  {
+   "file": "Tone/instrument/Monophonic.ts",
+   "folder": "Tone/instrument",
+   "lines": 141,
+   "mark": "*"
+  },
+  {
+   "file": "Tone/instrument/NoiseSynth.ts",
+   "folder": "Tone/instrument",
+   "lines": 153,
+   "mark": "-"
+  },
+  {
+   "file": "Tone/instrument/PluckSynth.ts",
+   "folder": "Tone/instrument",
+   "lines": 111,
+   "mark": ";"
+  },
+  {
+   "file": "Tone/instrument/PolySynth.ts",
+   "folder": "Tone/instrument",
+   "lines": 440,
+   "mark": ">"
+  },
+  {
+   "file": "Tone/instrument/Sampler.ts",
+   "folder": "Tone/instrument",
+   "lines": 349,
+   "mark": ","
+  },
+  {
+   "file": "Tone/instrument/Synth.ts",
+   "folder": "Tone/instrument",
+   "lines": 149,
+   "mark": "-"
+  },
+  {
+   "file": "Tone/instrument/index.ts",
+   "folder": "Tone/instrument",
+   "lines": 11,
+   "mark": "\""
+  },
+  {
+   "file": "Tone/signal/Abs.ts",
+   "folder": "Tone/signal",
+   "lines": 47,
+   "mark": "*"
+  },
+  {
+   "file": "Tone/signal/Add.ts",
+   "folder": "Tone/signal",
+   "lines": 54,
+   "mark": "\""
+  },
+  {
+   "file": "Tone/signal/AudioToGain.ts",
+   "folder": "Tone/signal",
+   "lines": 34,
+   "mark": "*"
+  },
+  {
+   "file": "Tone/signal/GainToAudio.ts",
+   "folder": "Tone/signal",
+   "lines": 34,
+   "mark": "*"
+  },
+  {
+   "file": "Tone/signal/GreaterThan.ts",
+   "folder": "Tone/signal",
+   "lines": 80,
+   "mark": ";"
+  },
+  {
+   "file": "Tone/signal/GreaterThanZero.ts",
+   "folder": "Tone/signal",
+   "lines": 57,
+   "mark": ";"
+  },
+  {
+   "file": "Tone/signal/Multiply.ts",
+   "folder": "Tone/signal",
+   "lines": 83,
+   "mark": "*"
+  },
+  {
+   "file": "Tone/signal/Negate.ts",
+   "folder": "Tone/signal",
+   "lines": 36,
+   "mark": "*"
+  },
+  {
+   "file": "Tone/signal/Pow.ts",
+   "folder": "Tone/signal",
+   "lines": 75,
+   "mark": ":"
+  },
+  {
+   "file": "Tone/signal/Scale.ts",
+   "folder": "Tone/signal",
+   "lines": 110,
+   "mark": "*"
+  },
+  {
+   "file": "Tone/signal/ScaleExp.ts",
+   "folder": "Tone/signal",
+   "lines": 64,
+   "mark": "?"
+  },
+  {
+   "file": "Tone/signal/Signal.ts",
+   "folder": "Tone/signal",
+   "lines": 249,
+   "mark": ":"
+  },
+  {
+   "file": "Tone/signal/SignalOperator.ts",
+   "folder": "Tone/signal",
+   "lines": 27,
+   "mark": ","
+  },
+  {
+   "file": "Tone/signal/Subtract.ts",
+   "folder": "Tone/signal",
+   "lines": 66,
+   "mark": "/"
+  },
+  {
+   "file": "Tone/signal/SyncedSignal.ts",
+   "folder": "Tone/signal",
+   "lines": 221,
+   "mark": ","
+  },
+  {
+   "file": "Tone/signal/ToneConstantSource.ts",
+   "folder": "Tone/signal",
+   "lines": 87,
+   "mark": "<"
+  },
+  {
+   "file": "Tone/signal/WaveShaper.ts",
+   "folder": "Tone/signal",
+   "lines": 131,
+   "mark": "'"
+  },
+  {
+   "file": "Tone/signal/Zero.ts",
+   "folder": "Tone/signal",
+   "lines": 42,
+   "mark": "*"
+  },
+  {
+   "file": "Tone/signal/index.ts",
+   "folder": "Tone/signal",
+   "lines": 16,
+   "mark": "\""
+  },
+  {
+   "file": "Tone/source/Noise.ts",
+   "folder": "Tone/source",
+   "lines": 266,
+   "mark": "+"
+  },
+  {
+   "file": "Tone/source/OneShotSource.ts",
+   "folder": "Tone/source",
+   "lines": 231,
+   "mark": "="
+  },
+  {
+   "file": "Tone/source/Source.ts",
+   "folder": "Tone/source",
+   "lines": 372,
+   "mark": "`"
+  },
+  {
+   "file": "Tone/source/UserMedia.ts",
+   "folder": "Tone/source",
+   "lines": 251,
+   "mark": "*"
+  },
+  {
+   "file": "Tone/source/buffer/GrainPlayer.ts",
+   "folder": "Tone/source/buffer",
+   "lines": 292,
+   "mark": "?"
+  },
+  {
+   "file": "Tone/source/buffer/Player.ts",
+   "folder": "Tone/source/buffer",
+   "lines": 416,
+   "mark": "/"
+  },
+  {
+   "file": "Tone/source/buffer/Players.ts",
+   "folder": "Tone/source/buffer",
+   "lines": 233,
+   "mark": "/"
+  },
+  {
+   "file": "Tone/source/buffer/ToneBufferSource.ts",
+   "folder": "Tone/source/buffer",
+   "lines": 245,
+   "mark": "/"
+  },
+  {
+   "file": "Tone/source/index.ts",
+   "folder": "Tone/source",
+   "lines": 15,
+   "mark": "\""
+  },
+  {
+   "file": "Tone/source/oscillator/AMOscillator.ts",
+   "folder": "Tone/source/oscillator",
+   "lines": 207,
+   "mark": "-"
+  },
+  {
+   "file": "Tone/source/oscillator/FMOscillator.ts",
+   "folder": "Tone/source/oscillator",
+   "lines": 226,
+   "mark": "-"
+  },
+  {
+   "file": "Tone/source/oscillator/FatOscillator.ts",
+   "folder": "Tone/source/oscillator",
+   "lines": 248,
+   "mark": "="
+  },
+  {
+   "file": "Tone/source/oscillator/LFO.ts",
+   "folder": "Tone/source/oscillator",
+   "lines": 314,
+   "mark": "*"
+  },
+  {
+   "file": "Tone/source/oscillator/OmniOscillator.ts",
+   "folder": "Tone/source/oscillator",
+   "lines": 455,
+   "mark": "\""
+  },
+  {
+   "file": "Tone/source/oscillator/Oscillator.ts",
+   "folder": "Tone/source/oscillator",
+   "lines": 479,
+   "mark": "="
+  },
+  {
+   "file": "Tone/source/oscillator/OscillatorInterface.ts",
+   "folder": "Tone/source/oscillator",
+   "lines": 441,
+   "mark": "|"
+  },
+  {
+   "file": "Tone/source/oscillator/PWMOscillator.ts",
+   "folder": "Tone/source/oscillator",
+   "lines": 176,
+   "mark": "\""
+  },
+  {
+   "file": "Tone/source/oscillator/PulseOscillator.ts",
+   "folder": "Tone/source/oscillator",
+   "lines": 216,
+   "mark": "+"
+  },
+  {
+   "file": "Tone/source/oscillator/ToneOscillatorNode.ts",
+   "folder": "Tone/source/oscillator",
+   "lines": 113,
+   "mark": "'"
+  },
+  {
+   "file": "Tone/version.ts",
+   "folder": "Tone",
+   "lines": 1,
+   "mark": "\""
+  }
+ ]
+}

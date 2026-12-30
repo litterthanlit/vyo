@@ -17,6 +17,7 @@ import { shapeReport, shapeFindings, SHAPE_LIMITS, SHAPE_LIMB } from "./shape-re
 import { RINGS } from "./fields/shape-rings.mjs";
 import { RELIEF } from "./fields/shape-relief.mjs";
 import { placeTexts } from "./place.mjs";
+import { dataFindings, drawnFindings, exactFindings, fitFindings, objectFindings, typeFindings } from "./tiles/checks.mjs";
 
 const rgb = (hex) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(", ")})`;
 const overlap = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
@@ -162,10 +163,10 @@ export const CHECKS = [
   {
     id: "preset-copy", level: "warn", stage: "spec", about: "the figure's geometry is not a preset's, unchanged",
     run: ({ spec, presets }) => {
-      const mine = spec.figure.regions.filter((r) => r.kind !== "field" && r.kind !== "plate" && r.kind !== "luminous").map(geometryKey);
+      const mine = spec.figure.regions.filter((r) => r.kind !== "field" && r.kind !== "plate" && r.kind !== "luminous" && r.kind !== "tiles").map(geometryKey);
       if (!mine.length) return [];
       const same = Object.entries(presets).find(([, p]) => {
-        const theirs = new Set(p.figure.regions.filter((r) => r.kind !== "field" && r.kind !== "plate" && r.kind !== "luminous").map(geometryKey));
+        const theirs = new Set(p.figure.regions.filter((r) => r.kind !== "field" && r.kind !== "plate" && r.kind !== "luminous" && r.kind !== "tiles").map(geometryKey));
         return mine.every((k) => theirs.has(k));
       });
       return same ? [`the figure's geometry is the ${same[0]} preset's, unchanged; shape it for this product`] : [];
@@ -254,7 +255,7 @@ export const CHECKS = [
     ],
   },
   {
-    id: "fonts", level: "fail", stage: "page", about: "the poster's faces loaded: Commit Mono 400 and 700, and Newsreader 400 (a cover: Inter 500 and Inter Display 600; a luminous poster: the faces its style sets type in)",
+    id: "fonts", level: "fail", stage: "page", about: "the poster's faces loaded: Commit Mono 400 and 700, and Newsreader 400 (a cover: Inter 500 and Inter Display 600; tiles: Commit Mono 400 and Inter Display 600; a luminous poster: the faces its style sets type in)",
     run: ({ spec, page }) =>
       fontFacesOf(spec).filter(({ family, weight }) => !page.faces.some((f) => f.family === family && f.weight === String(weight) && f.status === "loaded")).map(
         ({ family, weight }) => `${family} ${weight} did not load`,
@@ -407,8 +408,8 @@ export const CHECKS = [
   {
     id: "silhouette", level: "fail", stage: "page", about: "the figure covers 15% of the sheet above the footer and spans 55% of its height and 60% of its width (a drawn shape is judged by shape-cover instead)",
     run: ({ spec, page }) => {
-      // A shape's rows are type inside a silhouette the mask already measures; plates and luminous draw full-stage canvases.
-      if (frameOf(spec) === "plate" || frameOf(spec) === "luminous" || fieldsOf(spec).some((r) => r.field === "shape")) return [];
+      // A shape's rows are type inside a silhouette the mask already measures; plates and luminous draw full-stage canvases, and tiles-object judges tiles.
+      if (["plate", "luminous", "tiles"].includes(frameOf(spec)) || fieldsOf(spec).some((r) => r.field === "shape")) return [];
       const s = figureStats(page.rows.map((r) => r.rect), page.dots.map((d) => d.rect), page.footerTop);
       const out = [];
       if (s.coverage < SILHOUETTE.coverage) out.push(`the figure covers ${pct(s.coverage)} of the sheet above the footer; it needs ${pct(SILHOUETTE.coverage)}, so enlarge the shapes`);
@@ -652,6 +653,30 @@ export const CHECKS = [
         }),
       ];
     },
+  },
+  {
+    id: "tiles-data", level: "fail", stage: "spec", frames: ["tiles"], about: "the data file compose wrote matches the scan and the spec: the same files, lines, unit and passage, with nothing in the passage that looks like a secret",
+    run: dataFindings,
+  },
+  {
+    id: "tiles-fit", level: "fail", stage: "spec", frames: ["tiles"], about: "the object's tile area can be filled with exactly one square per unit, and the passage is long enough for its text",
+    run: fitFindings,
+  },
+  {
+    id: "tiles-exact", level: "fail", stage: "spec", frames: ["tiles"], about: "one tile per unit, none overlapping, no hole, no two touching tiles in one colour, and a bigger tile never holds fewer lines",
+    run: exactFindings,
+  },
+  {
+    id: "tiles-type", level: "fail", stage: "spec", frames: ["tiles"], about: "the headline fits between the margins, and the name has room beside the caption and the headline",
+    run: typeFindings,
+  },
+  {
+    id: "tiles-object", level: "warn", stage: "spec", frames: ["tiles"], about: "the object fills its field, shows both text and tiles, and is not mostly one-cell tiles",
+    run: objectFindings,
+  },
+  {
+    id: "tiles-drawn", level: "fail", stage: "page", frames: ["tiles"], about: "the page shows the same number of tiles as the caption, none overlapping, every letter, no Vyo orange, and type inside the margins and clear of the art",
+    run: drawnFindings,
   },
 ];
 

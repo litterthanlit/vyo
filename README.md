@@ -2,9 +2,46 @@
 
 **Your agent reads the repo, then draws it as a poster.**
 
-**Animated Collage leads Vyo 0.5.0, and animated Contour is new.** Your agent traces one action in the source and draws an object that explains it. Vyo turns the drawing into moving cutouts with a fixed caption. Open the standalone HTML to play or pause it. PNG and PDF capture the complete object. Add `--gif` to `vyo render` for MP4 and GIF with ffmpeg.
+**Tile posters are the default.** Your agent finds what the project does and draws one plain object for it. Part of the object is the project's own source, one character to a cell. The rest is colour tiles, one per file. A bigger tile has more lines, a folder keeps its colours, and the caption gives the true count.
 
-Run `vyo init` again after upgrading to refresh the agent instructions and install four worked examples. Bare `vyo compose <facts.json>` starts an eight-second loop. Choose `flight`, `dissolve`, `join` or `trace` in the spec. Existing Collage specs without motion keep their original print layout. Raster and all five optical styles remain available with `--frame luminous --style <style>`.
+<table align="center">
+  <tr>
+    <td align="center" valign="top">
+      <img src="docs/tiles/leaflet.webp" width="270" alt="A map pin. Its point is lines of source and its head is 83 coloured tiles. Headline: Puts a map on any website."><br>
+      <sub><strong>Leaflet</strong> &middot; 83 files</sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/tiles/nodemailer.webp" width="270" alt="An envelope. Its flap is lines of source and its body is 33 coloured tiles. Headline: Sends email from your code."><br>
+      <sub><strong>Nodemailer</strong> &middot; 33 files</sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/tiles/passlib.webp" width="270" alt="A padlock. Its shackle is lines of source and its body is 65 coloured tiles. Headline: Scrambles passwords so nobody can read them."><br>
+      <sub><strong>Passlib</strong> &middot; 65 files</sub>
+    </td>
+  </tr>
+</table>
+<table align="center">
+  <tr>
+    <td align="center" valign="top">
+      <img src="docs/tiles/tone.webp" width="270" alt="Two joined music notes, one of source and one of 185 coloured tiles. Headline: Plays music in the browser."><br>
+      <sub><strong>Tone.js</strong> &middot; 185 files</sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/tiles/express.webp" width="270" alt="A road that forks into two arrows, one lit with 114 coloured tiles. Headline: Sends every request to the right place."><br>
+      <sub><strong>Express</strong> &middot; 114 named functions</sub>
+    </td>
+  </tr>
+</table>
+
+The five are worked examples: [each spec, its data and its licence](.cursor/skills/vyo/tiles/) ship with the skill.
+
+`vyo compose <facts.json> --repo .` now starts a tile poster. Before 0.6.0, it started an animated Collage. To get that now, run `vyo compose <facts.json> --frame luminous --style collage --repo .`. Every other style is reached by the same flags as before, and existing specs render as they did. After upgrading, run `vyo init` again to refresh the agent's instructions and add the worked examples.
+
+## Animated Collage and Contour
+
+Your agent traces one action in the source and draws an object that explains it. Vyo turns the drawing into moving cutouts with a fixed caption. Open the standalone HTML to play or pause it. PNG and PDF capture the complete object. Add `--gif` to `vyo render` for MP4 and GIF with ffmpeg.
+
+Compose with `--frame luminous --style collage`, then choose `flight`, `dissolve`, `join` or `trace` in the spec. Collage specs without motion keep the print layout.
 
 **Contour moves too.** `vyo compose <facts.json> --frame luminous --style contour` starts a loop of thin lines that draw the object face by face, with its red part last. To turn a Collage into a Contour, set `style` to `contour`, `palette` to `prism` and `motion` to `{"kind":"contour","seconds":8}`. Add `--palette crimson` or another core palette to compose for the still Contour.
 
@@ -86,7 +123,7 @@ In the [Express routing example](https://github.com/expressjs/express/blob/43fca
 
 The [Optics spec](docs/express/express-optics.json) includes the drawing and source references for its labels. To reproduce the print with the saved scan, run `node .cursor/skills/vyo/tools/vyo.mjs render docs/express/express-optics.json` from the repository root.
 
-## The styles
+## The other styles
 
 **Luminous Prints (`--frame luminous`, optical styles)** pair one agent-authored soft-lit SVG metaphor with codebase-driven refraction, frameless typography, and zone-anchored plain-language micro-type across **5 optical print styles**:
 
@@ -114,23 +151,34 @@ Then say this to your agent:
 
 > "Analyze this repo and explain what it does as a vyo poster."
 
-Or ask for a specific print style:
+That gives you a tile poster. Or ask for a specific print style:
 
 > "Make a riso or contour poster for this codebase."
 
-The agent follows the skill and writes a 2× PNG (`1680×2380`), a thumbnail, and a print-ready PDF into `vyo/` at the project root.
+The agent follows the skill and writes the poster into `vyo/` at the project root: a PNG, a thumbnail, a standalone HTML file and a PDF. A tile poster is 2160×2700 and adds an SVG.
+
+To run the steps yourself:
+
+```bash
+npx -y @litterthanlit/vyo scan . --out vyo/<name>-facts.json
+npx -y @litterthanlit/vyo compose vyo/<name>-facts.json --repo . --out vyo/<name>-poster.json
+# draw the object and write the headline in vyo/<name>-poster.json, then
+npx -y @litterthanlit/vyo sketch vyo/<name>-poster.json --strict
+npx -y @litterthanlit/vyo render vyo/<name>-poster.json
+```
 
 ## How it works
 
 1. **`vyo scan`** reads the codebase as text into `facts.json` (files, lines, and cross-area imports) with no network and no model. Two scans of the same tree give the exact same file.
-2. **`vyo compose`** scaffolds a `--frame luminous` spec for your chosen `--style` and `--palette`. Your coding agent reads the repo, invents and draws a bespoke soft-lit SVG metaphor explaining the product, names each part in plain words, and places zone-anchored micro-type.
-3. **`vyo sketch`** renders a fast preview of the artwork, strata refraction, and typography sanctuary so the agent can inspect and refine before the full optical pass.
-4. **`vyo render`** prints the final HTML, 2× PNG, thumbnail, and print-ready PDF in headless Chromium.
-5. **Automated checks** measure the finished sheet: `luminous-tonal` flags flat clip-art SVGs, `luminous-accent` verifies focal balance, `luminous-sanctuary` fails if bright artwork collides with typography, `luminous-copy` fails if the header, headline or legend is cut or off the sheet, and `luminous-jargon` rejects code jargon, file paths, and leftover placeholders. Any `✗` finding exits 1 and names the exact change to make.
+2. **`vyo compose`** writes a scaffold spec. For a tile poster it reads the source once and saves, in a file beside the spec, one entry per tile and one passage of code. Your agent writes the headline and draws the object. For the other styles it scaffolds a spec for the `--frame` and `--style` you name.
+3. **`vyo sketch`** draws a fast preview and runs the checks that need no browser, so the agent can look and fix before the full render.
+4. **`vyo render`** writes the HTML, PNG, thumbnail and PDF in headless Chromium.
+5. **Automated checks** measure the finished sheet. A tile poster fails if a tile is missing, doubled or overlapping, if two touching tiles share a colour, if type leaves its margins or meets the art, or if the headline runs past 8 words or uses a technical term. Any `✗` finding exits 1 and names the change to make.
 
 ## What it reads
 
 - Nothing leaves your machine. The scan makes no network calls and calls no model.
+- A tile poster prints lines of your source and names the project. The saved data file also lists file paths. Vyo picks a passage with nothing that looks like a password or a key, but look at the print before you share it.
 - Your code is never executed. The scan reads source files as text. Vyo uses `git` to list files and read the latest commit, with the repository's hooks, signature programs and fetches switched off.
 - The poster excludes dotfiles, hidden folders, tests, installed packages and build output at a project root. The scanner counts excluded source lines for its summary.
 
